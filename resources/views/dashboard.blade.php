@@ -152,7 +152,7 @@
                             <i class="fas fa-exclamation-triangle"></i>
                         </div>
                         <div>
-                            <h4 class="font-black text-rose-950 text-xs sm:text-sm">Kritik Stok Uyarısı ({{ $lowStockCount }} Çiçek 5 Adet ve Altında)</h4>
+                            <h4 class="font-black text-rose-950 text-xs sm:text-sm">Stok Uyarısı ({{ $lowStockCount }} Çiçek Tükendi / Stokta Yok)</h4>
                             <p class="text-[11px] text-rose-700 mt-0.5">
                                 {{ $lowStockProducts->pluck('name')->implode(', ') }}
                             </p>
@@ -378,7 +378,7 @@
                                             {{ $prod->name }}
                                         </a>
                                         <span class="text-[10px] text-gray-400 font-medium">
-                                            {{ $prod->category->name ?? 'Kategori Yok' }} • Stok: <strong class="{{ $prod->stock < 5 ? 'text-red-600 font-black' : 'text-emerald-600' }}">{{ $prod->stock }} Adet</strong>
+                                            {{ $prod->category->name ?? 'Kategori Yok' }} • <strong class="{{ $prod->in_stock ? 'text-emerald-600' : 'text-red-600 font-black' }}">{{ $prod->in_stock ? 'Stokta Var' : 'Tükendi' }}</strong>
                                         </span>
                                     </div>
                                 </div>

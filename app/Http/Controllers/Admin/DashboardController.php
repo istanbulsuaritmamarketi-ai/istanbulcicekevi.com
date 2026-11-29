@@ -39,13 +39,13 @@ class DashboardController extends Controller
               ->orWhereNull('delivery_time_slot');
         })->count();
 
-        // ⚠️ Kritik Azalan Çiçek Stokları (Stok <= 5)
+        // ⚠️ Kritik Azalan / Tükendi Çiçek Stokları
         $lowStockProducts = Product::where('is_active', true)
-            ->where('stock', '<=', 5)
-            ->orderBy('stock', 'asc')
+            ->where('in_stock', false)
+            ->latest()
             ->take(4)
             ->get();
-        $lowStockCount = Product::where('is_active', true)->where('stock', '<=', 5)->count();
+        $lowStockCount = Product::where('is_active', true)->where('in_stock', false)->count();
 
         // 🌸 Çiçek Tasarım Stüdyosu Malzeme Sayısı
         $customStudioCount = \App\Models\CustomFlowerMaterial::where('is_active', true)->count();

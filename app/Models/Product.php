@@ -41,6 +41,11 @@ class Product extends Model
         'has_cash_on_delivery' => 'boolean',
     ];
 
+    public function getStockAttribute(): int
+    {
+        return $this->attributes['stock'] ?? ($this->in_stock ? 20 : 0);
+    }
+
     public function getDiscountPercentAttribute(): ?int
     {
         if ($this->campaign_price && $this->campaign_price < $this->price && $this->price > 0) {
