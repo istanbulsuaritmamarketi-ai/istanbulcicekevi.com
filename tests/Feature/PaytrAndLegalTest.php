@@ -36,6 +36,8 @@ class PaytrAndLegalTest extends TestCase
 
         $home = $this->get(route('home'));
         $home->assertStatus(200)
+            ->assertDontSee('<title>Laravel</title>', false)
+            ->assertSee('İstanbul Çiçek Evi')
             ->assertSee('Mesafeli Satış Sözleşmesi')
             ->assertSee('Ön Bilgilendirme Formu')
             ->assertSee('KVKK')
@@ -44,6 +46,11 @@ class PaytrAndLegalTest extends TestCase
             ->assertSee('Mastercard')
             ->assertSee('TROY')
             ->assertSee('PayTR 256-Bit SSL');
+
+        $this->get(route('login'))
+            ->assertStatus(200)
+            ->assertDontSee('<title>Laravel</title>', false)
+            ->assertSee('İstanbul Çiçek Evi');
     }
 
     public function test_admin_can_manage_legal_texts_and_paytr_settings(): void
@@ -52,6 +59,12 @@ class PaytrAndLegalTest extends TestCase
             'is_admin' => true,
             'role' => 'superadmin',
         ]);
+
+        $this->actingAs($admin)
+            ->get(route('dashboard'))
+            ->assertStatus(200)
+            ->assertDontSee('<title>Laravel</title>', false)
+            ->assertSee('Yönetim Paneli');
 
         $this->actingAs($admin)
             ->get(route('admin.legal.index'))

@@ -1,9 +1,9 @@
 <?= '<?xml version="1.0" encoding="UTF-8"?>' ?>
 <rss xmlns:g="http://base.google.com/ns/1.0" version="2.0">
     <channel>
-        <title>{{ $settings['site_name'] ?? 'İstanbul Su Arıtma Marketi' }}</title>
+        <title>{{ $settings['company_name'] ?? ($settings['site_name'] ?? 'İstanbul Çiçek Evi') }}</title>
         <link>{{ url('/') }}</link>
-        <description>{{ $settings['seo_description'] ?? 'İstanbul Su Arıtma Cihazları, Orijinal Filtreler ve Servis Hizmetleri' }}</description>
+        <description>{{ $settings['seo_description'] ?? 'İstanbul Çiçek Evi — Aynı Gün Taze Çiçek, Gül Buketleri, Orkide ve Özel Tasarım Aranjmanlar' }}</description>
         
         @foreach($products as $product)
             @php

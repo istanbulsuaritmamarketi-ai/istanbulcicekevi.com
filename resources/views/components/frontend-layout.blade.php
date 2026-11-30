@@ -14,7 +14,8 @@
     <meta name="csrf-token" content="{{ csrf_token() }}">
 
     @php
-        $pageTitle = $title ?? ($siteSettings['seo_title'] ?? config('app.name', 'İstanbul Çiçek Evi | Aynı Gün Taze Çiçek Siparişi'));
+        $brandTitle = $siteSettings['company_name'] ?? ($siteSettings['site_name'] ?? (config('app.name') !== 'Laravel' ? config('app.name') : 'İstanbul Çiçek Evi'));
+        $pageTitle = $title ?? ($siteSettings['seo_title'] ?? ($siteSettings['site_title'] ?? ($brandTitle . ' | Aynı Gün Taze Çiçek Siparişi')));
         $pageDescription = $description ?? ($siteSettings['seo_description'] ?? 'İstanbul genelinde en taze çiçekler, gül buketleri, saksı orkideleri, kapıda ödeme ve 90 dakikada VIP teslimat garantisi.');
         $pageKeywords = $keywords ?? ($siteSettings['seo_keywords'] ?? 'çiçek siparişi, istanbul çiçekçi, gül buketi, orkide siparişi, vip teslimat');
         $pageRobots = $robots ?? ($siteSettings['seo_robots'] ?? 'index, follow');

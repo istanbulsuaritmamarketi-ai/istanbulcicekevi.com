@@ -21,10 +21,18 @@ class AppServiceProvider extends ServiceProvider
     {
         \Illuminate\Support\Facades\Schema::defaultStringLength(191);
 
+        if (config('app.name') === 'Laravel' || empty(config('app.name'))) {
+            config(['app.name' => 'İstanbul Çiçek Evi']);
+        }
+
         // Share settings dynamically when rendering views (cached, safe for CLI & live updates)
         \Illuminate\Support\Facades\View::composer('*', function ($view) {
             if (! array_key_exists('siteSettings', $view->getData()) && \Illuminate\Support\Facades\Schema::hasTable('settings')) {
-                $view->with('siteSettings', \App\Models\Setting::allCached());
+                $settings = \App\Models\Setting::allCached();
+                if (! empty($settings['company_name'])) {
+                    config(['app.name' => $settings['company_name']]);
+                }
+                $view->with('siteSettings', $settings);
             }
         });
 
