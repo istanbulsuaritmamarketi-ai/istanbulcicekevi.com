@@ -220,6 +220,35 @@
                 </a>
             </div>
 
+            <!-- 💳 PAYTR & KVKK HUKUKİ HIZLI ERİŞİM ŞERİDİ -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                <a href="{{ route('admin.marketing.payment') }}" class="group p-4 bg-white hover:bg-emerald-50/50 rounded-2xl border border-gray-100 hover:border-emerald-300 shadow-2xs transition-all flex items-center justify-between gap-3">
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 group-hover:bg-emerald-600 group-hover:text-white flex items-center justify-center transition-colors shrink-0">
+                            <i class="fas fa-credit-card"></i>
+                        </div>
+                        <div>
+                            <h4 class="text-xs font-black text-gray-900">PayTR &amp; Ödeme Ayarları</h4>
+                            <p class="text-[11px] text-gray-500">Sanal POS anahtarları, API testi &amp; IBAN</p>
+                        </div>
+                    </div>
+                    <i class="fas fa-arrow-right text-xs text-gray-400 group-hover:text-emerald-600 group-hover:translate-x-1 transition-all"></i>
+                </a>
+
+                <a href="{{ route('admin.legal.index') }}" class="group p-4 bg-white hover:bg-amber-50/50 rounded-2xl border border-gray-100 hover:border-amber-300 shadow-2xs transition-all flex items-center justify-between gap-3">
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-xl bg-amber-50 text-amber-600 group-hover:bg-amber-600 group-hover:text-white flex items-center justify-center transition-colors shrink-0">
+                            <i class="fas fa-balance-scale"></i>
+                        </div>
+                        <div>
+                            <h4 class="text-xs font-black text-gray-900">Sözleşmeler, KVKK &amp; Şirket Künyesi</h4>
+                            <p class="text-[11px] text-gray-500">Mesafeli Satış, KVKK, İade &amp; Vergi No</p>
+                        </div>
+                    </div>
+                    <i class="fas fa-arrow-right text-xs text-gray-400 group-hover:text-amber-600 group-hover:translate-x-1 transition-all"></i>
+                </a>
+            </div>
+
             <!-- 5. BİLDİRİMLER (ONAY BEKLEYEN DEĞERLENDİRME & MESAJLAR) -->
             @if($pendingReviewsCount > 0 || $unreadMessagesCount > 0)
                 <div class="bg-amber-50 border border-amber-200 rounded-2xl p-4 flex flex-wrap items-center justify-between gap-4 shadow-2xs">

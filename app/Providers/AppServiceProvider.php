@@ -21,11 +21,12 @@ class AppServiceProvider extends ServiceProvider
     {
         \Illuminate\Support\Facades\Schema::defaultStringLength(191);
 
-        // Share settings globally to all views
-        if (\Illuminate\Support\Facades\Schema::hasTable('settings')) {
-            $settings = \App\Models\Setting::all()->pluck('value', 'key')->toArray();
-            \Illuminate\Support\Facades\View::share('siteSettings', $settings);
-        }
+        // Share settings dynamically when rendering views (cached, safe for CLI & live updates)
+        \Illuminate\Support\Facades\View::composer('*', function ($view) {
+            if (! array_key_exists('siteSettings', $view->getData()) && \Illuminate\Support\Facades\Schema::hasTable('settings')) {
+                $view->with('siteSettings', \App\Models\Setting::allCached());
+            }
+        });
 
         if (app()->environment('production')) {
             \Illuminate\Support\Facades\URL::forceScheme('https');

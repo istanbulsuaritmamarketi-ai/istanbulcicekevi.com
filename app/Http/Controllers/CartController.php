@@ -190,16 +190,26 @@ class CartController extends Controller
         }
 
         $regions = Region::where('is_active', true)->orderBy('name')->get();
-        return view('cart.checkout', compact('cart', 'regions', 'subtotal', 'discount', 'total', 'couponData'));
+        $paytrEnabled = app(\App\Services\PayTRService::class)->isEnabled();
+        $cashOnDeliveryEnabled = \App\Models\Setting::getValue('cash_on_delivery_enabled', '1') === '1';
+
+        return view('cart.checkout', compact('cart', 'regions', 'subtotal', 'discount', 'total', 'couponData', 'paytrEnabled', 'cashOnDeliveryEnabled'));
     }
 
     public function processCheckout(Request $request)
     {
         $request->validate([
-            'customer_name' => 'required|string',
-            'customer_phone' => 'required|string',
-            'address' => 'required|string',
+            'customer_name' => 'required|string|max:120',
+            'customer_phone' => 'required|string|max:30',
+            'customer_email' => 'nullable|email|max:150',
+            'address' => 'required|string|max:500',
             'region_id' => 'required|exists:regions,id',
+            'payment_method' => 'required|in:paytr,bank_transfer,cod',
+            'terms_accepted' => 'accepted',
+            'flower_freshness_accepted' => 'accepted',
+        ], [
+            'terms_accepted.accepted' => 'Devam etmek için Ön Bilgilendirme Formu, Mesafeli Satış Sözleşmesi ve KVKK metnini onaylamalısınız.',
+            'flower_freshness_accepted.accepted' => 'Canlı çiçeklerde teslimat ve cayma hakkı bilgilendirmesini onaylamalısınız.',
         ]);
 
         $cart = session()->get('cart', []);
@@ -236,16 +246,21 @@ class CartController extends Controller
 
         $totalAmount = max(0, $subtotal - $discount);
 
+        $customerEmail = trim((string) ($request->input('customer_email') ?: (auth()->user()?->email ?? '')));
+
         // Handle Customer
         $customer = Customer::firstOrCreate(
             ['phone' => $request->customer_phone],
             [
                 'name' => $request->customer_name,
-                'email' => null,
+                'email' => $customerEmail ?: null,
                 'address' => $request->address,
                 'region_id' => $request->region_id,
             ]
         );
+        if ($customerEmail !== '' && empty($customer->email)) {
+            $customer->update(['email' => $customerEmail]);
+        }
 
         $utmData = session('utm_data', []);
 
@@ -288,10 +303,23 @@ class CartController extends Controller
             $notes = ($notes ? $notes . " | " : "") . "🤫 Gizli Gönderim (Alıcıya İsim İletilmeyecek)";
         }
 
-        $isPayTR = $request->input('payment_method') === 'paytr';
+        $paymentMethod = $request->input('payment_method', 'cod');
+        $isPayTR = $paymentMethod === 'paytr';
+
+        if ($isPayTR && ! app(\App\Services\PayTRService::class)->isEnabled()) {
+            return back()->withInput()->with('error', 'Online kredi kartı ödemesi (PayTR) şu an geçici olarak aktif değil. Lütfen Havale/EFT veya Kapıda Ödeme seçiniz.');
+        }
+
+        $paymentLabel = match ($paymentMethod) {
+            'paytr' => 'Kredi Kartı (PayTR 3D Secure)',
+            'bank_transfer' => 'Banka Havalesi / EFT',
+            default => 'Kapıda Ödeme (Nakit / POS)',
+        };
+        $notes = ($notes ? $notes . ' | ' : '') . "💳 Ödeme Yöntemi: {$paymentLabel}";
+
         $orderStatus = $isPayTR ? 'Ödeme Bekliyor (PayTR)' : 'Sipariş alındı';
 
-        $order = Order::create([
+        $orderPayload = [
             'order_number' => 'ORD-' . strtoupper(uniqid()),
             'user_id' => auth()->id(),
             'customer_id' => $customer->id,
@@ -317,7 +345,15 @@ class CartController extends Controller
             'utm_medium' => $utmData['utm_medium'] ?? null,
             'utm_campaign' => $utmData['utm_campaign'] ?? null,
             'utm_content' => $utmData['utm_content'] ?? null,
-        ]);
+        ];
+
+        if (\Illuminate\Support\Facades\Schema::hasColumn('orders', 'payment_method')) {
+            $orderPayload['customer_email'] = $customerEmail ?: null;
+            $orderPayload['payment_method'] = $paymentMethod;
+            $orderPayload['payment_status'] = 'pending';
+        }
+
+        $order = Order::create($orderPayload);
 
         foreach($cart as $item) {
             $isCustom = !empty($item['is_custom']);
@@ -332,24 +368,15 @@ class CartController extends Controller
             ]);
         }
 
-        // PayTR ile Kredi Kartı Ödemesi Seçilmişse Direkt PayTR Sitesine Yönlendir
-        if ($isPayTR) {
-            $payTRService = app(\App\Services\PayTRService::class);
-            $paytrResult = $payTRService->createPaymentUrl($order, $cart, $request->ip());
-
-            if ($paytrResult['status'] === 'success') {
-                session()->forget('cart');
-                session()->forget('coupon');
-                return redirect()->away($paytrResult['payment_url']);
-            }
-
-            // PayTR anahtarları girilmemiş veya hata vermişse müşteriye bildir
-            return redirect()->route('paytr.fail', $order->order_number)
-                ->with('error', 'PayTR Bağlantı Hatası: ' . ($paytrResult['reason'] ?? 'Ödeme başlatılamadı.'));
-        }
-
+        // Sepeti temizle (sipariş oluşturuldu)
         session()->forget('cart');
         session()->forget('coupon');
+
+        // PayTR ile Kredi Kartı Ödemesi Seçilmişse PayTR iFrame Sayfasına Yönlendir
+        if ($isPayTR) {
+            return redirect()->route('paytr.iframe', $order->order_number);
+        }
+
         return redirect()->route('cart.success', $order->order_number);
     }
 

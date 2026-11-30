@@ -69,7 +69,7 @@
                 <span class="text-lg flex-shrink-0">🍪</span>
                 <p class="text-[11px] text-gray-300 leading-snug">
                     Sitemizde yasal çerezler kullanılmaktadır. 
-                    <a href="{{ route('page.show', 'gizlilik-politikasi') }}" class="text-rose-400 underline hover:text-rose-300 font-bold">Çerez Politikası</a>
+                    <a href="{{ route('legal.kvkk') }}" class="text-rose-400 underline hover:text-rose-300 font-bold">KVKK &amp; Çerez Politikası</a>
                 </p>
             </div>
 

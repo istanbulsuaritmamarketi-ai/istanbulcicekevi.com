@@ -35,6 +35,21 @@
                         </div>
                     </div>
 
+                    @if($errors->any() || session('error'))
+                        <div class="mb-6 p-4 bg-red-50 border-l-4 border-red-500 rounded-r-2xl text-red-800 text-xs space-y-1 shadow-xs">
+                            <div class="font-black flex items-center gap-2">
+                                <i class="fas fa-exclamation-circle text-red-600"></i>
+                                <span>Lütfen aşağıdaki bilgileri kontrol edin:</span>
+                            </div>
+                            @if(session('error'))
+                                <p class="font-semibold">{{ session('error') }}</p>
+                            @endif
+                            @foreach($errors->all() as $err)
+                                <p>• {{ $err }}</p>
+                            @endforeach
+                        </div>
+                    @endif
+
                     <form action="{{ route('checkout.process') }}" method="POST" id="checkout-form">
                         @csrf
 
@@ -183,8 +198,14 @@
 
                                     <div>
                                         <label for="customer_phone" class="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1">Telefon Numaranız *</label>
-                                        <input type="text" id="customer_phone" name="customer_phone" value="{{ old('customer_phone') }}" required placeholder="Sipariş durumu SMS ile bildirilir" class="border border-gray-300 focus:ring-2 focus:ring-rose-500 focus:border-rose-500 block w-full text-sm rounded-xl p-3">
+                                        <input type="text" id="customer_phone" name="customer_phone" value="{{ old('customer_phone', auth()->user()?->phone) }}" required placeholder="Sipariş durumu SMS ile bildirilir" class="border border-gray-300 focus:ring-2 focus:ring-rose-500 focus:border-rose-500 block w-full text-sm rounded-xl p-3">
                                         @error('customer_phone') <p class="mt-1 text-xs text-red-600">{{ $message }}</p> @enderror
+                                    </div>
+
+                                    <div class="sm:col-span-2">
+                                        <label for="customer_email" class="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1">E-Posta Adresiniz (E-Arşiv Fatura &amp; Ödeme Bildirimi)</label>
+                                        <input type="email" id="customer_email" name="customer_email" value="{{ old('customer_email', auth()->user()?->email) }}" placeholder="ornek@eposta.com (Kredi kartı ödemelerinde önerilir)" class="border border-gray-300 focus:ring-2 focus:ring-rose-500 focus:border-rose-500 block w-full text-sm rounded-xl p-3">
+                                        @error('customer_email') <p class="mt-1 text-xs text-red-600">{{ $message }}</p> @enderror
                                     </div>
 
                                     <div class="sm:col-span-2">
@@ -201,37 +222,85 @@
                         </div>
 
                         <!-- ÖDEME YÖNTEMİ -->
-                        <div class="bg-white shadow-sm rounded-2xl overflow-hidden border border-gray-200 mb-8">
-                            <div class="bg-gray-50 px-6 py-4 border-b border-gray-200 flex items-center justify-between">
+                        @php
+                            $defaultMethod = old('payment_method', ($paytrEnabled ?? false) ? 'paytr' : (($cashOnDeliveryEnabled ?? true) ? 'cod' : 'bank_transfer'));
+                        @endphp
+                        <div class="bg-white shadow-sm rounded-2xl overflow-hidden border border-gray-200 mb-8" x-data="{ method: '{{ $defaultMethod }}' }">
+                            <div class="bg-gray-50 px-6 py-4 border-b border-gray-200 flex flex-wrap items-center justify-between gap-2">
                                 <h2 class="text-base font-black text-gray-900 flex items-center gap-2">
                                     <i class="fas fa-wallet text-rose-600"></i> Ödeme Yöntemi Seçin
                                 </h2>
-                                <span class="text-xs text-gray-400 font-bold">256-bit SSL Güvenli</span>
+                                <div class="flex items-center gap-1.5 text-[10px] font-black">
+                                    <span class="px-2 py-0.5 rounded bg-white border border-gray-200 text-[#1A1F71]">VISA</span>
+                                    <span class="px-2 py-0.5 rounded bg-white border border-gray-200 text-gray-900">Mastercard</span>
+                                    <span class="px-2 py-0.5 rounded bg-white border border-gray-200 text-[#00A8B5]">TROY</span>
+                                    <span class="text-emerald-600 ml-1"><i class="fas fa-lock"></i> 256-Bit SSL</span>
+                                </div>
                             </div>
-                            <div class="p-6 space-y-4">
-                                @if(($siteSettings['paytr_active'] ?? '0') == '1')
-                                    <label class="flex items-start p-4 rounded-2xl border-2 border-emerald-500 bg-emerald-50/40 cursor-pointer transition-all hover:bg-emerald-50/70">
-                                        <input id="payment_paytr" name="payment_method" type="radio" value="paytr" checked class="mt-1 focus:ring-emerald-500 h-4 w-4 text-emerald-600 border-gray-300">
+                            <div class="p-6 space-y-3.5">
+                                @if($paytrEnabled ?? false)
+                                    <label @click="method = 'paytr'"
+                                           :class="method === 'paytr' ? 'border-emerald-600 bg-emerald-50/50 ring-1 ring-emerald-500' : 'border-gray-200 hover:border-emerald-300'"
+                                           class="flex items-start p-4 rounded-2xl border-2 cursor-pointer transition-all">
+                                        <input id="payment_paytr" name="payment_method" type="radio" value="paytr" x-model="method" class="mt-1 focus:ring-emerald-500 h-4 w-4 text-emerald-600 border-gray-300">
                                         <div class="ml-3 flex-1">
-                                            <div class="flex items-center justify-between">
-                                                <span class="block text-sm font-black text-gray-900 flex items-center gap-2">
+                                            <div class="flex flex-wrap items-center justify-between gap-2">
+                                                <span class="text-sm font-black text-gray-900 flex items-center gap-2">
                                                     <span>💳 Kredi / Banka Kartı (PayTR 3D Secure)</span>
-                                                    <span class="bg-emerald-600 text-white text-[9px] px-2 py-0.5 rounded-full font-black uppercase">TAVSİYE EDİLEN</span>
+                                                    <span class="bg-emerald-600 text-white text-[9px] px-2 py-0.5 rounded-full font-black uppercase">ANINDA ONAY</span>
                                                 </span>
                                             </div>
-                                            <span class="block text-xs text-gray-500 mt-1">Tüm banka ve kredi kartlarına tek çekim veya taksit imkanı.</span>
+                                            <span class="block text-xs text-gray-500 mt-1">PayTR güvencesiyle tüm banka ve kredi kartlarına tek çekim veya taksit imkanı.</span>
                                         </div>
                                     </label>
                                 @endif
 
-                                <label class="flex items-start p-4 rounded-2xl border border-gray-200 cursor-pointer transition-all hover:border-rose-300 hover:bg-rose-50/30">
-                                    <input id="payment_cod" name="payment_method" type="radio" value="cod" {{ ($siteSettings['paytr_active'] ?? '0') != '1' ? 'checked' : '' }} class="mt-1 focus:ring-rose-500 h-4 w-4 text-rose-600 border-gray-300">
+                                <label @click="method = 'bank_transfer'"
+                                       :class="method === 'bank_transfer' ? 'border-rose-600 bg-rose-50/40 ring-1 ring-rose-500' : 'border-gray-200 hover:border-rose-300'"
+                                       class="flex items-start p-4 rounded-2xl border cursor-pointer transition-all">
+                                    <input id="payment_bank" name="payment_method" type="radio" value="bank_transfer" x-model="method" class="mt-1 focus:ring-rose-500 h-4 w-4 text-rose-600 border-gray-300">
                                     <div class="ml-3 flex-1">
-                                        <span class="block text-sm font-black text-gray-900">💵 Havale / EFT ile Güvenli Ödeme</span>
-                                        <span class="block text-xs text-gray-500 mt-1">Siparişi verdikten sonra banka IBAN hesabımıza 30 dakika içinde kolayca ödeme yapabilirsiniz.</span>
+                                        <span class="block text-sm font-black text-gray-900">🏦 Banka Havalesi / EFT / FAST</span>
+                                        <span class="block text-xs text-gray-500 mt-1">Siparişi onayladıktan sonra ekranda açılacak IBAN bilgilerimize 7/24 FAST ile ödeyebilirsiniz.</span>
                                     </div>
                                 </label>
+
+                                @if($cashOnDeliveryEnabled ?? true)
+                                    <label @click="method = 'cod'"
+                                           :class="method === 'cod' ? 'border-rose-600 bg-rose-50/40 ring-1 ring-rose-500' : 'border-gray-200 hover:border-rose-300'"
+                                           class="flex items-start p-4 rounded-2xl border cursor-pointer transition-all">
+                                        <input id="payment_cod" name="payment_method" type="radio" value="cod" x-model="method" class="mt-1 focus:ring-rose-500 h-4 w-4 text-rose-600 border-gray-300">
+                                        <div class="ml-3 flex-1">
+                                            <span class="block text-sm font-black text-gray-900">💵 Kapıda Ödeme (Nakit veya Kredi Kartı POS)</span>
+                                            <span class="block text-xs text-gray-500 mt-1">Çiçeğiniz teslim edilirken kapıda nakit veya temassız POS ile ödeme yapabilirsiniz.</span>
+                                        </div>
+                                    </label>
+                                @endif
                             </div>
+                        </div>
+
+                        <!-- ZORUNLU YASAL SÖZLEŞME & KVKK ONAYLARI (6502 & PayTR Uyumlu) -->
+                        <div class="bg-white shadow-sm rounded-2xl border border-gray-200 p-5 sm:p-6 mb-6 space-y-3">
+                            <label class="flex items-start gap-3 cursor-pointer">
+                                <input type="checkbox" name="terms_accepted" value="1" required {{ old('terms_accepted') ? 'checked' : '' }}
+                                       class="mt-0.5 h-4 w-4 rounded border-gray-300 text-rose-600 focus:ring-rose-500 cursor-pointer shrink-0">
+                                <span class="text-xs text-gray-700 leading-relaxed">
+                                    <a href="{{ route('legal.pre_information') }}" target="_blank" class="text-rose-600 underline font-bold hover:text-rose-800">Ön Bilgilendirme Formu</a>'nu,
+                                    <a href="{{ route('legal.distance_sales') }}" target="_blank" class="text-rose-600 underline font-bold hover:text-rose-800">Mesafeli Satış Sözleşmesi</a>'ni ve
+                                    <a href="{{ route('legal.kvkk') }}" target="_blank" class="text-rose-600 underline font-bold hover:text-rose-800">KVKK Aydınlatma Metni</a>'ni okudum, kabul ediyorum. *
+                                </span>
+                            </label>
+                            @error('terms_accepted') <p class="text-xs text-red-600 font-bold">{{ $message }}</p> @enderror
+
+                            <label class="flex items-start gap-3 cursor-pointer">
+                                <input type="checkbox" name="flower_freshness_accepted" value="1" required {{ old('flower_freshness_accepted') ? 'checked' : '' }}
+                                       class="mt-0.5 h-4 w-4 rounded border-gray-300 text-rose-600 focus:ring-rose-500 cursor-pointer shrink-0">
+                                <span class="text-xs text-gray-700 leading-relaxed">
+                                    6502 sayılı Kanun m.15/ç uyarınca canlı kesme çiçeklerin <strong>çabuk bozulabilen ürün</strong> kapsamında olduğunu, teslimat ve
+                                    <a href="{{ route('legal.delivery_returns') }}" target="_blank" class="text-rose-600 underline font-bold hover:text-rose-800">iade koşullarını</a> onaylıyorum. *
+                                </span>
+                            </label>
+                            @error('flower_freshness_accepted') <p class="text-xs text-red-600 font-bold">{{ $message }}</p> @enderror
                         </div>
 
                         <!-- Sipariş Tamamlama Butonu -->

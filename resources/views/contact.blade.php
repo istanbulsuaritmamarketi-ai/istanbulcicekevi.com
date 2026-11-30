@@ -9,37 +9,60 @@
                 <!-- İletişim Bilgileri ve Harita -->
                 <div class="p-8 bg-rose-50/50">
                     <h2 class="text-2xl font-bold text-rose-950 mb-6">İletişim &amp; Sipariş Bilgileri</h2>
-                    <ul class="space-y-4 mb-8">
+                    <ul class="space-y-4 mb-6">
+                        <li class="flex items-start gap-3">
+                            <i class="fas fa-building text-rose-600 mt-1 text-xl"></i>
+                            <div>
+                                <strong class="block text-gray-800">Firma Ünvanı:</strong>
+                                <span class="text-gray-700 font-semibold">{{ $siteSettings['company_name'] ?? ($siteSettings['site_name'] ?? 'İstanbul Çiçek Evi') }}</span>
+                            </div>
+                        </li>
                         <li class="flex items-start gap-3">
                             <i class="fas fa-map-marker-alt text-rose-600 mt-1 text-xl"></i>
                             <div>
                                 <strong class="block text-gray-800">Atölye Adresi:</strong>
-                                <span class="text-gray-600">{{ $siteSettings['address'] ?? 'İstanbul, Türkiye' }}</span>
+                                <span class="text-gray-600">{{ $siteSettings['address'] ?? 'Bağdat Caddesi No: 142 Kadıköy / İstanbul' }}</span>
                             </div>
                         </li>
                         <li class="flex items-start gap-3">
                             <i class="fas fa-phone text-rose-600 mt-1 text-xl"></i>
                             <div>
                                 <strong class="block text-gray-800">Müşteri &amp; Sipariş Hattı:</strong>
-                                <a href="tel:{{ $siteSettings['phone'] ?? '0212 444 88 99' }}" class="text-rose-600 font-bold hover:underline">{{ $siteSettings['phone'] ?? '0212 444 88 99' }}</a>
+                                <a href="tel:{{ $siteSettings['phone'] ?? '0212 555 12 34' }}" class="text-rose-600 font-bold hover:underline">{{ $siteSettings['phone'] ?? '0212 555 12 34' }}</a>
                             </div>
                         </li>
                         <li class="flex items-start gap-3">
                             <i class="fab fa-whatsapp text-emerald-500 mt-1 text-xl"></i>
                             <div>
                                 <strong class="block text-gray-800">WhatsApp Çiçek Danışmanı:</strong>
-                                <a href="https://wa.me/{{ $siteSettings['whatsapp'] ?? '905555555555' }}" class="text-emerald-600 font-bold hover:underline">{{ $siteSettings['whatsapp'] ?? '0555 555 55 55' }}</a>
+                                @php $waNum = $siteSettings['whatsapp'] ?? ($siteSettings['whatsapp_number'] ?? '905013798236'); @endphp
+                                <a href="https://wa.me/{{ preg_replace('/[^0-9]/', '', $waNum) }}" class="text-emerald-600 font-bold hover:underline">{{ $waNum }}</a>
                             </div>
                         </li>
                         <li class="flex items-start gap-3">
                             <i class="fas fa-envelope text-rose-600 mt-1 text-xl"></i>
                             <div>
                                 <strong class="block text-gray-800">E-Posta:</strong>
+                                @php $emailAddr = $siteSettings['email'] ?? ($siteSettings['contact_email'] ?? 'info@istanbulcicekevi.com'); @endphp
                                 <!--email_off-->
-                                <a href="mailto:{{ $siteSettings['email'] ?? 'info@istanbulcicekevi.com' }}" class="text-rose-600 hover:underline">{{ $siteSettings['email'] ?? 'info@istanbulcicekevi.com' }}</a>
+                                <a href="mailto:{{ $emailAddr }}" class="text-rose-600 hover:underline">{{ $emailAddr }}</a>
                                 <!--/email_off-->
                             </div>
                         </li>
+                        @if(!empty($siteSettings['tax_office']) || !empty($siteSettings['tax_number']) || !empty($siteSettings['mersis_number']))
+                            <li class="pt-3 border-t border-rose-200/70 text-xs text-gray-600 space-y-1">
+                                <strong class="block text-gray-800 uppercase tracking-wider text-[11px]">Kurumsal Künye Bilgileri</strong>
+                                @if(!empty($siteSettings['tax_office']) || !empty($siteSettings['tax_number']))
+                                    <p>Vergi Dairesi / No: <strong>{{ $siteSettings['tax_office'] ?? '-' }} {{ !empty($siteSettings['tax_number']) ? '(' . $siteSettings['tax_number'] . ')' : '' }}</strong></p>
+                                @endif
+                                @if(!empty($siteSettings['mersis_number']))
+                                    <p>MERSİS No: <strong class="font-mono">{{ $siteSettings['mersis_number'] }}</strong></p>
+                                @endif
+                                @if(!empty($siteSettings['trade_registry_number']))
+                                    <p>Ticaret Sicil No: <strong class="font-mono">{{ $siteSettings['trade_registry_number'] }}</strong></p>
+                                @endif
+                            </li>
+                        @endif
                     </ul>
 
                     @if(!empty($siteSettings['map_url']))

@@ -220,6 +220,27 @@
      - Kategoriler `/admin/categories`, Çiçekler & Stoklar `/admin/products`, Fiyatlar `/admin/pricing/bulk`, İlçeler `/admin/regions` panellerinden %100 kontrol edilebilir.
 - **Derleme:** `npm run build` ile CSS derlendi, `php artisan optimize:clear` ve `php artisan view:clear` yapıldı (HTTP 200 Başarılı).
 
+### 29. Aşama: Dashboard Stok Hatası Çözümü, PayTR Tam Entegrasyonu, KVKK & Yasal Sayfalar ve Admin Yönetimi (30 Kasım 2026)
+- **Kullanıcı Talebi:** Dashboard `Unknown column 'stock'` hatası giderilmesi ve *"siteyi Paytrye hazır hale getir pls kvkk vs taraflarını da yap onları admin paneline fln taşı deste çiçekçilik projemden kopya çekebilirsin"*.
+- **Yapılan İyileştirmeler & Düzeltmeler:**
+  1. **Dashboard `stock` Sütunu & Settings Boot Güvenliği:**
+     - `DashboardController.php` ve `dashboard.blade.php` içerisindeki var olmayan `stock` sorguları gerçek boolean `in_stock` sütununa geçirildi.
+     - `Product.php` modeline geriye dönük güvenli `getStockAttribute()` eklendi.
+     - `AppServiceProvider.php` ayar paylaşımı `View::composer('*', ...)` + `Setting::allCached()` mimarisine alınarak hem anlık güncelleme hem de CLI komutlarında güvenli çalışma sağlandı.
+  2. **PayTR Sanal POS & 3D Secure Tam Hazırlık:**
+     - `PayTRService.php` yenilendi: Cloudflare arkasında gerçek istemci IPv4 çözümlemesi (`resolveClientIp`), `ORD-...` içindeki tirelerin (`-`) alfanümerik kurala göre temizlenmesi, kuponlu sepet tutarı denkleştirmesi, `testConnection()` canlı API doğrulaması ve `verifyCallback()` / `verifyCallbackHash()` güvenlik imzası eklendi.
+     - Gömülü **PayTR 3D Secure iFrame Ödeme Sayfası** (`/odeme/paytr/{orderNumber}` - `resources/views/cart/paytr.blade.php`) oluşturuldu; `CartController@processCheckout` PayTR seçiminde siparişi kaydedip doğrudan iFrame ekranına yönlendirecek şekilde güncellendi (`2026_11_30_000001_add_payment_fields_to_orders_table.php` migrasyonu eklendi).
+     - `PayTRController@callback` hem tireli hem tiresiz `merchant_oid` eşleştirmesini destekler hale getirildi ve idempotent kılındı.
+  3. **Zorunlu Yasal Sayfalar (PayTR Mağaza Onayı & 6502/6698 Uyumluluğu):**
+     - `LegalController` + paylaşılabilir `<x-legal-document>` bileşeni + 4 zorunlu hukuki sayfa: `/kvkk-aydinlatma-metni`, `/mesafeli-satis-sozlesmesi`, `/on-bilgilendirme-formu`, `/teslimat-ve-iade` (ayrıca `/gizlilik-politikasi`, `/cerez-politikasi` ve `FrontendController@page` fallback'leri bağlandı).
+     - **Footer (`frontend-layout.blade.php`)**: Kurumsal & Hukuki sütununa 4 yasal sayfa kalıcı olarak eklendi; alt banda `VISA`, `Mastercard`, `TROY`, `PayTR 256-Bit SSL Güvenli Ödeme` rozetleri eklendi.
+     - **Ödeme Ekranı (`cart/checkout.blade.php`)**: E-posta alanı, 3 ödeme seçeneği (PayTR, Banka Havalesi/EFT, Kapıda Ödeme) ve 2 zorunlu yasal onay kutucuğu (`terms_accepted`, `flower_freshness_accepted`) eklendi.
+     - `cookie-banner.blade.php` çerez politikası linki `route('legal.kvkk')` adresine düzeltildi, `contact.blade.php` kurumsal künye desteğiyle güncellendi.
+  4. **Admin Paneli Taşınması (`PayTR & Ödeme` + `Sözleşmeler & KVKK`):**
+     - `Admin\LegalController` ve `resources/views/admin/legal/index.blade.php`: 4 yasal belge için canlı Markdown editörü + bölünmüş önizleme + hazır şablon doldurma + Şirket & Vergi/MERSİS Künyesi çekmecesi eklendi (`/admin/legal`).
+     - `resources/views/admin/marketing/payment.blade.php` & `MarketingController`: Canlı **"PayTR Bağlantısını Test Et"** butonu, Kapıda Ödeme ve Havale/EFT IBAN alanları eklendi (`/admin/marketing/payment`).
+     - `layouts/navigation.blade.php` sol menü ve `dashboard.blade.php` hızlı erişim şeridine **PayTR & Ödeme**, **Sözleşmeler & KVKK** ve **KVKK Çerez Rızaları** bağlantıları eklendi.
+
 ---
 
 

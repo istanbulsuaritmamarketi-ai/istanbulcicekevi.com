@@ -7,6 +7,7 @@ use App\Models\Order;
 use App\Services\PayTRService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Schema;
 
 class PayTRController extends Controller
 {
@@ -18,81 +19,123 @@ class PayTRController extends Controller
     }
 
     /**
+     * PayTR 3D Secure iFrame Ödeme Sayfası
+     */
+    public function iframe(Request $request, string $orderNumber)
+    {
+        $order = Order::where('order_number', $orderNumber)
+            ->with(['items.product', 'region', 'customer', 'user'])
+            ->firstOrFail();
+
+        if ($order->status === 'Ödeme Alındı (Onaylandı)' || ($order->payment_status ?? null) === 'paid') {
+            return redirect()->route('cart.success', $order->order_number);
+        }
+
+        $result = $this->payTR->createPaymentToken($order, [], $request->ip());
+
+        return view('cart.paytr', [
+            'order' => $order,
+            'token' => $result['success'] ? ($result['token'] ?? null) : null,
+            'paytrError' => $result['success'] ? null : ($result['reason'] ?? 'PayTR güvenli ödeme oturumu başlatılamadı.'),
+        ]);
+    }
+
+    /**
      * PayTR Webhook Bildirim Endpoint'i (Sıfır Güvenlik Açığı / HMAC Doğrulamalı)
      */
     public function callback(Request $request)
     {
-        $merchantOid = $request->input('merchant_oid');
-        $status = $request->input('status');
-        $totalAmount = $request->input('total_amount');
-        $receivedHash = $request->input('hash');
+        $merchantOid = (string) $request->input('merchant_oid');
+        $status = (string) $request->input('status');
+        $totalAmount = (string) $request->input('total_amount');
+        $receivedHash = (string) $request->input('hash');
 
-        if (!$merchantOid || !$status || !$totalAmount || !$receivedHash) {
+        if ($merchantOid === '' || $status === '' || $totalAmount === '' || $receivedHash === '') {
             Log::warning('PayTR Callback Eksik Parametre', $request->all());
             return response('PAYTR notification failed: missing parameters', 400);
         }
 
         // 1. HMAC-SHA256 Güvenlik İmzası Doğrulama
-        if (!$this->payTR->verifyCallbackHash($merchantOid, $status, $totalAmount, $receivedHash)) {
+        if (! $this->payTR->verifyCallbackHash($merchantOid, $status, $totalAmount, $receivedHash)) {
             Log::alert('PayTR Callback Sahte/Geçersiz İmza (Olası Saldırı Engellendi)!', [
                 'merchant_oid' => $merchantOid,
                 'ip' => $request->ip(),
-                'data' => $request->all()
             ]);
             return response('PAYTR notification failed: bad hash', 400);
         }
 
-        // 2. Siparişi Bul
-        $order = Order::where('order_number', $merchantOid)->first();
-        if (!$order) {
+        // 2. Siparişi Bul (Hem tireli hem tiresiz alfanümerik eşleştirme)
+        $order = Order::where('order_number', $merchantOid)
+            ->orWhereRaw("REPLACE(order_number, '-', '') = ?", [$merchantOid])
+            ->first();
+
+        if (! $order) {
             Log::error('PayTR Callback Sipariş Bulunamadı: ' . $merchantOid);
             return response('PAYTR notification failed: order not found', 404);
         }
 
         // 3. Tutar Doğrulaması (Kuruş Kuruşuna Eşleşme Kontrolü)
-        $expectedAmountInCents = (int) round($order->total_amount * 100);
-        if ((int) $totalAmount !== $expectedAmountInCents) {
+        $expectedAmountInCents = (int) round(((float) $order->total_amount) * 100);
+        if ((int) $totalAmount < $expectedAmountInCents) {
             Log::alert("PayTR Callback Tutar Uyuşmazlığı! Beklenen: {$expectedAmountInCents}, Gelen: {$totalAmount}", [
                 'order_id' => $order->id,
-                'order_number' => $order->order_number
+                'order_number' => $order->order_number,
             ]);
             return response('PAYTR notification failed: amount mismatch', 400);
         }
 
-        // 4. Ödeme Sonucunu İşle
+        // 4. Ödeme Sonucunu İdempotent İşle
+        $hasPaymentCols = Schema::hasColumn('orders', 'payment_status');
+
         if ($status === 'success') {
-            $installment = $request->input('installment_count', 1);
-            $paymentType = $request->input('payment_type', 'Kredi Kartı');
-            $currency = $request->input('currency', 'TL');
+            $alreadyPaid = ($order->status === 'Ödeme Alındı (Onaylandı)') || ($hasPaymentCols && $order->payment_status === 'paid');
 
-            $paymentNote = "💳 PayTR Online Ödeme Başarılı ({$order->total_amount} {$currency} - {$paymentType} - {$installment} Taksit)";
+            if (! $alreadyPaid) {
+                $installment = $request->input('installment_count', 1);
+                $paymentType = $request->input('payment_type', 'Kredi Kartı');
+                $currency = $request->input('currency', 'TL');
 
-            $order->update([
-                'status' => 'Ödeme Alındı (Onaylandı)',
-                'notes' => trim($order->notes ? $order->notes . " | " . $paymentNote : $paymentNote)
-            ]);
+                $paymentNote = "💳 PayTR Online Ödeme Başarılı ({$order->total_amount} {$currency} - {$paymentType} - {$installment} Taksit)";
 
-            ActivityLog::create([
-                'user_id' => null,
-                'action' => 'PayTR Ödemesi Onaylandı',
-                'model_type' => 'Order',
-                'model_id' => $order->id,
-                'details' => "Sipariş #{$order->order_number} için PayTR üzerinden {$order->total_amount} TL tahsil edildi.",
-                'ip_address' => $request->ip()
-            ]);
+                $updateData = [
+                    'status' => 'Ödeme Alındı (Onaylandı)',
+                    'notes' => trim($order->notes ? $order->notes . ' | ' . $paymentNote : $paymentNote),
+                ];
 
-            Log::info("PayTR Sipariş Ödemesi Başarıyla Alındı: #{$order->order_number}");
+                if ($hasPaymentCols) {
+                    $updateData['payment_status'] = 'paid';
+                }
+
+                $order->update($updateData);
+
+                ActivityLog::create([
+                    'user_id' => null,
+                    'action' => 'PayTR Ödemesi Onaylandı',
+                    'model_type' => 'Order',
+                    'model_id' => $order->id,
+                    'details' => "Sipariş #{$order->order_number} için PayTR üzerinden {$order->total_amount} TL tahsil edildi.",
+                    'ip_address' => $request->ip(),
+                ]);
+
+                Log::info("PayTR Sipariş Ödemesi Başarıyla Alındı: #{$order->order_number}");
+            }
         } else {
             $failedReason = $request->input('failed_reason_msg', 'Kart reddedildi veya limit yetersiz');
-            $order->update([
+            $updateData = [
                 'status' => 'Ödeme Başarısız',
-                'notes' => trim($order->notes ? $order->notes . " | ✕ PayTR Hata: " . $failedReason : "✕ PayTR Hata: " . $failedReason)
-            ]);
+                'notes' => trim($order->notes ? $order->notes . ' | ✕ PayTR Hata: ' . $failedReason : '✕ PayTR Hata: ' . $failedReason),
+            ];
+
+            if ($hasPaymentCols) {
+                $updateData['payment_status'] = 'failed';
+            }
+
+            $order->update($updateData);
 
             Log::warning("PayTR Ödeme Başarısız: #{$order->order_number} - Neden: {$failedReason}");
         }
 
-        // PayTR standart yanıt olarak "OK" bekler
+        // PayTR standart yanıt olarak düz metin "OK" bekler
         return response('OK', 200)->header('Content-Type', 'text/plain');
     }
 

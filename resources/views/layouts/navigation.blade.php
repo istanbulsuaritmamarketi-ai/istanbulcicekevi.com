@@ -70,6 +70,20 @@
             İlçe &amp; Teslimat
         </x-sidebar-link>
 
+        <div class="px-3 py-1.5 mt-3 text-[10px] font-black text-rose-400 uppercase tracking-wider">Ödeme &amp; Hukuki</div>
+
+        <x-sidebar-link :href="route('admin.marketing.payment')" :active="request()->routeIs('admin.marketing.payment*')" icon="fas fa-credit-card text-emerald-400">
+            PayTR &amp; Ödeme
+        </x-sidebar-link>
+
+        <x-sidebar-link :href="route('admin.legal.index')" :active="request()->routeIs('admin.legal.*')" icon="fas fa-balance-scale text-amber-400">
+            Sözleşmeler &amp; KVKK
+        </x-sidebar-link>
+
+        <x-sidebar-link :href="route('admin.marketing.cookieConsents')" :active="request()->routeIs('admin.marketing.cookieConsents*')" icon="fas fa-user-shield text-sky-400">
+            KVKK Çerez Rızaları
+        </x-sidebar-link>
+
         <div class="px-3 py-1.5 mt-3 text-[10px] font-black text-rose-400 uppercase tracking-wider">İçerik &amp; Sistem</div>
 
         <x-sidebar-link :href="route('admin.posts.index')" :active="request()->routeIs('admin.posts.*')" icon="fas fa-newspaper text-purple-400">

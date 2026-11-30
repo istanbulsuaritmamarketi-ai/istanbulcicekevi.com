@@ -39,7 +39,18 @@ class FrontendController extends Controller
 
     public function page($slug)
     {
-        $page = \App\Models\Page::where('slug', $slug)->where('is_active', true)->firstOrFail();
+        $page = \App\Models\Page::where('slug', $slug)->where('is_active', true)->first();
+
+        if (! $page) {
+            return match ($slug) {
+                'kvkk', 'kvkk-aydinlatma-metni', 'gizlilik-politikasi', 'cerez-politikasi' => view('legal.kvkk'),
+                'mesafeli-satis-sozlesmesi' => view('legal.distance-sales'),
+                'on-bilgilendirme-formu' => view('legal.pre-information'),
+                'teslimat-ve-iade', 'iade-kosullari', 'teslimat-kosullari' => view('legal.delivery-returns'),
+                default => abort(404),
+            };
+        }
+
         return view('page', compact('page'));
     }
 

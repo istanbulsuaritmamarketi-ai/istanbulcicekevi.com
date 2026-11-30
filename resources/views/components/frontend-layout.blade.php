@@ -441,16 +441,18 @@
                     </ul>
                 </div>
 
-                <!-- Col 3: Kurumsal -->
+                <!-- Col 3: Kurumsal & Hukuki (PayTR Zorunlu Sözleşmeler) -->
                 <div>
                     <h3 class="text-sm font-bold uppercase tracking-widest text-gray-300 mb-5">Kurumsal &amp; Hukuki</h3>
                     <ul class="space-y-3 text-sm">
+                        <li><a href="{{ route('legal.distance_sales') }}" class="text-gray-300 hover:text-white transition-colors flex items-center gap-2"><i class="fas fa-chevron-right text-xs text-rose-500"></i> Mesafeli Satış Sözleşmesi</a></li>
+                        <li><a href="{{ route('legal.pre_information') }}" class="text-gray-300 hover:text-white transition-colors flex items-center gap-2"><i class="fas fa-chevron-right text-xs text-rose-500"></i> Ön Bilgilendirme Formu</a></li>
+                        <li><a href="{{ route('legal.kvkk') }}" class="text-gray-300 hover:text-white transition-colors flex items-center gap-2"><i class="fas fa-chevron-right text-xs text-rose-500"></i> KVKK &amp; Çerez Politikası</a></li>
+                        <li><a href="{{ route('legal.delivery_returns') }}" class="text-gray-300 hover:text-white transition-colors flex items-center gap-2"><i class="fas fa-chevron-right text-xs text-rose-500"></i> Teslimat &amp; İade Şartları</a></li>
                         @php $footerPages = \App\Models\Page::where('is_active', true)->get(); @endphp
-                        @forelse($footerPages as $fpage)
+                        @foreach($footerPages as $fpage)
                             <li><a href="{{ route('page.show', $fpage->slug) }}" class="text-gray-300 hover:text-white transition-colors flex items-center gap-2"><i class="fas fa-chevron-right text-xs text-rose-500"></i> {{ $fpage->title }}</a></li>
-                        @empty
-                            <li class="text-gray-400 text-xs">Henüz sayfa eklenmedi.</li>
-                        @endforelse
+                        @endforeach
                     </ul>
                 </div>
 
@@ -508,17 +510,30 @@
             @endif
 
             <!-- Bottom Bar -->
-            <div class="border-t border-gray-800 pt-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs sm:text-sm text-gray-300">
-                <span>&copy; {{ date('Y') }} İstanbul Çiçek Evi. Tüm hakları saklıdır.</span>
-                <div class="flex gap-1 items-center text-gray-300 font-medium">
+            <div class="border-t border-gray-800 pt-6 flex flex-col lg:flex-row items-center justify-between gap-4 text-xs sm:text-sm text-gray-300">
+                <span>&copy; {{ date('Y') }} {{ $siteSettings['company_name'] ?? 'İstanbul Çiçek Evi' }}. Tüm hakları saklıdır.</span>
+
+                <!-- PayTR & Güvenli Ödeme Kart Rozetleri -->
+                <div class="flex flex-wrap items-center justify-center gap-2 text-[10px] font-black tracking-wider">
+                    <span class="px-2.5 py-1 rounded bg-white text-[#1A1F71] shadow-2xs">VISA</span>
+                    <span class="px-2.5 py-1 rounded bg-white text-gray-900 shadow-2xs inline-flex items-center gap-1">
+                        <span class="w-2 h-2 rounded-full bg-[#EB001B] inline-block"></span>
+                        <span class="w-2 h-2 rounded-full bg-[#F79E1B] -ml-1.5 inline-block opacity-90"></span>
+                        <span class="ml-0.5">Mastercard</span>
+                    </span>
+                    <span class="px-2.5 py-1 rounded bg-white text-[#00A8B5] shadow-2xs">TROY</span>
+                    <span class="px-2.5 py-1 rounded bg-emerald-950/80 border border-emerald-500/40 text-emerald-300 inline-flex items-center gap-1">
+                        <i class="fas fa-lock text-emerald-400"></i>
+                        <span>PayTR 256-Bit SSL Güvenli Ödeme</span>
+                    </span>
+                </div>
+
+                <div class="flex gap-1 items-center text-gray-300 font-medium text-xs">
                     <i class="fas fa-heart text-rose-400 mr-1"></i>
                     Taze Çiçek Garantisi
                     <span class="mx-2">·</span>
                     <i class="fas fa-truck text-rose-400 mr-1"></i>
                     Aynı Gün Teslimat
-                    <span class="mx-2">·</span>
-                    <i class="fas fa-envelope-open-text text-rose-400 mr-1"></i>
-                    Ücretsiz Kart Notu
                 </div>
             </div>
         </div>

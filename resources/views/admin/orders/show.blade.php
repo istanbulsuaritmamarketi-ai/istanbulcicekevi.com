@@ -67,6 +67,9 @@
                             <div class="mb-4">
                                 <select name="status" class="w-full rounded-xl border-gray-300 focus:border-rose-500 focus:ring-rose-500 text-sm font-semibold">
                                     <option value="Sipariş alındı" {{ $order->status == 'Sipariş alındı' ? 'selected' : '' }}>Sipariş alındı</option>
+                                    <option value="Ödeme Bekliyor (PayTR)" {{ $order->status == 'Ödeme Bekliyor (PayTR)' ? 'selected' : '' }}>Ödeme Bekliyor (PayTR)</option>
+                                    <option value="Ödeme Alındı (Onaylandı)" {{ $order->status == 'Ödeme Alındı (Onaylandı)' ? 'selected' : '' }}>Ödeme Alındı (Onaylandı)</option>
+                                    <option value="Ödeme Başarısız" {{ $order->status == 'Ödeme Başarısız' ? 'selected' : '' }}>Ödeme Başarısız</option>
                                     <option value="Onay bekliyor" {{ $order->status == 'Onay bekliyor' ? 'selected' : '' }}>Onay bekliyor</option>
                                     <option value="Onaylandı" {{ $order->status == 'Onaylandı' ? 'selected' : '' }}>Onaylandı</option>
                                     <option value="Randevu planlandı" {{ $order->status == 'Randevu planlandı' ? 'selected' : '' }}>Randevu planlandı</option>

@@ -51,6 +51,14 @@ Route::post('/urun/{product}/yorum', [\App\Http\Controllers\ReviewController::cl
 Route::get('iletisim', [\App\Http\Controllers\FrontendController::class, 'contact'])->name('contact');
 Route::post('iletisim', [\App\Http\Controllers\FrontendController::class, 'storeContact'])->name('contact.store');
 
+// Yasal Sayfalar & KVKK (PayTR Uyumluluk)
+Route::get('/mesafeli-satis-sozlesmesi', [\App\Http\Controllers\LegalController::class, 'distanceSales'])->name('legal.distance_sales');
+Route::get('/on-bilgilendirme-formu', [\App\Http\Controllers\LegalController::class, 'preInformation'])->name('legal.pre_information');
+Route::get('/kvkk-aydinlatma-metni', [\App\Http\Controllers\LegalController::class, 'kvkk'])->name('legal.kvkk');
+Route::get('/gizlilik-politikasi', [\App\Http\Controllers\LegalController::class, 'kvkk'])->name('legal.privacy');
+Route::get('/cerez-politikasi', [\App\Http\Controllers\LegalController::class, 'kvkk'])->name('legal.cookies');
+Route::get('/teslimat-ve-iade', [\App\Http\Controllers\LegalController::class, 'deliveryReturns'])->name('legal.delivery_returns');
+
 // Cart routes
 Route::get('/sepet', [App\Http\Controllers\CartController::class, 'index'])->name('cart.index');
 Route::post('/sepet/ekle/{id}', [App\Http\Controllers\CartController::class, 'add'])->name('cart.add');
@@ -61,6 +69,7 @@ Route::post('/sepet/kupon-uygula', [App\Http\Controllers\CartController::class, 
 Route::post('/sepet/kupon-kaldir', [App\Http\Controllers\CartController::class, 'removeCoupon'])->name('cart.coupon.remove');
 Route::get('/odeme', [App\Http\Controllers\CartController::class, 'checkout'])->name('checkout');
 Route::post('/odeme', [App\Http\Controllers\CartController::class, 'processCheckout'])->name('checkout.process');
+Route::get('/odeme/paytr/{orderNumber}', [\App\Http\Controllers\PayTRController::class, 'iframe'])->name('paytr.iframe');
 Route::get('/odeme/basarili/{order:order_number}', [App\Http\Controllers\CartController::class, 'success'])->name('cart.success');
 // PayTR Online Ödeme Rotaları (Webhook & Hata Sayfası)
 Route::post('/paytr/callback', [\App\Http\Controllers\PayTRController::class, 'callback'])->name('paytr.callback');
@@ -170,6 +179,9 @@ Route::middleware('auth')->group(function () {
         Route::get('marketing/quiz', [\App\Http\Controllers\Admin\MarketingController::class, 'quiz'])->name('marketing.quiz');
         Route::get('marketing/wheel', [\App\Http\Controllers\Admin\MarketingController::class, 'wheel'])->name('marketing.wheel');
         Route::get('marketing/payment', [\App\Http\Controllers\Admin\MarketingController::class, 'payment'])->name('marketing.payment');
+        Route::post('marketing/payment/test', [\App\Http\Controllers\Admin\MarketingController::class, 'testPaytr'])->name('marketing.payment.test');
+        Route::get('legal', [\App\Http\Controllers\Admin\LegalController::class, 'index'])->name('legal.index');
+        Route::post('legal', [\App\Http\Controllers\Admin\LegalController::class, 'store'])->name('legal.store');
         Route::get('marketing/cookie-consents/export/excel', [\App\Http\Controllers\Admin\MarketingController::class, 'exportCookieConsents'])->name('marketing.cookieConsents.export');
         Route::get('marketing/cookie-consents', [\App\Http\Controllers\Admin\MarketingController::class, 'cookieConsents'])->name('marketing.cookieConsents');
         Route::get('marketing/seo', [\App\Http\Controllers\Admin\MarketingController::class, 'seo'])->name('marketing.seo');

@@ -36,12 +36,17 @@
 
                 <!-- Aksiyon Butonları -->
                 <div class="flex flex-col sm:flex-row items-center justify-center gap-3 pt-4">
-                    <a href="{{ route('checkout') }}" 
+                    <a href="{{ route('paytr.iframe', $order->order_number) }}" 
                         class="w-full sm:w-auto px-8 py-3.5 bg-rose-600 hover:bg-rose-700 text-white font-black text-xs rounded-2xl shadow-lg transition-all transform active:scale-95 flex items-center justify-center gap-2">
-                        <i class="fas fa-redo"></i> Tekrar Dene / Kapıda Ödemeye Geç
+                        <i class="fas fa-redo"></i> Kartla Ödemeyi Tekrar Dene
                     </a>
 
-                    <a href="https://wa.me/{{ $siteSettings['whatsapp'] ?? '905555555555' }}?text=Merhaba,%20{{ $order->order_number }}%20numaralı%20siparişimde%20kredi%20kartı%20ödemesinde%20hata%20aldım.%20Yardımcı%20olur%20musunuz?" 
+                    <a href="{{ route('home') }}" 
+                        class="w-full sm:w-auto px-6 py-3.5 bg-gray-100 hover:bg-gray-200 text-gray-800 font-bold text-xs rounded-2xl shadow-xs transition-all flex items-center justify-center gap-2">
+                        <i class="fas fa-home"></i> Ana Sayfaya Dön
+                    </a>
+
+                    <a href="https://wa.me/{{ $siteSettings['whatsapp'] ?? '905013798236' }}?text=Merhaba,%20{{ $order->order_number }}%20numaralı%20siparişimde%20kredi%20kartı%20ödemesinde%20hata%20aldım.%20Yardımcı%20olur%20musunuz?" 
                        target="_blank"
                        class="w-full sm:w-auto px-6 py-3.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs rounded-2xl shadow transition-all flex items-center justify-center gap-2">
                         <i class="fab fa-whatsapp text-sm"></i> WhatsApp ile Destek Al

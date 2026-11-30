@@ -55,7 +55,29 @@ class MarketingController extends Controller
     public function payment()
     {
         $settings = Setting::all()->pluck('value', 'key')->toArray();
-        return view('admin.marketing.payment', compact('settings'));
+        $payTRService = app(\App\Services\PayTRService::class);
+        $paytrConfigured = $payTRService->isConfigured();
+        $paytrEnabled = $payTRService->isEnabled();
+
+        return view('admin.marketing.payment', compact('settings', 'paytrConfigured', 'paytrEnabled'));
+    }
+
+    /**
+     * ⚡ PayTR API Bağlantı Testi
+     */
+    public function testPaytr(Request $request, \App\Services\PayTRService $payTR)
+    {
+        $result = $payTR->testConnection($request->ip());
+
+        if ($result['success']) {
+            return redirect()
+                ->route('admin.marketing.payment')
+                ->with('success', $result['message']);
+        }
+
+        return redirect()
+            ->route('admin.marketing.payment')
+            ->with('error', $result['message']);
     }
 
     /**
