@@ -241,6 +241,19 @@
      - `resources/views/admin/marketing/payment.blade.php` & `MarketingController`: Canlı **"PayTR Bağlantısını Test Et"** butonu, Kapıda Ödeme ve Havale/EFT IBAN alanları eklendi (`/admin/marketing/payment`).
      - `layouts/navigation.blade.php` sol menü ve `dashboard.blade.php` hızlı erişim şeridine **PayTR & Ödeme**, **Sözleşmeler & KVKK** ve **KVKK Çerez Rızaları** bağlantıları eklendi.
 
+### 30. Aşama: E-Ticaret Stüdyo Görsel Temizliği, 200 TL/Tek Gül Bazlı Fiyatlandırma ve Katalog Revizyonu (30 Kasım 2026)
+- **Kullanıcı Talebi:** *"bak görselleri çok karışık eklemişsin sadece e ticaret formatındaki ürünler olsun ve diğer fotoları sil ürün fiyatlarını da tek gül üzerinden belirle gülün tanesi 200tl ona göre ortalama fiyatlar ver buketlere vs işte başlıkları ve ürün özelliklerini de sen belirle"*
+- **Yapılan İyileştirmeler & Düzeltmeler:**
+  1. **Görsel Havuzu Stüdyo Standardına Çekildi (25 Benzersiz E-Ticaret Görseli):**
+     - `public/images/products/` ve `storage/app/public/products/` içerisindeki tüm ilgisiz dosyalar (su arıtma filtre görselleri, belge/ikon kalıntıları), dükkan zemini/elde çekilmiş ham `.jpeg` ve `WhatsApp Image` dosyaları, bozuk/yinelenen `- Kopya` ve `(1)` dosyaları tamamen silindi.
+     - Kalan yalnızca e-ticaret stüdyo formatındaki 25 beyaz zeminli ürün görseli (`1.png`–`18.png`, `Adsız tasarım (27).png -> 19.png` ve 6 ek stüdyo buket/aranjman `20.png`–`25.png`) `1200x1200` beyaz kare tuvalde optimize edilip her iki dizinde birebir senkronlandı.
+  2. **Tek Gül = 200 TL Birim Esaslı Fiyatlandırma & Görselle Uyumlu Başlık/Özellikler:**
+     - `database/seeders/FloristSeeder.php` tamamen yenilendi: her ürün görseline gerçekte görünen çiçek sayısı, rengi, vazo/kutu/ambalaj materyaliyle %100 uyumlu Türkçe başlık, kısa/detaylı açıklama ve teknik özellikler yazıldı.
+     - Fiyatlar tek kırmızı gül **200 TL** baz alınarak orantılandı (`45 Kırmızı Gül VIP` 9.000 TL, `31 Kırmızı Kadife Gül` 6.200 TL, `15 Kırmızı Gül` 2.990 TL, `Siyah Kadife Kalp Kutuda 39 Gül` 8.290 TL, `Ayaklı Tören Aranjmanı 41 Gül+Lilyum+Orkide` 9.990 TL, orkideler 2.490–2.790 TL, ayçiçeği ve mevsim buketleri 1.390–2.190 TL).
+     - `FloristSeeder::run()` içinde eski/bozuk ürün ve `ProductImage` kalıntılarını temizleyen, `top_deal_1..4` / `home_cat_1..2` / `flash_deal_product_id` ayarlarını dinamik güncelleyen idempotent senkronizasyon eklendi.
+  3. **Sihirbaz & Ana Sayfa Metin Uyumu:**
+     - `resources/views/components/quiz-wizard.blade.php` kategori slug sorgusuna geçirilip fiyat/görsel/özellikler yeni katalogla hizalandı; `welcome.blade.php` tanıtım metni güncellendi.
+
 ---
 
 

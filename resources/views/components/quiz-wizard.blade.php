@@ -1,7 +1,11 @@
 @php
-    $roseProduct = \App\Models\Product::where('category_id', 1)->first() ?? \App\Models\Product::first();
-    $orchidProduct = \App\Models\Product::where('category_id', 3)->first() ?? \App\Models\Product::first();
-    $boxProduct = \App\Models\Product::where('category_id', 2)->first() ?? \App\Models\Product::first();
+    $roseCat = \App\Models\Category::where('slug', 'gul-buketleri')->first();
+    $orchidCat = \App\Models\Category::where('slug', 'orkide-ve-saksi-cicekleri')->first();
+    $boxCat = \App\Models\Category::where('slug', 'vazoda-ve-kutuda-tasarimlar')->first();
+
+    $roseProduct = ($roseCat ? $roseCat->products()->where('is_active', true)->first() : null) ?? \App\Models\Product::where('is_active', true)->first();
+    $orchidProduct = ($orchidCat ? $orchidCat->products()->where('is_active', true)->first() : null) ?? \App\Models\Product::where('is_active', true)->first();
+    $boxProduct = ($boxCat ? $boxCat->products()->where('is_active', true)->first() : null) ?? \App\Models\Product::where('is_active', true)->first();
 @endphp
 
 <div class="bg-gradient-to-br from-rose-950 via-rose-900 to-pink-950 text-white rounded-3xl p-6 sm:p-12 shadow-2xl border border-rose-800/80 my-12 relative overflow-hidden"
@@ -14,31 +18,31 @@
         products: [
             {
                 id: {{ $roseProduct ? $roseProduct->id : 1 }},
-                name: '{{ $roseProduct ? addslashes($roseProduct->name) : '101 Kırmızı Gül Premium Buket' }}',
+                name: '{{ $roseProduct ? addslashes($roseProduct->name) : '45 Kırmızı Ekvador Gülü VIP Buket' }}',
                 tag: 'En Romantik Tercih',
-                price: '{{ $roseProduct ? number_format($roseProduct->price, 2, ',', '.') . ' TL' : '1.450 TL' }}',
-                desc: 'Aşkınızı ve tutkunuzu anlatmanın en etkileyici yolu. Taze kırmızı ekvator gülleri ve şık ambalajıyla.',
-                features: ['101 İthal Kırmızı Gül', 'Özel Vellum Ambalaj', 'Ücretsiz Flora AI Kart Notu', 'Aynı Gün Teslimat'],
+                price: '{{ $roseProduct ? number_format($roseProduct->effective_price, 0, ',', '.') . ' TL' : '9.000 TL' }}',
+                desc: 'Aşkınızı ve tutkunuzu anlatmanın en etkileyici yolu. Tek gül 200 TL bazlı taze kırmızı Ekvator gülleriyle.',
+                features: ['45 İthal Kırmızı Gül', 'Özel Siyah Tasarım Ambalaj', 'Ücretsiz Kart Notu', 'Aynı Gün Teslimat'],
                 link: '{{ $roseProduct ? route('product.show', $roseProduct->slug) : route('products.index') }}',
                 image: '{{ $roseProduct && $roseProduct->image_path ? asset('storage/' . $roseProduct->image_path) : '' }}'
             },
             {
                 id: {{ $orchidProduct ? $orchidProduct->id : 2 }},
-                name: '{{ $orchidProduct ? addslashes($orchidProduct->name) : 'Çift Dallı Asil Beyaz Orkide' }}',
+                name: '{{ $orchidProduct ? addslashes($orchidProduct->name) : 'Çift Dallı Beyaz Phalaenopsis Orkide' }}',
                 tag: 'Zarafet & Tebrik',
-                price: '{{ $orchidProduct ? number_format($orchidProduct->price, 2, ',', '.') . ' TL' : '890 TL' }}',
-                desc: 'Yeni iş, açılış veya doğum günleri için uzun ömürlü ve zarif seramik saksılı beyaz orkide.',
-                features: ['2 Dallı Beyaz Phalaenopsis', 'Seramik Tasarım Saksı', 'Bakım Rehberi Broşürü', 'Hızlı Kurye'],
+                price: '{{ $orchidProduct ? number_format($orchidProduct->effective_price, 0, ',', '.') . ' TL' : '2.490 TL' }}',
+                desc: 'Yeni iş, açılış veya kutlamalar için uzun ömürlü ve zarif çift dallı beyaz orkide.',
+                features: ['2 Dallı Beyaz Phalaenopsis', 'Pudra Tasarım Ambalaj', 'Gold Kurdele Detayı', 'Hızlı Kurye'],
                 link: '{{ $orchidProduct ? route('product.show', $orchidProduct->slug) : route('products.index') }}',
                 image: '{{ $orchidProduct && $orchidProduct->image_path ? asset('storage/' . $orchidProduct->image_path) : '' }}'
             },
             {
                 id: {{ $boxProduct ? $boxProduct->id : 3 }},
-                name: '{{ $boxProduct ? addslashes($boxProduct->name) : 'Kutuda Kırmızı Gül & Çikolata' }}',
+                name: '{{ $boxProduct ? addslashes($boxProduct->name) : 'Siyah Kadife Kalp Kutuda 39 Kırmızı Gül' }}',
                 tag: 'Lüks Aranjman Kutusu',
-                price: '{{ $boxProduct ? number_format($boxProduct->price, 2, ',', '.') . ' TL' : '1.150 TL' }}',
-                desc: 'Silindir kadife kutuda taze güller ve el yapımı leziz çikolatalar ile eksiksiz bir kutlama sürprizi.',
-                features: ['Silindir Lüks Kutu', 'Taze Güller & Çikolata', 'Sürpriz Gizli Gönderim Seçeneği', 'Aynı Gün Teslimat'],
+                price: '{{ $boxProduct ? number_format($boxProduct->effective_price, 0, ',', '.') . ' TL' : '8.290 TL' }}',
+                desc: 'Siyah kadife kutuda taze kırmızı güller ile vazo gerektirmeyen şık ve eksiksiz bir tasarım.',
+                features: ['Siyah Kadife Kalp Kutu', 'Taze Ekvador Gülleri', 'Özel Kart Mesajı', 'Aynı Gün Teslimat'],
                 link: '{{ $boxProduct ? route('product.show', $boxProduct->slug) : route('products.index') }}',
                 image: '{{ $boxProduct && $boxProduct->image_path ? asset('storage/' . $boxProduct->image_path) : '' }}'
             }

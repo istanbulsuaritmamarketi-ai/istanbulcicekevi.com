@@ -3,6 +3,7 @@
 namespace Database\Seeders;
 
 use App\Models\Category;
+use App\Models\OrderItem;
 use App\Models\Product;
 use App\Models\ProductImage;
 use App\Models\Region;
@@ -17,7 +18,7 @@ class FloristSeeder extends Seeder
     public function run(): void
     {
         // 1. Yönetici Hesabı
-        $admin = User::firstOrCreate(
+        User::firstOrCreate(
             ['email' => 'admin@istanbulcicekevi.com'],
             [
                 'name' => 'İstanbul Çiçek Evi Yönetici',
@@ -40,15 +41,13 @@ class FloristSeeder extends Seeder
         foreach ($districts as $dName) {
             Region::firstOrCreate(
                 ['name' => $dName],
-                [
-                    'is_active' => true,
-                ]
+                ['is_active' => true]
             );
         }
 
-        // 3. Genel Site & Çiçekçi Ayarları
-        $settings = [
-            'site_title' => 'İstanbul Çiçek Evi — Aynı Gün Taze Çiçek & Özel Aranjman Siparişi',
+        // 3. Genel Site & Çiçekçi Ayarları (Mevcut PayTR / Çark ayarlarını ezmeden)
+        $defaultSettings = [
+            'site_title' => 'İstanbul Çiçek Evi — Aynı Gün Taze Çiçek Siparişi',
             'site_slogan' => 'Sevginizi En Taze Çiçeklerle Ulaştırıyoruz',
             'company_name' => 'İstanbul Çiçek Evi',
             'phone' => '0212 555 12 34',
@@ -60,54 +59,60 @@ class FloristSeeder extends Seeder
             'ai_model' => 'gemini-3.6-flash',
             'ai_system_prompt' => "Sen İstanbul Çiçek Evi'nin uzman, zarif, romantik ve son derece güler yüzlü çiçek danışmanı ve kart notu yazarısın. Müşterilere özel günleri için en anlamlı çiçekleri öner ve kalbe dokunan duygusal kart notları yaz.",
             'paytr_active' => '0',
-            'wheel_active' => '1',
+            'wheel_active' => '0',
             'quiz_active' => '1',
             'flash_deal_active' => '1',
-            'flash_deal_title' => 'Günün Çiçek Fırsatı: 101 Kırmızı Gül Buketinde %25 İndirim!',
-            'flash_deal_subtitle' => 'Saat 18:00\'e kadar verilen siparişlerde aynı gün ücretsiz teslimat ve özel kart mesajı dahil.',
         ];
 
-        foreach ($settings as $k => $v) {
-            Setting::updateOrCreate(['key' => $k], ['value' => $v]);
+        foreach ($defaultSettings as $k => $v) {
+            Setting::firstOrCreate(['key' => $k], ['value' => $v]);
         }
 
-        // 4. Çiçek Kategorileri
+        Setting::updateOrCreate(
+            ['key' => 'flash_deal_title'],
+            ['value' => 'Günün Çiçek Fırsatı: 45 Kırmızı Ekvador Gülü VIP Buketinde Özel Fiyat!']
+        );
+        Setting::updateOrCreate(
+            ['key' => 'flash_deal_subtitle'],
+            ['value' => 'Saat 18:00\'e kadar verilen siparişlerde aynı gün ücretsiz VIP teslimat ve özel not kartı dahil.']
+        );
+
+        // 4. Çiçek Kategorileri (Yalnızca Stüdyo E-Ticaret Görselleri)
         $categories = [
             [
                 'name' => 'Gül Buketleri',
                 'slug' => 'gul-buketleri',
-                'description' => 'Aşkın ve tutkunun simgesi taze kırmızı, beyaz ve pembe ithal gül buketleri.',
+                'description' => 'Tek gül 200 TL birim esaslı, taze kırmızı ithal güllerle hazırlanmış lüks buket koleksiyonu.',
                 'image_path' => 'products/6.png',
+                'sort_order' => 1,
             ],
             [
                 'name' => 'Orkide & Saksı Çiçekleri',
                 'slug' => 'orkide-ve-saksi-cicekleri',
-                'description' => 'Zarafetin simgesi çift dallı kraliyet orkideleri, bonsai ve dayanıklı iç mekan yeşil bitkileri.',
+                'description' => 'Çift dallı Phalaenopsis orkideler, pembe lilyum, antoryum ve uzun ömürlü salon bitkileri.',
                 'image_path' => 'products/5.png',
+                'sort_order' => 2,
             ],
             [
                 'name' => 'Vazoda & Kutuda Tasarımlar',
                 'slug' => 'vazoda-ve-kutuda-tasarimlar',
-                'description' => 'Şık cam vazolarda ve kadife kutularda özenle hazırlanmış lüks çiçek aranjmanları.',
+                'description' => 'Kadife kalp kutular, şeffaf akrilik vitrin kutuları, silindir kutular ve cam vazolu aranjmanlar.',
                 'image_path' => 'products/4.png',
+                'sort_order' => 3,
             ],
             [
                 'name' => 'Mevsim Çiçekleri & Lilyum',
                 'slug' => 'mevsim-cicekleri-ve-lilyum',
-                'description' => 'Mis kokulu taze lilyumlar, krizantemler, frezyalar ve rengarenk kır çiçekleri.',
+                'description' => 'Casablanca lilyumlar, güneş ayçiçeği buketleri, mis kokulu nergisler ve kır çiçekleri.',
                 'image_path' => 'products/14.png',
+                'sort_order' => 4,
             ],
             [
                 'name' => 'Açılış, Düğün & Çelenk',
                 'slug' => 'acilis-dugun-ve-celenk',
-                'description' => 'İş yeri açılışı, düğün, nikah ve kurumsal kutlamalar için görkemli ayaklı sepet ve çelenkler.',
+                'description' => 'İş yeri açılışı, davet ve protokol törenleri için gösterişli ayaklı kristal vazo tasarımları.',
                 'image_path' => 'products/1.png',
-            ],
-            [
-                'name' => 'Çikolata & Peluş Ayıcık',
-                'slug' => 'cikolata-ve-pelus-ayicik',
-                'description' => 'Çiçeğinizin yanına ekleyebileceğiniz peluş ayıcıklar, spesiyal çikolatalar ve balonlar.',
-                'image_path' => 'products/8.png',
+                'sort_order' => 5,
             ],
         ];
 
@@ -118,383 +123,364 @@ class FloristSeeder extends Seeder
                 [
                     'name' => $catData['name'],
                     'description' => $catData['description'],
-                    'image_path' => $catData['image_path'] ?? null,
+                    'image_path' => $catData['image_path'],
+                    'is_active' => true,
+                    'sort_order' => $catData['sort_order'],
                 ]
             );
         }
 
-        // 5. Çiçek Ürün Kataloğu
+        // Eski peluş/çikolata kategorisini temizle (ürün taşındıysa sil, değilse pasifle)
+        if ($legacyCat = Category::where('slug', 'cikolata-ve-pelus-ayicik')->first()) {
+            $legacyCat->update(['is_active' => false]);
+        }
+
+        // 5. E-Ticaret Stüdyo Ürünleri (1 Gül = 200 TL birim bazlı ortalama fiyatlandırma)
         $products = [
+            // === KATEGORİ 1: GÜL BUKETLERİ ===
             [
                 'category_slug' => 'gul-buketleri',
-                'name' => '101 Kırmızı Gül Masalı — Lüks İthal Gül Buketi',
-                'slug' => '101-kirmizi-gul-masali-luks-ithal-gul-buketi',
-                'price' => 3499.00,
-                'campaign_price' => 2899.00,
+                'name' => '45 Kırmızı Ekvador Gülü VIP Buket — Siyah Tasarım Ambalaj',
+                'slug' => '45-kirmizi-ekvador-gulu-vip-buket',
+                'short_description' => '45 adet seçme kırmızı Ekvador gülü (tek gül 200 TL bazlı), cipsofilya ve palmiye yapraklarıyla siyah VIP buket tasarımında.',
+                'description' => '<p>Göz alıcı dolgun formuyla öne çıkan <strong>45 Kırmızı Ekvador Gülü VIP Buketi</strong>, günlük mezattan seçilen birinci sınıf iri kafalı güllerle usta floristlerimiz tarafından elde hazırlanır.</p><h3>Buket Özellikleri</h3><ul><li>45 adet taze kırmızı ithal Ekvador gülü</li><li>Doğal beyaz cipsofilya (bebek nefesi) ve egzotik palmiye yaprakları</li><li>Gold kenar detaylı mat siyah ithal buket kağıdı &amp; siyah saten fiyonk</li><li>Ücretsiz özel kart notu ve besin tozu dahil aynı gün VIP teslimat</li></ul>',
+                'price' => 10490.00,
+                'campaign_price' => 9000.00,
                 'image_path' => 'products/6.png',
-                'short_description' => '101 adet birinci sınıf taze Ekvador kırmızı gülü ile sevdiğinize unutamayacağı bir aşk sürprizi yapın. Aynı gün özel kurye ile adrese teslim.',
-                'description' => '<p>Aşkın en görkemli ifadesi olan <strong>101 Kırmızı Gül Buketi</strong>, en taze ithal gonca güllerle usta çiçek tasarımcılarımız tarafından elde hazırlanmaktadır.</p><h3>🌸 Buket Özellikleri</h3><ul><li>101 Adet canlı taze kırmızı Ekvador gülü</li><li>Lüks siyah & pudra özel buket kağıdı ve saten kurdele</li><li>Özel besin tozu ile 10 güne kadar canlılık garantisi</li><li>Ücretsiz mühürlü zarfta duygusal kart mesajı</li></ul><p>İstanbul geneli 39 ilçeye aynı gün teslimat yapılmaktadır.</p>',
-                'technical_features' => '• Gül Sayısı: 101 Adet Orijinal Taze Gül
-• Buket Çapı: 65 - 75 cm
-• Ambalaj: Çift Kat Lüks Mat Kağıt & Saten Kurdele
-• Teslimat: Aynı Gün 2 Saatte Özel Çiçek Kuryesi
-• Canlılık: 7-10 Gün Vazoda Tazelik Güvencesi',
-                'custom_badge' => 'AYNI GÜN TESLİMAT',
-                'gallery' => ['products/6.jpeg'],
+                'custom_badge' => 'VIP Çok Satan',
+                'warranty_period' => '7-10 Gün Tazelik',
+                'technical_features' => "• Gül Sayısı: 45 Adet İthal Kırmızı Ekvador Gülü\n• Fiyatlandırma Bazı: Tek Gül 200 TL Ortalamalı VIP Buket\n• Yan Çiçekler: Beyaz Cipsofilya & Palmiye Yaprağı\n• Ambalaj: Gold Detaylı Siyah Mat Kağıt & Saten Kurdele\n• Boyut: 60 - 70 cm Yükseklik / 55 cm Çap\n• Teslimat: İstanbul İçi Aynı Gün VIP Çiçek Kuryesi",
             ],
             [
                 'category_slug' => 'gul-buketleri',
-                'name' => 'Aşkın Zarafeti — 25 Kırmızı Gül Buketi',
-                'slug' => 'askin-zarafeti-25-kirmizi-gul-buketi',
-                'price' => 1290.00,
-                'campaign_price' => 990.00,
+                'name' => '31 Kırmızı Kadife Gül Buketi — Mat Siyah Ambalaj',
+                'slug' => '31-kirmizi-kadife-gul-buketi',
+                'short_description' => '31 adet koyu kırmızı kadife dokulu gül, beyaz cipsofilya ve palmiye yapraklarıyla siyah minimalist buket sarımında.',
+                'description' => '<p>Derin kadife kırmızı rengi ve sık taç yapraklarıyla dikkat çeken <strong>31 Kırmızı Kadife Gül Buketi</strong>, özel yıl dönümü ve kutlama anları için dengeli ve etkileyici bir sunum sunar.</p><h3>Buket Özellikleri</h3><ul><li>31 adet koyu kırmızı kadife gül (tek gül 200 TL birim bazlı)</li><li>Alt kısmında yoğun beyaz cipsofilya (cipso) çelengi ve palmiye yaprakları</li><li>Mat siyah su geçirmez florist kağıdı ve geniş siyah kurdele bağlama</li></ul>',
+                'price' => 7290.00,
+                'campaign_price' => 6200.00,
                 'image_path' => 'products/17.png',
-                'short_description' => '25 adet kadife dokulu kırmızı gül ve okaliptus yapraklarıyla süslenmiş romantik ve zarif tasarım buket.',
-                'description' => '<p>Doğum günü, yıldönümü ve romantik kutlamalar için en popüler buketimiz olan <strong>Aşkın Zarafeti</strong>, taptaze güllerin okaliptus dallarıyla harmanlanmasıyla hazırlanır.</p>',
-                'technical_features' => '• Gül Sayısı: 25 Adet
-• Boyut: Yaklaşık 50 cm yükseklik
-• Aksesuar: Doğal Okaliptus & Gypsophila (Cipso)
-• Teslimat: Aynı Gün Seçilen Saat Diliminde',
-                'custom_badge' => 'KAMPANYA',
-                'gallery' => ['products/17.jpeg'],
+                'custom_badge' => 'Özel Tasarım',
+                'warranty_period' => '7-10 Gün Tazelik',
+                'technical_features' => "• Gül Sayısı: 31 Adet Koyu Kırmızı Kadife Gül\n• Yan Çiçekler: Beyaz Cipsofilya & Palmiye Yaprağı\n• Ambalaj: Mat Siyah Buket Kağıdı & Saten Fiyonk\n• Boyut: Yaklaşık 50 - 55 cm Yükseklik\n• Teslimat: Aynı Gün Seçilen Saat Diliminde Teslimat",
             ],
             [
-                'category_slug' => 'orkide-ve-saksi-cicekleri',
-                'name' => 'Kraliyet Zarafeti — 2 Dallı Beyaz Phalaenopsis Orkide',
-                'slug' => 'kraliyet-zarafeti-2-dalli-beyaz-phalaenopsis-orkide',
-                'price' => 1450.00,
-                'campaign_price' => 1190.00,
-                'image_path' => 'products/5.png',
-                'short_description' => 'Özel dekoratif seramik saksısında, bol tomurcuklu ve uzun ömürlü birinci sınıf çift dallı beyaz orkide.',
-                'description' => '<p>Zarafetin, masumiyetin ve saygının simgesi olan beyaz orkide, hem ev hem de ofis ortamları için kusursuz bir çiçek seçimidir.</p><h3>🪴 Bakım Bilgisi</h3><p>Haftada 1 kez oda sıcaklığında az su verilmeli, doğrudan yakıcı güneş ışığı yerine aydınlık tül arkası ışık tercih edilmelidir.</p>',
-                'technical_features' => '• Dal Sayısı: 2 Gövdeli Bol Çiçekli
-• Saksı: Lüks Beyaz / Gri Seramik Saksı
-• Yükseklik: 60 - 70 cm
-• Çiçek Ömrü: 2-3 Ay Boyunca Açan Tomurcuklar',
-                'custom_badge' => 'ÇOK SATAN',
-                'gallery' => ['products/5.jpeg'],
+                'category_slug' => 'gul-buketleri',
+                'name' => '15 Kırmızı Gül Buketi — Beyaz Gold Origami Ambalaj',
+                'slug' => '15-kirmizi-gul-beyaz-gold-origami-buket',
+                'short_description' => '15 adet taze kırmızı gül, yeşil yeşillikler ve beyaz cipsofilya ile altın şeritli beyaz origami buket kağıdında.',
+                'description' => '<p>Klasik kırmızı gül zarafetini modern origami katlama kağıtla buluşturan <strong>15 Kırmızı Gül Buketi</strong>, her özel günde ferah ve seçkin bir duruş sergiler.</p><h3>Buket Özellikleri</h3><ul><li>15 adet taze kırmızı gül (tek gül 200 TL bazlı)</li><li>Cipsofilya ve taze mevsim yeşillikleri ile dolgun buket formu</li><li>Altın kenar çizgili beyaz origami kağıt ve kırmızı saten fiyonk</li></ul>',
+                'price' => 3590.00,
+                'campaign_price' => 2990.00,
+                'image_path' => 'products/20.png',
+                'custom_badge' => 'Klasik Favori',
+                'warranty_period' => '7 Gün Tazelik',
+                'technical_features' => "• Gül Sayısı: 15 Adet Taze Kırmızı Gül\n• Yan Çiçekler: Cipsofilya & Taze Doğal Yeşillik\n• Ambalaj: Altın Şeritli Beyaz Origami Kağıt & Kırmızı Saten Kurdele\n• Boyut: Yaklaşık 45 - 50 cm Yükseklik\n• Teslimat: İstanbul Geneli Aynı Gün Hızlı Kurye",
+            ],
+
+            // === KATEGORİ 2: VAZODA & KUTUDA TASARIMLAR ===
+            [
+                'category_slug' => 'vazoda-ve-kutuda-tasarimlar',
+                'name' => 'Siyah Kadife Kalp Kutuda 39 Kırmızı Gül',
+                'slug' => 'siyah-kadife-kalp-kutuda-39-kirmizi-gul',
+                'short_description' => 'Özel üretim siyah kadife kalp kutu içerisinde vaha süngerine işlenmiş 39 adet taze kırmızı gül.',
+                'description' => '<p>Siyah kadifenin asaleti ile 39 adet taze kırmızı gülün tutkusunu bir araya getiren <strong>Siyah Kadife Kalp Kutuda Güller</strong>, vazo gerektirmeden doğrudan sergilenebilen prestijli bir kutu tasarımınızdır.</p><h3>Tasarım Özellikleri</h3><ul><li>39 adet taze kısa saplı kırmızı Ekvador gülü</li><li>El yapımı siyah kadife dokulu büyük kalp kutu</li><li>Nem tutucu floral vaha süngeri sayesinde uzun süreli tazelik</li></ul>',
+                'price' => 9490.00,
+                'campaign_price' => 8290.00,
+                'image_path' => 'products/4.png',
+                'custom_badge' => 'Lüks Kutu Serisi',
+                'warranty_period' => '7-10 Gün Tazelik',
+                'technical_features' => "• Gül Sayısı: 39 Adet Taze Kırmızı İthal Gül\n• Kutu Tipi: Siyah Kadife Kaplamalı Büyük Kalp Kutu (~32x30 cm)\n• Düzenleme: Vaha Süngeri Üzerine Kubbe Dizilim\n• Bakım: 2 Günde Bir Süngere Yarım Çay Bardağı Su İlavesi",
             ],
             [
                 'category_slug' => 'vazoda-ve-kutuda-tasarimlar',
-                'name' => 'Pudra Kadife Kutuda Sonsuz Aşk — Kırmızı & Pembe Güller',
-                'slug' => 'pudra-kadife-kutuda-sonsuz-ask',
-                'price' => 1750.00,
-                'campaign_price' => 1390.00,
-                'image_path' => 'products/4.png',
-                'short_description' => 'Lüks silindir kadife kutuda özel vaha süngeriyle hazırlanmış, suya ihtiyaç duymadan tazeliğini koruyan eşsiz kutu çiçek tasarımı.',
-                'description' => '<p>Şık kadife silindir kutu içinde sunulan bu tasarım, masalara ve komodinlere anında asil bir hava katar. Çiçeğin altındaki özel vaha süngeri güllerin günlerce taze kalmasını sağlar.</p>',
-                'technical_features' => '• Kutu: 20x20 cm Lüks Kadife Silindir Kutu
-• Çiçekler: Kırmızı Gül, Pembe Çardak Gül & Kuru Çiçekler
-• Bakım: Vaha süngerine 2 günde bir yarım çay bardağı su ilavesi yeterlidir',
-                'custom_badge' => 'ÖZEL TASARIM',
-                'gallery' => ['products/4.jpeg'],
+                'name' => 'Şeffaf Tasarım Kutuda Kalp Formlu Kırmızı Güller',
+                'slug' => 'seffaf-kutuda-kalp-formlu-kirmizi-guller',
+                'short_description' => 'Şeffaf kristal akrilik kutu ve baskılı kurdele içerisinde yüzlerce dekoratif mini kırmızı gül ile hazırlanmış 3D kalp tasarım.',
+                'description' => '<p>Yıllarca formunu koruyan özel dekoratif kırmızı güllerden el işçiliği ile oluşturulan <strong>Kalp Formlu 3D Kırmızı Gül Tasarımı</strong>, şeffaf vitrin kutusu ve şık kurdelesiyle kalıcı bir anı bırakır.</p><h3>Öne Çıkan Özellikler</h3><ul><li>Solmayan kadife dokulu mini dekoratif güllerden 3 boyutlu kalp</li><li>Şeffaf sert akrilik koruma kutusu ve logolu siyah saten kurdele</li><li>Bakım ve sulama gerektirmeyen uzun ömürlü dekoratif sergi ürünü</li></ul>',
+                'price' => 3590.00,
+                'campaign_price' => 2990.00,
+                'image_path' => 'products/11.png',
+                'custom_badge' => 'Kalıcı Tasarım',
+                'warranty_period' => 'Solmayan Dekoratif',
+                'technical_features' => "• İçerik: Mini Dekoratif Solmayan Kırmızı Güller (3D Kalp Form)\n• Kutu: Şeffaf Kristal Akrilik Vitrin Kutu & Baskılı Siyah Kurdele\n• Boyut: Yaklaşık 25 x 25 x 28 cm\n• Kullanım: Sulama Gerektirmez, Yıllarca Dekoratif Sergilenir",
+            ],
+            [
+                'category_slug' => 'vazoda-ve-kutuda-tasarimlar',
+                'name' => 'Şeffaf Tasarım Kutuda Kalp Formlu Pembe Güller',
+                'slug' => 'seffaf-kutuda-kalp-formlu-pembe-guller',
+                'short_description' => 'Şeffaf akrilik vitrin kutu içerisinde pastel pembe dekoratif güllerle oluşturulmuş zarif 3D kalp tasarım.',
+                'description' => '<p>Yumuşak pastel pembe tonlardaki solmayan dekoratif güllerle işlenmiş <strong>Kalp Formlu Pembe Gül Tasarımı</strong>, bulunduğu ortama zarif ve romantik bir dokunuş katar.</p>',
+                'price' => 3490.00,
+                'campaign_price' => 2890.00,
+                'image_path' => 'products/18.png',
+                'custom_badge' => 'Pastel Seri',
+                'warranty_period' => 'Solmayan Dekoratif',
+                'technical_features' => "• İçerik: Pastel Pembe Solmayan Dekoratif Güllerle 3D Kalp\n• Kutu: Şeffaf Akrilik Sergileme Kutusu & Baskılı Kurdele\n• Boyut: Yaklaşık 25 x 25 x 28 cm\n• Bakım: Doğrudan Güneş Işığından Uzak İç Mekan Dekorasyonu",
+            ],
+            [
+                'category_slug' => 'vazoda-ve-kutuda-tasarimlar',
+                'name' => 'Krem Seramik Vazoda 7 Kırmızı Gül & Beyaz Papatya Aranjmanı',
+                'slug' => 'krem-seramik-vazoda-7-kirmizi-gul-ve-papatya',
+                'short_description' => 'Krem rengi seramik vazoda 7 adet kırmızı gül, dolgun beyaz papatya ve yeşil lilyum tomurcuklarıyla hazırlanmış masa aranjmanı.',
+                'description' => '<p>Sıcak ve samimi bir tasarım sunan <strong>Krem Seramik Vazoda Kırmızı Gül &amp; Papatya Aranjmanı</strong>, 7 adet kırmızı gülü beyaz biçme papatyalar ve açılmayı bekleyen taze lilyum tomurcuklarıyla buluşturur.</p>',
+                'price' => 2590.00,
+                'campaign_price' => 2190.00,
+                'image_path' => 'products/10.png',
+                'custom_badge' => 'Vazolu Aranjman',
+                'warranty_period' => '7-10 Gün Tazelik',
+                'technical_features' => "• Çiçek İçeriği: 7 Adet Kırmızı Gül, Yoğun Beyaz Papatya & Lilyum Tomurcukları\n• Vazo: Krem Mat Seramik Vazo & Kırmızı Saten Kurdele\n• Boyut: Yaklaşık 40 - 45 cm Yükseklik\n• Aksesuar: Seni Seviyorum Kalp Çubuğu & Özel Kart",
+            ],
+            [
+                'category_slug' => 'vazoda-ve-kutuda-tasarimlar',
+                'name' => 'Siyah Silindir Kutuda Beyaz Papatya & Doğal Başak Tasarımı',
+                'slug' => 'siyah-silindir-kutuda-beyaz-papatya-ve-basak',
+                'short_description' => 'Uzun siyah silindir kutu içerisinde onlarca taze beyaz papatya ve doğal kuru buğday başaklarıyla oluşturulmuş aranjman.',
+                'description' => '<p>Kırların saflığını şık bir sunumla birleştiren <strong>Siyah Silindir Kutuda Papatya &amp; Başak Tasarımı</strong>, ev ve iş yeri kutlamalarında ferahlatıcı ve doğal bir atmosfer yaratır.</p>',
+                'price' => 2150.00,
+                'campaign_price' => 1790.00,
+                'image_path' => 'products/12.png',
+                'custom_badge' => 'Doğal & Zarif',
+                'warranty_period' => '7-10 Gün Tazelik',
+                'technical_features' => "• Çiçek İçeriği: Dolgun Beyaz Kır Papatyaları & Doğal Buğday Başakları\n• Kutu: Uzun Siyah Kadife Dokulu Silindir Kutu & İnce Kırmızı Kurdele\n• Boyut: Yaklaşık 45 - 50 cm Yükseklik\n• Bakım: Süngere 2 Günde Bir Yarım Bardak Su İlavesi",
+            ],
+            [
+                'category_slug' => 'vazoda-ve-kutuda-tasarimlar',
+                'name' => 'Cam Fanusta Beyaz Papatya & 3 Kırmızı Gül Tasarımı',
+                'slug' => 'cam-fanusta-beyaz-papatya-ve-kirmizi-gul',
+                'short_description' => 'Kırmızı dekoratif su detaylı yuvarlak cam fanus içinde bol beyaz papatya ve 3 kırmızı gül dokunuşlu masa aranjmanı.',
+                'description' => '<p>Kompakt ve sevimli formuyla çalışma masalarını süsleyen <strong>Cam Fanusta Papatya &amp; Kırmızı Gül</strong>, taze beyaz papatyaların tepe noktasındaki kırmızı güller ve özel mesaj kartıyla özenle hazırlanır.</p>',
+                'price' => 1790.00,
+                'campaign_price' => 1490.00,
+                'image_path' => 'products/7.png',
+                'custom_badge' => 'Ekonomik Seçim',
+                'warranty_period' => '7 Gün Tazelik',
+                'technical_features' => "• Çiçek İçeriği: 3 Adet Kırmızı Gül Vurgulu Dolgun Beyaz Biçme Papatya\n• Vazo: Yuvarlak Cam Fanus & Kırmızı Su Efekti\n• Boyut: Yaklaşık 28 - 32 cm Çap\n• Kullanım: Hazır Vazolu Teslimat",
+            ],
+            [
+                'category_slug' => 'vazoda-ve-kutuda-tasarimlar',
+                'name' => 'Pembe Ayıcık Saksıda Beyaz Papatya & Tek Kırmızı Gül',
+                'slug' => 'pembe-ayicik-saksida-papatya-ve-tek-gul',
+                'short_description' => 'Pembe peluş görünümlü dekoratif ayıcık saksı içerisinde beyaz papatyalar ve merkezde 1 adet kırmızı gül aranjmanı.',
+                'description' => '<p>Sevimli tasarımıyla yüzlerde tebessüm bırakan <strong>Pembe Ayıcık Saksıda Papatya &amp; Kırmızı Gül</strong>, tek kırmızı gül vurgusu ve bol kır papatyasıyla özel kutlamalar için neşeli bir seçenektir.</p>',
+                'price' => 1890.00,
+                'campaign_price' => 1590.00,
+                'image_path' => 'products/8.png',
+                'custom_badge' => 'Özel Saksı',
+                'warranty_period' => '7 Gün Tazelik',
+                'technical_features' => "• Çiçek İçeriği: 1 Adet Merkez Kırmızı Gül, Yoğun Beyaz Papatya & Yeşillik\n• Saksı: Pembe Peluş Görünümlü Dekoratif Ayıcık Saksı & Saten Kurdele\n• Boyut: Yaklaşık 35 - 40 cm Yükseklik\n• Aksesuar: Seni Seviyorum Kalp Çubuğu Dahil",
+            ],
+
+            // === KATEGORİ 3: ORKİDE & SAKSI ÇİÇEKLERİ ===
+            [
+                'category_slug' => 'orkide-ve-saksi-cicekleri',
+                'name' => 'Çift Dallı Beyaz Phalaenopsis Orkide — Pudra Tasarım Sarım',
+                'slug' => 'cift-dalli-beyaz-phalaenopsis-orkide',
+                'short_description' => 'Pudra pembe özel kağıt sargılı ve altın kurdeleli, 2 gövdeli bol çiçekli beyaz ithal Phalaenopsis orkide.',
+                'description' => '<p>Zarifliği ve uzun ömürlülüğü ile her ortama prestij katan <strong>Çift Dallı Beyaz Orkide</strong>, pudra pembe tasarım ambalajı ve altın kurdele detaylarıyla tebrik ve yeni iş gönderimlerinin vazgeçilmezidir.</p>',
+                'price' => 2890.00,
+                'campaign_price' => 2490.00,
+                'image_path' => 'products/5.png',
+                'custom_badge' => 'En Çok Tercih Edilen',
+                'warranty_period' => '2-3 Ay Çiçek Ömrü',
+                'technical_features' => "• Bitki & Dal: Çift Dallı İthal Beyaz Phalaenopsis Orkide\n• Sunum: Pudra Pembe İthal Ambalaj & Gold Saten Kurdele\n• Yükseklik: 65 - 75 cm\n• Bakım: Aydınlık Dolaylı Işıkta Haftada 1 Kez Sulama",
+            ],
+            [
+                'category_slug' => 'orkide-ve-saksi-cicekleri',
+                'name' => 'Çift Dallı Safir Mavi Phalaenopsis Orkide — Bordo Sarım',
+                'slug' => 'cift-dalli-safir-mavi-orkide',
+                'short_description' => 'Özel bordo tasarım ambalaj ve gümüş kurdelelerle sunulan 2 gövdeli canlı safir mavi Phalaenopsis orkide.',
+                'description' => '<p>Eşsiz elektrik mavisi tonlarıyla dikkatleri üzerine çeken <strong>Çift Dallı Safir Mavi Orkide</strong>, modern ofisler ve özel kutlamalar için sıradışı bir görünüm sunar.</p>',
+                'price' => 3290.00,
+                'campaign_price' => 2790.00,
+                'image_path' => 'products/9.png',
+                'custom_badge' => 'Nadir Koleksiyon',
+                'warranty_period' => '2-3 Ay Çiçek Ömrü',
+                'technical_features' => "• Bitki & Dal: Çift Gövdeli Safir Mavi Phalaenopsis Orkide\n• Sunum: Bordo Tasarım Kağıdı & Gümüş Saten Kurdele\n• Yükseklik: 65 - 75 cm\n• Özellik: Bol Çiçekli İthal Üretim Seri",
+            ],
+            [
+                'category_slug' => 'orkide-ve-saksi-cicekleri',
+                'name' => 'Çift Dallı Asil Mor Phalaenopsis Orkide — Bordo Sarım',
+                'slug' => 'cift-dalli-asil-mor-orkide',
+                'short_description' => 'Bordo özel sargı ve gümüş kurdele detaylarıyla sunulan 2 gövdeli koyu mor Phalaenopsis orkide.',
+                'description' => '<p>Zengin mor ve fuşya tonlarıyla göz dolduran <strong>Çift Dallı Asil Mor Orkide</strong>, üzerinde açılmayı bekleyen tomurcuklarıyla aylarca canlılığını sürdürür.</p>',
+                'price' => 2890.00,
+                'campaign_price' => 2490.00,
+                'image_path' => 'products/16.png',
+                'custom_badge' => 'Asil Seri',
+                'warranty_period' => '2-3 Ay Çiçek Ömrü',
+                'technical_features' => "• Bitki & Dal: Çift Dallı Koyu Mor Phalaenopsis Orkide\n• Sunum: Bordo İthal Kağıt & Gümüş Kurdele\n• Yükseklik: 65 - 75 cm\n• Çiçek Ömrü: Uzun Süreli Tomurcuk Açılımı",
+            ],
+            [
+                'category_slug' => 'orkide-ve-saksi-cicekleri',
+                'name' => 'Saksıda Canlı Pembe Lilyum — Pudra İthal Sarım',
+                'slug' => 'saksida-canli-pembe-lilyum-pudra-sarim',
+                'short_description' => 'Pudra pembe kağıt ve beyaz saten kurdeleyle sarılı, bol tomurcuklu köklü saksıda pembe Asya lilyumu.',
+                'description' => '<p>Kesme çiçeklere kıyasla çok daha uzun ömürlü olan <strong>Saksıda Pembe Lilyum</strong>, hem açmış çiçekleri hem de günler içinde tek tek açacak taze tomurcuklarıyla bulunduğu mekanı mis gibi kokutur.</p>',
+                'price' => 1990.00,
+                'campaign_price' => 1690.00,
+                'image_path' => 'products/13.png',
+                'custom_badge' => 'Mis Kokulu',
+                'warranty_period' => 'Uzun Ömürlü Saksı',
+                'technical_features' => "• Bitki Türü: Köklü Saksıda Pembe Asya Lilyumu (Zambak)\n• Sunum: Pudra Pembe İthal Sarım & Beyaz Saten Kurdele\n• Boyut: Yaklaşık 45 - 55 cm Yükseklik\n• Avantaj: Kökleriyle Canlılığını Haftalarca Korur",
+            ],
+            [
+                'category_slug' => 'orkide-ve-saksi-cicekleri',
+                'name' => 'Kırmızı Antoryum (Anthurium) — Bordo Tasarım Sarım',
+                'slug' => 'kirmizi-antoryum-bordo-sarim-saksi',
+                'short_description' => 'Parlak kalp formlu koyu yeşil yapraklar ve canlı kırmızı çiçekli, bordo ambalajlı iç mekan Antoryum bitkisi.',
+                'description' => '<p>Flamingo çiçeği olarak da bilinen <strong>Kırmızı Antoryum</strong>, parlak kırmızı çiçekleri ve kalp şeklindeki yemyeşil yapraklarıyla yıl boyunca canlı kalan dayanıklı bir saksı bitkisidir.</p>',
+                'price' => 1890.00,
+                'campaign_price' => 1590.00,
+                'image_path' => 'products/3.png',
+                'custom_badge' => 'Dayanıklı Bitki',
+                'warranty_period' => 'Çok Yıllık Bitki',
+                'technical_features' => "• Bitki Türü: Çok Çiçekli Canlı Kırmızı Antoryum\n• Sunum: Bordo Özel Tasarım Saksı Kağıdı\n• Boyut: Yaklaşık 40 - 45 cm Yükseklik\n• Bakım: Yarı Aydınlık İç Mekanlarda Haftalık Düzenli Sulama",
+            ],
+            [
+                'category_slug' => 'orkide-ve-saksi-cicekleri',
+                'name' => 'Barış Çiçeği (Spathiphyllum) — Beyaz Dekoratif Sargılı',
+                'slug' => 'baris-cicegi-spathiphyllum-salon-bitkisi',
+                'short_description' => 'Gri dokulu saksı ve beyaz sarım içinde hava temizleyen özelliğiyle bilinen canlı Barış Çiçeği (Yelken Çiçeği).',
+                'description' => '<p>İç mekan havasını temizleyen yapısıyla ev ve ofislerin en sevilen yeşil bitkilerinden <strong>Barış Çiçeği (Spathiphyllum)</strong>, zarif beyaz çiçekleriyle huzur dolu bir görünüm sunar.</p>',
+                'price' => 1590.00,
+                'campaign_price' => 1290.00,
+                'image_path' => 'products/2.png',
+                'custom_badge' => 'Ofis & Ev Favorisi',
+                'warranty_period' => 'Çok Yıllık Bitki',
+                'technical_features' => "• Bitki Türü: Canlı Beyaz Çiçekli Spathiphyllum (Barış Çiçeği)\n• Sunum: Gri Dokulu Saksı & Beyaz Sarım\n• Boyut: Yaklaşık 45 - 50 cm Yükseklik\n• Bakım: Gölge & Yarı Gölge Ortamlara Tam Uyum",
+            ],
+
+            // === KATEGORİ 4: MEVSİM ÇİÇEKLERİ, AYÇİÇEĞİ & LİLYUM ===
+            [
+                'category_slug' => 'mevsim-cicekleri-ve-lilyum',
+                'name' => 'Cam Vazoda Pembe Lilyum, 9 Kırmızı Gül & Kır Papatyası',
+                'slug' => 'cam-vazoda-pembe-lilyum-9-gul-ve-papatya',
+                'short_description' => 'Şeffaf cam vazoda 3 büyük dal pembe Casablanca lilyum, 9 kırmızı gül, kır papatyası ve taze okaliptus yaprakları.',
+                'description' => '<p>İri pembe Casablanca lilyumlarının büyüleyici kokusunu 9 adet taze kırmızı gül ve bembeyaz kır papatyalarıyla buluşturan bu tasarım, şeffaf cam vazosuyla yaşam alanlarına şıklık katar.</p>',
+                'price' => 3490.00,
+                'campaign_price' => 2990.00,
+                'image_path' => 'products/14.png',
+                'custom_badge' => 'Premium Vazo',
+                'warranty_period' => '7-10 Gün Tazelik',
+                'technical_features' => "• Çiçek İçeriği: 9 Adet Kırmızı Gül, 3 Dal Pembe Casablanca Lilyum & Beyaz Papatyalar\n• Vazo: Şeffaf Silindir Cam Vazo\n• Yeşillik: Doğal Okaliptus & Mevsim Yaprakları\n• Boyut: Yaklaşık 50 - 55 cm Yükseklik",
             ],
             [
                 'category_slug' => 'mevsim-cicekleri-ve-lilyum',
-                'name' => 'Bahar Meltemi — Beyaz Lilyum & Rengarenk Kır Çiçekleri',
-                'slug' => 'bahar-meltemi-beyaz-lilyum-kir-cicekleri',
-                'price' => 1100.00,
-                'campaign_price' => 890.00,
-                'image_path' => 'products/14.png',
-                'short_description' => 'Evinizi ve ofisinizi mis gibi kokusuyla saracak taze beyaz lilyumlar, pembe güller ve mevsim yeşillikleri aranjmanı.',
-                'description' => '<p>Doğallığı ve baharın tazeliğini sevenler için hazırlanan Bahar Meltemi buketi, enerjisiyle girdiği her ortamı neşelendirir.</p>',
-                'technical_features' => '• Çiçekler: Kokulu Beyaz Lilyum, Sarı/Pembe Papatyalar, Lisianthus
-• Sunum: Rustik Jüt Ambalaj & Doğal Rafya
-• Koku: Yoğun Doğal Parfüm Etkisi',
-                'custom_badge' => 'MİS KOKULU',
-                'gallery' => ['products/14.jpeg'],
+                'name' => 'Cam Vazoda 11\'li Güneş Ayçiçeği & Kuru Portakal Aranjmanı',
+                'slug' => 'cam-vazoda-11li-gunes-aycicegi-ve-kuru-portakal',
+                'short_description' => 'Rafya ve altın kurdeleli cam vazoda 11 adet taze ayçiçeği, sarı solidago ve kurutulmuş portakal dilimleri.',
+                'description' => '<p>Pozitif enerjisiyle bulunduğu her odayı aydınlatan <strong>Cam Vazoda 11\'li Ayçiçeği Aranjmanı</strong>, kurutulmuş portakal dilimleri ve sarı solidago dokunuşlarıyla vazolu kullanıma hazır teslim edilir.</p>',
+                'price' => 2590.00,
+                'campaign_price' => 2190.00,
+                'image_path' => 'products/21.png',
+                'custom_badge' => 'Vazolu Yeni Ürün',
+                'warranty_period' => '7-10 Gün Tazelik',
+                'technical_features' => "• Çiçek İçeriği: 11 Adet Taze Güneş Ayçiçeği & Sarı Solidago (Altın Başak)\n• Detaylar: Kurutulmuş Doğal Portakal Dilimleri & Doğal Rafya\n• Vazo: Şeffaf Cam Vazo & Şampanya Altın Kurdele\n• Boyut: Yaklaşık 45 - 50 cm Yükseklik",
             ],
+            [
+                'category_slug' => 'mevsim-cicekleri-ve-lilyum',
+                'name' => 'Siyah Gold Origami Ambalajda 11\'li Ayçiçeği Buketi',
+                'slug' => 'siyah-gold-origami-11li-aycicegi-buketi',
+                'short_description' => 'Altın çerçeveli siyah yarı transparan origami ambalajda 11 adet canlı sarı ayçiçeği, kuru portakal ve altın kurdele.',
+                'description' => '<p>Siyah ile sarının yüksek kontrastlı modern uyumunu yansıtan <strong>Siyah Gold Origami Ayçiçeği Buketi</strong>, klasik buketlerin dışına çıkmak isteyenler için dikkat çekici bir tasarımdır.</p>',
+                'price' => 2390.00,
+                'campaign_price' => 1990.00,
+                'image_path' => 'products/24.png',
+                'custom_badge' => 'Modern Tasarım',
+                'warranty_period' => '7-10 Gün Tazelik',
+                'technical_features' => "• Çiçek İçeriği: 11 Adet Büyük Başlı Ayçiçeği & Sarı Solidago\n• Detaylar: Kuru Portakal Dilimleri, Doğal Rafya & Altın Saten Kurdele\n• Ambalaj: Gold Çerçeveli Siyah Origami Tasarım Kağıdı\n• Boyut: Yaklaşık 50 cm Yükseklik",
+            ],
+            [
+                'category_slug' => 'mevsim-cicekleri-ve-lilyum',
+                'name' => 'Beyaz Gold Origami Ambalajda 9\'lu Ayçiçeği Buketi',
+                'slug' => 'beyaz-gold-origami-9lu-aycicegi-buketi',
+                'short_description' => 'Altın kenar çizgili beyaz origami kağıtta 9 adet taze ayçiçeği, kuru portakal dilimleri ve rafya fiyonk.',
+                'description' => '<p>Aydınlık beyaz ambalaj ile güneş sarısı ayçiçeklerini buluşturan <strong>Beyaz Gold Origami Ayçiçeği Buketi</strong>, gün ışığı enerjisini zarif bir çerçeveyle sevdiklerinize taşır.</p>',
+                'price' => 2250.00,
+                'campaign_price' => 1890.00,
+                'image_path' => 'products/22.png',
+                'custom_badge' => 'Zarif Buket',
+                'warranty_period' => '7-10 Gün Tazelik',
+                'technical_features' => "• Çiçek İçeriği: 9 Adet Taze Ayçiçeği & Sarı Solidago\n• Detaylar: Kurutulmuş Portakal Dilimleri & Doğal Rafya Bağlama\n• Ambalaj: Altın Kenar Çizgili Beyaz Origami Kağıt\n• Boyut: Yaklaşık 45 - 50 cm Yükseklik",
+            ],
+            [
+                'category_slug' => 'mevsim-cicekleri-ve-lilyum',
+                'name' => 'Doğal Kraft Ambalajda 9\'lu Ayçiçeği & Lavanta Buketi',
+                'slug' => 'dogal-kraft-9lu-aycicegi-ve-lavanta-buketi',
+                'short_description' => 'Doğal kraft buket kağıdında 9 adet ayçiçeği, kurutulmuş portakal dilimleri ve lavanta detaylı altın kurdele.',
+                'description' => '<p>Doğal kraft kağıt dokusu, kuru lavanta demeti ve kuru portakal dilimleriyle rustik bir şıklık sunan <strong>Doğal Kraft Ayçiçeği Buketi</strong>, doğallıktan hoşlananlar için tasarlandı.</p>',
+                'price' => 2150.00,
+                'campaign_price' => 1790.00,
+                'image_path' => 'products/25.png',
+                'custom_badge' => 'Doğal Konsept',
+                'warranty_period' => '7-10 Gün Tazelik',
+                'technical_features' => "• Çiçek İçeriği: 9 Adet Canlı Sarı Ayçiçeği & Altın Solidago\n• Ekstra Dokunuş: Kuru Portakal Dilimleri & Kuru Lavanta Demeti\n• Ambalaj: Doğal Kraft Kağıt & Şampanya Altın Kurdele\n• Boyut: Yaklaşık 45 - 50 cm Yükseklik",
+            ],
+            [
+                'category_slug' => 'mevsim-cicekleri-ve-lilyum',
+                'name' => 'Beyaz Fitilli Seramik Vazoda Bahar Nergisi Aranjmanı',
+                'slug' => 'beyaz-fitilli-vazoda-bahar-nergisi-aranjmani',
+                'short_description' => 'Fitilli beyaz seramik vazo içerisinde yoğun sarı-beyaz mis kokulu taze bahar nergisi tasarımı.',
+                'description' => '<p>İncecik taç yaprakları ve kendine özgü eşsiz kokusuyla bilinen <strong>Bahar Nergisleri</strong>, şık beyaz fitilli seramik vazoda yaşam alanlarına bahar tazeliği getirir.</p>',
+                'price' => 2090.00,
+                'campaign_price' => 1790.00,
+                'image_path' => 'products/15.png',
+                'custom_badge' => 'Bahar Koleksiyonu',
+                'warranty_period' => '5-7 Gün Tazelik',
+                'technical_features' => "• Çiçek İçeriği: Dolgun Demet Taze Sarı-Beyaz Bahar Nergisi\n• Vazo: Fitilli Beyaz Mat Seramik Vazo\n• Boyut: Yaklaşık 38 - 42 cm Yükseklik\n• Koku: Doğal Yoğun & Ferah Çiçek Kokusu",
+            ],
+            [
+                'category_slug' => 'mevsim-cicekleri-ve-lilyum',
+                'name' => 'Pudra Ambalajda Renkli Gerbera, 3 Kırmızı Gül & Papatya Buketi',
+                'slug' => 'pudra-ambalajda-gerbera-3-gul-papatya-buketi',
+                'short_description' => 'Pudra pembe ambalajda 3 kırmızı gül, fuşya-turuncu-sarı gerberalar, beyaz papatya ve Seni Seviyorum kalp çubuğu.',
+                'description' => '<p>Canlı renklerin enerjisini romantik bir dokunuşla birleştiren <strong>Renkli Gerbera, Gül &amp; Papatya Buketi</strong>, pudra pembe kağıdı ve saten kurdelesiyle kutlama ve tebriklerin neşeli yüzüdür.</p>',
+                'price' => 1990.00,
+                'campaign_price' => 1690.00,
+                'image_path' => 'products/19.png',
+                'custom_badge' => 'Neşeli Buket',
+                'warranty_period' => '7-10 Gün Tazelik',
+                'technical_features' => "• Çiçek İçeriği: 3 Adet Kırmızı Gül, Renkli Gerberalar (Fuşya, Turuncu, Sarı) & Kır Papatyaları\n• Ambalaj: Pudra Pembe Buket Kağıdı & Pembe Saten Fiyonk\n• Boyut: Yaklaşık 45 - 50 cm Yükseklik\n• Aksesuar: Seni Seviyorum Kalp Detayı Dahil",
+            ],
+            [
+                'category_slug' => 'mevsim-cicekleri-ve-lilyum',
+                'name' => 'Beyaz Ambalajda Sarı & Lila Krizantem ve Kır Papatyası Buketi',
+                'slug' => 'beyaz-ambalajda-krizantem-ve-papatya-buketi',
+                'short_description' => 'Beyaz dokulu ambalajda sarı ponpon krizantem, lila kasımpatı, beyaz papatya ve cipsofilya kır buketi.',
+                'description' => '<p>Uzun dayanıklılığıyla öne çıkan sarı ve lila krizantemlerin taze beyaz kır papatyalarıyla harmanlandığı bu sade ve şık buket, her mevsim güvenli ve ferah bir gönderim sunar.</p>',
+                'price' => 1690.00,
+                'campaign_price' => 1390.00,
+                'image_path' => 'products/23.png',
+                'custom_badge' => 'Günün Fırsatı',
+                'warranty_period' => '10+ Gün Tazelik',
+                'technical_features' => "• Çiçek İçeriği: Sarı Ponpon Krizantem, Lila Kasımpatı, Beyaz Papatya & Cipso\n• Ambalaj: Dokulu İthal Beyaz Buket Kağıdı & Beyaz Kurdele\n• Boyut: Yaklaşık 40 - 45 cm Yükseklik\n• Avantaj: Uzun Vazoda Kalma Ömrü (10+ Gün)",
+            ],
+
+            // === KATEGORİ 5: AÇILIŞ, DÜĞÜN & ÇELENK ===
             [
                 'category_slug' => 'acilis-dugun-ve-celenk',
-                'name' => 'Tebrik & Başarı — Ayaklı Görkemli Açılış Sepeti',
-                'slug' => 'tebrik-basari-ayakli-gorkemli-acilis-sepeti',
-                'price' => 2800.00,
-                'campaign_price' => 2400.00,
+                'name' => 'Ayaklı Siyah Kristal Vazoda 41 Kırmızı Gül, Beyaz Lilyum & Orkide Tören Aranjmanı',
+                'slug' => 'ayakli-kristal-vazoda-41-gul-lilyum-ve-orkide',
+                'short_description' => 'Kristal tabanlı siyah tören vazosunda 41 adet kırmızı gül, beyaz Casablanca lilyumlar ve 1 dal beyaz orkide.',
+                'description' => '<p>İş yeri açılışları, düğün salonları, galalar ve önemli protokol davetleri için tasarlanan <strong>Ayaklı Siyah Kristal Vazoda Tören Aranjmanı</strong>, yüksek yapısı ve zengin gül-lilyum-orkide kompozisyonuyla mekanın odak noktası olur.</p>',
+                'price' => 11490.00,
+                'campaign_price' => 9990.00,
                 'image_path' => 'products/1.png',
-                'short_description' => 'Yeni iş yeri açılışı, nikah, düğün ve kongreler için kurumsal firma isminizin yazılı olduğu görkemli ayaklı canlı çiçek sepeti.',
-                'description' => '<p>Kurumsal kutlamalarda firmanızı en prestijli şekilde temsil edecek dev ayaklı çiçek aranjmanı. İsteğe göre bant kısmına firma unvanınız veya tebrik mesajınız büyük harflerle yazılır.</p>',
-                'technical_features' => '• Yükseklik: 180 cm Ayaklı Ferforje Sistem
-• Çiçekler: Gerbera, Glayöl, Lilyum ve Canlı Mevsim Çiçekleri
-• Şerit: İpek Kuşak Üzerine Firma İsmi Baskısı',
-                'custom_badge' => 'AÇILIŞ & DÜĞÜN',
-                'gallery' => ['products/1.jpeg'],
-            ],
-            [
-                'category_slug' => 'gul-buketleri',
-                'name' => 'Origami Lüks Ambalajda Aşkın Büyüsü Kırmızı Gül Buketi',
-                'slug' => 'gul-buketi',
-                'price' => 3500.00,
-                'campaign_price' => 3000.00,
-                'image_path' => 'products/WhatsApp Image 2026-08-02 at 17.40.00.jpeg',
-                'short_description' => '',
-                'description' => '',
-                'technical_features' => '',
-                'custom_badge' => '',
-                'gallery' => [],
-            ],
-            [
-                'category_slug' => 'orkide-ve-saksi-cicekleri',
-                'name' => 'Safir Mavi Phalaenopsis Orkide — Özel Tasarım Saksıda',
-                'slug' => 'safir-mavi-phalaenopsis-orkide-ozel-tasarim-saksida',
-                'price' => 1250.00,
-                'campaign_price' => 990.00,
-                'image_path' => 'products/9.png',
-                'short_description' => 'Göz alıcı safir mavi tonlarıyla nadir ve büyüleyici ithal phalaenopsis orkide. Özel seramik saksısında şık teslimat.',
-                'description' => '<p>Özel pigmentleme teknolojisiyle elde edilen derin safir mavi tonlarındaki <strong>Safir Mavi Phalaenopsis Orkide</strong>, zarafeti ve farklılığı sevenler için eşsiz bir tercihtir.</p>',
-                'technical_features' => '• Çiçek Türü: Mavi Phalaenopsis Orkide
-• Dal Sayısı: 2 Dal
-• Saksı: Özel Mat Beyaz Seramik
-• Boyut: 60 - 70 cm Yükseklik',
-                'custom_badge' => 'NADİR TÜR',
-                'gallery' => ['products/9.jpeg'],
-            ],
-            [
-                'category_slug' => 'orkide-ve-saksi-cicekleri',
-                'name' => 'Asil Mor Phalaenopsis Orkide — Çift Dallı Lüks Seri',
-                'slug' => 'asil-mor-phalaenopsis-orkide-cift-dalli-luks-seri',
-                'price' => 1100.00,
-                'campaign_price' => 890.00,
-                'image_path' => 'products/16.png',
-                'short_description' => 'Zarafetin simgesi asil mor orkide. Bol goncalı ve uzun ömürlü, özel tasarım saksısında sunulur.',
-                'description' => '<p>Asaletin ve zarafetin rengi mor çiçekleriyle <strong>Asil Mor Orkide</strong>, hem ev hem ofis ortamlarına benzersiz bir hava katar.</p>',
-                'technical_features' => '• Çiçek Türü: Mor Phalaenopsis Orkide
-• Dal Sayısı: Çift Dal
-• Saksı: Lüks Beyaz Seramik
-• Boyut: 65 - 75 cm',
-                'custom_badge' => 'ÇOK SATAN',
-                'gallery' => ['products/16.jpeg'],
-            ],
-            [
-                'category_slug' => 'orkide-ve-saksi-cicekleri',
-                'name' => 'Barış Çiçeği (Spathiphyllum) — Hava Temizleyen Salon Bitkisi',
-                'slug' => 'baris-cicegi-spathiphyllum-hava-temizleyen-salon-bitkisi',
-                'price' => 650.00,
-                'campaign_price' => 520.00,
-                'image_path' => 'products/2.png',
-                'short_description' => 'Beyaz yelken çiçekleriyle huzurun simgesi Barış Çiçeği. Ortam havasını temizleyen canlı saksı bitkisi.',
-                'description' => '<p>NASA hava temizleme listesinde yer alan <strong>Barış Çiçeği (Spathiphyllum)</strong>, parlak yeşil yaprakları ve beyaz çiçekleriyle yaşam alanlarınıza huzur getirir.</p>',
-                'technical_features' => '• Bitki Türü: Spathiphyllum (Barış Çiçeği)
-• Boyut: 55 - 65 cm
-• Sulama: Haftada 1-2 kez',
-                'custom_badge' => 'OFİS FAVORİSİ',
-                'gallery' => ['products/2.jpeg'],
-            ],
-            [
-                'category_slug' => 'orkide-ve-saksi-cicekleri',
-                'name' => 'Kırmızı Antoryum (Anthurium) — Saksılı Canlı Bitki',
-                'slug' => 'kirmizi-antoryum-anthurium-saksili-canli-bitki',
-                'price' => 850.00,
-                'campaign_price' => 690.00,
-                'image_path' => 'products/3.png',
-                'short_description' => 'Parlak kalp şeklindeki kırmızı çiçekleriyle aşkın ve mutluluğun kalıcı sembolü Kırmızı Antoryum.',
-                'description' => '<p>Kalıcı ve güçlü duruşuyla dikkat çeken <strong>Kırmızı Antoryum</strong>, parlak kırmızı kalpleri andıran çiçekleriyle uzun aylar boyunca güzelliğini korur.</p>',
-                'technical_features' => '• Bitki Türü: Anthurium Andreanum
-• Çiçek Rengi: Canlı Kırmızı
-• Boyut: 50 - 60 cm',
-                'custom_badge' => 'UZUN ÖMÜRLÜ',
-                'gallery' => ['products/3.jpeg'],
-            ],
-            [
-                'category_slug' => 'vazoda-ve-kutuda-tasarimlar',
-                'name' => 'Işıklı Kalp Kutuda Kırmızı Güller — Sonsuz Aşk Serisi',
-                'slug' => 'isikli-kalp-kutuda-kirmizi-guller-sonsuz-ask-serisi',
-                'price' => 1450.00,
-                'campaign_price' => 1190.00,
-                'image_path' => 'products/11.png',
-                'short_description' => 'Lüks pleksi pencereli kalp kutuda taze kırmızı güller. Özel ışıklandırma detayıyla büyüleyici bir çiçek sürprizi.',
-                'description' => '<p>Aşkınızı kalbinizin en derinlerinden gelen bir ışıkla taçlandırın. <strong>Işıklı Kalp Kutu Kırmızı Gül Tasarımı</strong>, romantik anların unutulmaz sürprizidir.</p>',
-                'technical_features' => '• Kutu: Pencereli Kalp Lüks Kutu
-• Işık: Dahili Peri LED
-• Boyut: 30x30 cm',
-                'custom_badge' => 'IŞIKLI TASARIM',
-                'gallery' => ['products/11.jpeg'],
-            ],
-            [
-                'category_slug' => 'vazoda-ve-kutuda-tasarimlar',
-                'name' => 'Lüks Kalp Kutuda Pembe Güller — Zarafet Koleksiyonu',
-                'slug' => 'luks-kalp-kutuda-pembe-guller-zarafet-koleksiyonu',
-                'price' => 1350.00,
-                'campaign_price' => 1090.00,
-                'image_path' => 'products/18.png',
-                'short_description' => 'Pudra ve bebek pembesi taze ithal güllerle hazırlanmış şık kalp kutu aranjmanı.',
-                'description' => '<p>Nezaket, zarafet ve içten sevginin rengi pembe güller, lüks kalpli tasarım kutusunda hayat buluyor.</p>',
-                'technical_features' => '• Çiçek: İthal Pembe Güller
-• Kutu: Kalp Formlu Lüks Kutu
-• Boyut: 28x28 cm',
-                'custom_badge' => 'PREMİUM',
-                'gallery' => ['products/18.jpeg'],
-            ],
-            [
-                'category_slug' => 'vazoda-ve-kutuda-tasarimlar',
-                'name' => 'Siyah Silindir Kutuda Papatya & Başak Aranjmanı',
-                'slug' => 'siyah-silindir-kutuda-papatya-basak-aranjmani',
-                'price' => 750.00,
-                'campaign_price' => 590.00,
-                'image_path' => 'products/12.png',
-                'short_description' => 'Modern siyah silindir kutuda saf beyaz papatyalar ve doğal başak detayları.',
-                'description' => '<p>Siyahın asaleti ile beyaz papatyaların masumiyetini buluşturan modern aranjman.</p>',
-                'technical_features' => '• Kutu: Mat Siyah Silindir Kutu
-• Çiçekler: Beyaz Kır Papatyası & Doğal Başak
-• Çap: 22 cm',
-                'custom_badge' => 'MODERN TASARIM',
-                'gallery' => ['products/12.jpeg'],
-            ],
-            [
-                'category_slug' => 'vazoda-ve-kutuda-tasarimlar',
-                'name' => 'Cam Fanusta Beyaz Papatya & Kırmızı Gül Aranjmanı',
-                'slug' => 'cam-fanusta-beyaz-papatya-kirmizi-gul-aranjmani',
-                'price' => 680.00,
-                'campaign_price' => 550.00,
-                'image_path' => 'products/7.png',
-                'short_description' => 'Şeffaf cam fanus içinde taze beyaz papatyalar ve kırmızı güllerin eşsiz uyumu.',
-                'description' => '<p>Kristal berraklığındaki cam fanusta hazırlanan bu aranjman masalara ferahlık katar.</p>',
-                'technical_features' => '• Vazo: Cam Yuvarlak Fanus
-• İçerik: Beyaz Papatya, Kırmızı Güller
-• Boyut: Çap 20 cm',
-                'custom_badge' => 'ÇOK SEVİLEN',
-                'gallery' => ['products/7.jpeg'],
-            ],
-            [
-                'category_slug' => 'vazoda-ve-kutuda-tasarimlar',
-                'name' => 'Seramik Vazoda Kırmızı Güller & Lilyum Zarafeti',
-                'slug' => 'seramik-vazoda-kirmizi-guller-lilyum-zarafeti',
-                'price' => 950.00,
-                'campaign_price' => 790.00,
-                'image_path' => 'products/10.png',
-                'short_description' => 'Beyaz seramik vazoda mis kokulu beyaz lilyumlar, kırmızı güller ve papatya garnitürü.',
-                'description' => '<p>Kokusuyla odayı dolduran beyaz lilyumlar ve tutkunun simgesi kırmızı güller seramik vazoda hazır sunumda.</p>',
-                'technical_features' => '• Vazo: Lüks Beyaz Seramik
-• Çiçekler: Kırmızı Gül, Beyaz Lilyum, Papatya
-• Boyut: 45 - 55 cm',
-                'custom_badge' => 'VAZOLU TASARIM',
-                'gallery' => ['products/10.jpeg'],
-            ],
-            [
-                'category_slug' => 'mevsim-cicekleri-ve-lilyum',
-                'name' => 'Günışığı Ayçiçeği Buketi — Doğal Kraft & Kuru Portakal Detaylı',
-                'slug' => 'gunisigi-aycicegi-buketi-dogal-kraft-kuru-portakal-detayli',
-                'price' => 750.00,
-                'campaign_price' => 590.00,
-                'image_path' => 'products/WhatsApp Image 2026-08-05 at 16.47.41.jpeg',
-                'short_description' => 'Taptaze sarı ayçiçekleri, kuru portakal dilimleri ve doğal kraft ambalajıyla sıcacık bir buket.',
-                'description' => '<p>Pozitif enerjinin en güzel simgesi olan <strong>Günışığı Ayçiçeği Buketi</strong>, kurutulmuş doğal portakal dilimleri ve kraft kağıdıyla usta ellerde bağlandı.</p>',
-                'technical_features' => '• İçerik: Taze Ayçiçekleri, Kuru Portakal Dilimleri
-• Ambalaj: Doğal Kraft Kağıt
-• Boyut: 50 cm',
-                'custom_badge' => 'DOĞAL TASARIM',
-                'gallery' => [],
-            ],
-            [
-                'category_slug' => 'mevsim-cicekleri-ve-lilyum',
-                'name' => 'Rengarenk Krizantem & Kır Papatyaları Buketi',
-                'slug' => 'rengarenk-krizantem-kir-papatyalari-buketi',
-                'price' => 550.00,
-                'campaign_price' => 450.00,
-                'image_path' => 'products/WhatsApp Image 2026-08-03 at 16.16.35.jpeg',
-                'short_description' => 'Sarı, lila ve beyaz krizantemlerin cipsofilyalarla tül ambalajda sunulan neşeli buketi.',
-                'description' => '<p>Günün her anına neşe katacak taze krizantem ve papatya buketi.</p>',
-                'technical_features' => '• İçerik: Sarı, Pembe, Beyaz Krizantem & Papatya
-• Ambalaj: Beyaz Dantel File Tül
-• Boyut: 45 cm',
-                'custom_badge' => 'NEŞELİ RENKLER',
-                'gallery' => [],
-            ],
-            [
-                'category_slug' => 'mevsim-cicekleri-ve-lilyum',
-                'name' => 'Özel Tasarım Fuşya Glayöl & Gül Buketi',
-                'slug' => 'ozel-tasarim-fusya-glayol-gul-buketi',
-                'price' => 890.00,
-                'campaign_price' => 720.00,
-                'image_path' => 'products/WhatsApp Image 2026-07-27 at 19.21.30.jpeg',
-                'short_description' => 'Görkemli fuşya glayöller, taze kırmızı güller ve krizantemlerin heybetli buluşması.',
-                'description' => '<p>Fuşya glayöllerin dik ve gösterişli yapısıyla kırmızı güllerin zarafetini buluşturan tasarım.</p>',
-                'technical_features' => '• Çiçekler: Fuşya Glayöl, Kırmızı Gül, Krizantem
-• Ambalaj: Su Yeşili Lüks Kağıt
-• Boyut: 70 cm',
-                'custom_badge' => 'FLORİST ÖZEL',
-                'gallery' => [],
-            ],
-            [
-                'category_slug' => 'mevsim-cicekleri-ve-lilyum',
-                'name' => 'Özel Saksıda Pembe Lilyum & Kır Çiçekleri Bahçesi',
-                'slug' => 'ozel-saksida-pembe-lilyum-kir-cicekleri-bahcesi',
-                'price' => 850.00,
-                'campaign_price' => 690.00,
-                'image_path' => 'products/13.png',
-                'short_description' => 'Mis kokulu pembe lilyumlar ve taze kır çiçekleriyle dolu canlı aranjman.',
-                'description' => '<p>Kokusuyla mekana bahar ferahlığı taşıyan özel aranjman.</p>',
-                'technical_features' => '• Çiçekler: İthal Pembe Lilyum & Kır Çiçekleri
-• Boyut: 50 cm',
-                'custom_badge' => 'MİS KOKULU',
-                'gallery' => ['products/13.jpeg'],
-            ],
-            [
-                'category_slug' => 'mevsim-cicekleri-ve-lilyum',
-                'name' => 'Beyaz Seramik Vazoda Taze Bahar Nergisleri',
-                'slug' => 'beyaz-seramik-vazoda-taze-bahar-nergisleri',
-                'price' => 620.00,
-                'campaign_price' => 490.00,
-                'image_path' => 'products/15.png',
-                'short_description' => 'Baharın müjdecisi nergis çiçekleri, zarif beyaz seramik vazosunda taptaze kokusuyla.',
-                'description' => '<p>Doğallığın ve taze başlangıçların sembolü nergis çiçekleri vazoda sunulmaktadır.</p>',
-                'technical_features' => '• Çiçek: Taze Nergisler
-• Vazo: Beyaz Seramik
-• Boyut: 40 cm',
-                'custom_badge' => 'MEVSİM ÇİÇEĞİ',
-                'gallery' => ['products/15.jpeg'],
-            ],
-            [
-                'category_slug' => 'gul-buketleri',
-                'name' => 'VIP 101 Ekvador İthal Kırmızı Gül Dev Buketi',
-                'slug' => 'vip-101-ekvador-ithal-kirmizi-gul-dev-buketi',
-                'price' => 3800.00,
-                'campaign_price' => 3200.00,
-                'image_path' => 'products/27.jpeg',
-                'short_description' => '101 adet iri başlı ithal Ekvador kırmızı gülü, egzotik palmiye yaprakları ve siyah lüks ambalajda.',
-                'description' => '<p>Hayatınızın en unutulmaz anı için tasarlandı. VIP çift katmanlı siyah lüks buket ambalajı ve doğal palmiye yapraklarıyla nefes kesen büyüklük.</p>',
-                'technical_features' => '• Gül Sayısı: 101 İthal Ekvador Gülü
-• Buket Çapı: 85 - 95 cm
-• Yeşillik: Palmiye Yaprakları & Cipsofilya
-• Ambalaj: Mat Siyah VIP Kağıt',
-                'custom_badge' => 'DEV BOY VIP',
-                'gallery' => [],
-            ],
-            [
-                'category_slug' => 'cikolata-ve-pelus-ayicik',
-                'name' => 'Sevimli Peluş Ayıcık & Papatya Gül Özel Aranjmanı',
-                'slug' => 'sevimli-pelus-ayicik-papatya-gul-ozel-aranjmani',
-                'price' => 850.00,
-                'campaign_price' => 690.00,
-                'image_path' => 'products/8.png',
-                'short_description' => 'Yumuşacık pembe peluş ayıcık, taze beyaz papatyalar ve kırmızı güllerle tatlı bir sürpriz paketi.',
-                'description' => '<p>Tebrik, doğum günü ve özür için en tatlı sürpriz çiçek tasarımı! Peluş ayıcık ve taze papatyalar sevdiklerinizin kalbini fethedecek.</p>',
-                'technical_features' => '• İçerik: 25 cm Peluş Ayıcık, Beyaz Papatya, Kırmızı Gül
-• Sunum: Özel Lüks Kutu & Kurdele',
-                'custom_badge' => 'ÖZEL SET',
-                'gallery' => ['products/8.jpeg'],
-            ],
-            [
-                'category_slug' => 'gul-buketleri',
-                'name' => 'Origami Lüks Ambalajda Aşkın Büyüsü Kırmızı Gül Buketi',
-                'slug' => 'origami-luks-ambalajda-askin-buyusu-kirmizi-gul-buketi',
-                'price' => 1450.00,
-                'campaign_price' => 1190.00,
-                'image_path' => 'products/WhatsApp Image 2026-08-02 at 17.40.00.jpeg',
-                'short_description' => 'Özel origami katlamalı beyaz-altın ambalajda taze kırmızı gonca güller ve cipsofilya aranjmanı.',
-                'description' => '<p>Japon origami sanatından esinlenilmiş özel açılı katlamalı lüks ambalaj kağıdı içinde sunulan taze kırmızı güllerimiz, sevginizi en seçkin şekilde ifade eder.</p>',
-                'technical_features' => '• Gül Sayısı: 15 Adet Taze Ekvador Gülü
-• Ambalaj: Özel Geometrik Origami Katlama Kağıdı
-• Aksesuar: Cipsofilya & Kurdele',
-                'custom_badge' => 'TASARIM ÖDÜLLÜ',
-                'gallery' => [],
+                'custom_badge' => 'Protokol & Açılış',
+                'warranty_period' => '7-10 Gün Tazelik',
+                'technical_features' => "• Çiçek İçeriği: 41 Adet Kırmızı Gül, 2 Dal Beyaz Casablanca Lilyum, 1 Dal Beyaz Orkide & Cipso\n• Stand & Vazo: Kristal Tabanlı Siyah Lüks Tören Vazo\n• Boyut: 100 - 115 cm Gösterişli Tören Yüksekliği\n• Kurumsal Hizmet: İsteğe Bağlı Ücretsiz Kurumsal İsim / Firma Şeridi Eklenir",
             ],
         ];
 
+        $keptProductIds = [];
+        $productBySlug = [];
+
         foreach ($products as $pData) {
             $cat = $catModels[$pData['category_slug']] ?? null;
-            $gallery = $pData['gallery'] ?? [];
-            unset($pData['category_slug'], $pData['gallery']);
+            unset($pData['category_slug']);
 
+            $effectivePrice = $pData['campaign_price'] ?? $pData['price'];
             $product = Product::updateOrCreate(
                 ['slug' => $pData['slug']],
                 array_merge($pData, [
@@ -503,20 +489,45 @@ class FloristSeeder extends Seeder
                     'is_active' => true,
                     'has_free_installation' => false,
                     'has_cash_on_delivery' => true,
-                    'cost_price' => ($pData['campaign_price'] ?? $pData['price']) * 0.45,
+                    'cost_price' => round($effectivePrice * 0.45, 2),
                     'seo_title' => "{$pData['name']} — İstanbul Çiçek Evi",
                     'seo_description' => Str::limit($pData['short_description'], 150),
                 ])
             );
 
-            if (!empty($gallery)) {
-                foreach ($gallery as $idx => $galImg) {
-                    ProductImage::updateOrCreate(
-                        ['product_id' => $product->id, 'image_path' => $galImg],
-                        ['sort_order' => $idx + 1]
-                    );
-                }
+            // Eski/karmaşık galeri fotoğraflarını temizle; yalnızca temiz e-ticaret stüdyo kapak görseli kalsın
+            $product->images()->delete();
+
+            $keptProductIds[] = $product->id;
+            $productBySlug[$product->slug] = $product;
+        }
+
+        // Eski ve stüdyo formatında olmayan karmaşık ürünleri temizle
+        foreach (Product::whereNotIn('id', $keptProductIds)->get() as $obsolete) {
+            $obsolete->images()->delete();
+            if (OrderItem::where('product_id', $obsolete->id)->exists()) {
+                $obsolete->update([
+                    'is_active' => false,
+                    'in_stock' => false,
+                    'image_path' => 'products/6.png',
+                ]);
+            } else {
+                $obsolete->reviews()->delete();
+                $obsolete->brands()->detach();
+                $obsolete->delete();
             }
         }
+
+        // Kalıntı bozuk galeri yollarını temizle (yalnızca products/{1..25}.png kalabilir)
+        ProductImage::whereNotIn('image_path', array_map(fn ($i) => "products/{$i}.png", range(1, 25)))->delete();
+
+        // Ana sayfa vitrin ve kategori yönlendirmelerini yeni aktif ID'lere bağla
+        Setting::updateOrCreate(['key' => 'home_cat_1'], ['value' => (string) $catModels['gul-buketleri']->id]);
+        Setting::updateOrCreate(['key' => 'home_cat_2'], ['value' => (string) $catModels['orkide-ve-saksi-cicekleri']->id]);
+        Setting::updateOrCreate(['key' => 'top_deal_1'], ['value' => (string) $productBySlug['45-kirmizi-ekvador-gulu-vip-buket']->id]);
+        Setting::updateOrCreate(['key' => 'top_deal_2'], ['value' => (string) $productBySlug['31-kirmizi-kadife-gul-buketi']->id]);
+        Setting::updateOrCreate(['key' => 'top_deal_3'], ['value' => (string) $productBySlug['15-kirmizi-gul-beyaz-gold-origami-buket']->id]);
+        Setting::updateOrCreate(['key' => 'top_deal_4'], ['value' => (string) $productBySlug['cift-dalli-beyaz-phalaenopsis-orkide']->id]);
+        Setting::updateOrCreate(['key' => 'flash_deal_product_id'], ['value' => (string) $productBySlug['45-kirmizi-ekvador-gulu-vip-buket']->id]);
     }
 }

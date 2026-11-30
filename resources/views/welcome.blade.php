@@ -358,7 +358,7 @@
                             <i class="fas fa-check-circle text-rose-600"></i> Neden İstanbul Çiçek Evi?
                         </h3>
                         <p>
-                            Çiçeklerimiz mezattan her sabah taze seçilir, usta çiçek tasarımcılarımız tarafından özenle bağlanır ve serin araçlarımızla alıcısına tam vaktinde ulaştırılır. İster sevgilinize 101 kırmızı gül, ister yeni iş tebriki için zarif beyaz bir orkide gönderin; çiçeklerinizin ilk günkü tazeliği korunur.
+                            Çiçeklerimiz mezattan her sabah taze seçilir, usta çiçek tasarımcılarımız tarafından özenle bağlanır ve serin araçlarımızla alıcısına tam vaktinde ulaştırılır. İster sevgilinize özel tasarım kırmızı gül buketi, ister yeni iş tebriki için zarif beyaz bir orkide gönderin; çiçeklerinizin ilk günkü tazeliği korunur.
                         </p>
                         <p>
                             Ücretsiz kişiselleştirilmiş kart notu ve Flora AI yapay zeka asistanımız ile duygu yüklü mesajınızı şık bir zarfla çiçeğinizin yanına iliştiriyoruz.
