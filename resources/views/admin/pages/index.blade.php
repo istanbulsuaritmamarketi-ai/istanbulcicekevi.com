@@ -14,8 +14,11 @@
                 @endif
 
                 <p class="text-sm text-gray-500 mb-4">
-                    Buraya eklediğiniz sayfalar, sitenin footer (alt) kısmında <strong>"Kurumsal ve Hukuki"</strong> bölümünde otomatik olarak görünür ve
+                    Buraya eklediğiniz kurumsal sayfalar sitenin footer <strong>"Kurumsal &amp; Hukuki"</strong> bölümünde görünür ve
                     <code class="bg-gray-100 px-1 rounded">/sayfa/sayfa-slug</code> adresinde yayına girer.
+                    Zorunlu PayTR hukuki metinlerini (Mesafeli Satış, Ön Bilgilendirme, KVKK, İade) ise
+                    <a href="{{ route('admin.legal.index') }}" class="text-rose-600 font-semibold hover:underline">Sözleşmeler &amp; KVKK</a>
+                    ekranından düzenleyebilirsiniz.
                 </p>
 
                 <table class="min-w-full divide-y divide-gray-200">

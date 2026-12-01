@@ -4,6 +4,7 @@ namespace Database\Seeders;
 
 use App\Models\Category;
 use App\Models\OrderItem;
+use App\Models\Page;
 use App\Models\Product;
 use App\Models\ProductImage;
 use App\Models\Region;
@@ -529,5 +530,42 @@ class FloristSeeder extends Seeder
         Setting::updateOrCreate(['key' => 'top_deal_3'], ['value' => (string) $productBySlug['15-kirmizi-gul-beyaz-gold-origami-buket']->id]);
         Setting::updateOrCreate(['key' => 'top_deal_4'], ['value' => (string) $productBySlug['cift-dalli-beyaz-phalaenopsis-orkide']->id]);
         Setting::updateOrCreate(['key' => 'flash_deal_product_id'], ['value' => (string) $productBySlug['45-kirmizi-ekvador-gulu-vip-buket']->id]);
+
+        // 6. Kurumsal Sayfalar & Hukuki Tekilleştirme
+        Page::whereIn('slug', [
+            'mesafeli-satis-sozlesmesi',
+            'on-bilgilendirme-formu',
+            'kvkk',
+            'kvkk-aydinlatma-metni',
+            'gizlilik-politikasi',
+            'cerez-politikasi',
+            'teslimat-ve-iade',
+            'teslimat-kosullari',
+            'iade-kosullari',
+        ])->delete();
+
+        $corporatePages = [
+            [
+                'slug' => 'hakkimizda',
+                'title' => 'Hakkımızda',
+                'content' => "İstanbul Çiçek Evi, İstanbul'un 39 ilçesine her sabah günlük mezattan özenle seçilen taze çiçeklerle tasarlanmış buket, orkide, kutu ve vazo aranjmanları ulaştırmak amacıyla kurulmuş profesyonel çiçekçilik atölyesidir.\n\nUsta çiçek tasarımcılarımız tarafından el işçiliğiyle hazırlanan her tasarım, soğuk zincir ve darbe korumalı VIP kurye araçlarımızla alıcısına ilk günkü tazeliğinde teslim edilir.\n\n• 39 İlçede Aynı Gün Zaman Dilimli Teslimat\n• %100 Taze Mezat Çiçekleri ve Vazoda Uzun Ömür Güvencesi\n• Ücretsiz Kişiselleştirilmiş Not Kartı & Gizli Gönderim Seçeneği\n• 256-Bit SSL Güvenceli PayTR Online Ödeme ve Kapıda Ödeme İmkanı",
+            ],
+            [
+                'slug' => 'kurumsal-cicekcilik',
+                'title' => 'Kurumsal Çiçekçilik',
+                'content' => "İstanbul Çiçek Evi Kurumsal Hizmetler Ekibi olarak şirket açılışları, lansmanlar, bayi toplantıları, çalışan kutlamaları ve özel protokol davetleri için toplu veya abonelikli çiçek çözümleri sunuyoruz.\n\n• Kurumsal Faturalı Çalışma & Toplu Sipariş İndirimleri\n• Mağaza Açılışlarına Özel Firma İsim Şeritli Ayaklı Aranjmanlar\n• Yönetim Ofisleri ve Resepsiyonlar İçin Haftalık Orkide & Canlı Bitki Bakımı\n• İstanbul Geneli Tek Merkezden Koordineli VIP Teslimat",
+            ],
+        ];
+
+        foreach ($corporatePages as $cPage) {
+            Page::updateOrCreate(
+                ['slug' => $cPage['slug']],
+                [
+                    'title' => $cPage['title'],
+                    'content' => $cPage['content'],
+                    'is_active' => true,
+                ]
+            );
+        }
     }
 }

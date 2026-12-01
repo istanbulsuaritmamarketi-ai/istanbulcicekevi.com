@@ -450,7 +450,23 @@
                         <li><a href="{{ route('legal.pre_information') }}" class="text-gray-300 hover:text-white transition-colors flex items-center gap-2"><i class="fas fa-chevron-right text-xs text-rose-500"></i> Ön Bilgilendirme Formu</a></li>
                         <li><a href="{{ route('legal.kvkk') }}" class="text-gray-300 hover:text-white transition-colors flex items-center gap-2"><i class="fas fa-chevron-right text-xs text-rose-500"></i> KVKK &amp; Çerez Politikası</a></li>
                         <li><a href="{{ route('legal.delivery_returns') }}" class="text-gray-300 hover:text-white transition-colors flex items-center gap-2"><i class="fas fa-chevron-right text-xs text-rose-500"></i> Teslimat &amp; İade Şartları</a></li>
-                        @php $footerPages = \App\Models\Page::where('is_active', true)->get(); @endphp
+                        @php
+                            $excludedLegalSlugs = [
+                                'mesafeli-satis-sozlesmesi',
+                                'on-bilgilendirme-formu',
+                                'kvkk',
+                                'kvkk-aydinlatma-metni',
+                                'gizlilik-politikasi',
+                                'cerez-politikasi',
+                                'teslimat-ve-iade',
+                                'teslimat-kosullari',
+                                'iade-kosullari',
+                            ];
+                            $footerPages = \App\Models\Page::where('is_active', true)
+                                ->whereNotIn('slug', $excludedLegalSlugs)
+                                ->orderBy('id')
+                                ->get();
+                        @endphp
                         @foreach($footerPages as $fpage)
                             <li><a href="{{ route('page.show', $fpage->slug) }}" class="text-gray-300 hover:text-white transition-colors flex items-center gap-2"><i class="fas fa-chevron-right text-xs text-rose-500"></i> {{ $fpage->title }}</a></li>
                         @endforeach
