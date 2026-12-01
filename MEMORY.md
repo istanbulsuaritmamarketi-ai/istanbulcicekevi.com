@@ -269,6 +269,18 @@
      - `Admin\BannerController` & `admin/banners/*`: 6 yerleşim slotuna göre filtreleme, hızlı Aktif/Pasif toggle, rozet/buton/renk/tam-görsel-modu ve dual-path (`storage` + `public/images/banners`) senkronizasyonu eklendi.
      - `layouts/navigation.blade.php` sol menüsüne *Ana Sayfa & Vitrin*, *Banner & Hero Yönetimi* ve *Kurumsal Sayfalar* bağlantıları yerleştirildi.
 
+### 32. Aşama: Tasarım Stüdyosunun Yalnızca Laragon İle Sınırlandırılması & Kayıtlı Yazı/Veri Koruma Kalkanı (1 Aralık 2026)
+- **Kullanıcı Talepleri:** *"Burayı şimdilik kaldır ve bu sayfa sadece test için laragon içinde kalsın yayınlayacağımız zaman düşüneceğiz"* ve *"kaydettiğim yazılar vs gitmesin amk"*.
+- **Yapılan İyileştirmeler & Düzeltmeler:**
+  1. **Tasarım Stüdyosu (`/kendi-cicegini-tasarla`) Canlı Vitrinlerden Gizlendi:**
+     - `routes/web.php` içinde `FlowerStudioAccess` mantığıyla `/kendi-cicegini-tasarla` canlı domainlerde (`istanbulcicekevi.com`) misafirlere `404` dönecek, yerel Laragon/test ortamında (`.test`, `localhost`, `127.0.0.1`) ve yönetici girişinde açık kalacak şekilde sınırlandırıldı.
+     - Ana sayfa alt geniş banner (`wide_banner`) ve `home_show_wide_banner` varsayılanı kapatıldı (`0`), 10. yuvarlak kısayol `/urunler` (*Tüm Çiçekler*) olarak bağlandı.
+  2. **Canlı Güncelleme Sırasında Sıfır Veri / Yazı Kaybı (`HomepageShowcaseSeeder` & Ezmesiz `FloristSeeder`):**
+     - `database/seeders/HomepageShowcaseSeeder.php` oluşturuldu: yalnızca eksik ana sayfa ayarlarını (`Setting::firstOrCreate`), eksik kurumsal sayfaları (`Page::firstOrCreate`) ve tablo tamamen boşsa varsayılan bannerları ekler; mevcut kullanıcı yazılarını, yasal metinleri (`legal_*`), ürünleri, kategorileri ve özel bannerları ASLA ezmez veya silmez.
+     - `database/seeders/FloristSeeder.php` içindeki tüm `updateOrCreate` ve `delete()` çağrıları `firstOrCreate` yapısına çevrildi ve kurumsal sayfa/banner bölümü `HomepageShowcaseSeeder`'a devredildi.
+     - `tests/Feature/HomepageAndAdminBannerTest.php` içine `test_seeders_never_overwrite_user_saved_texts_pages_settings_or_products` testi eklendi.
+     - Canlı sunucu (Cenuta) güncelleme standardı belirlendi: `git pull origin main && php artisan migrate --force && php artisan db:seed --class=HomepageShowcaseSeeder --force && php artisan optimize:clear` (ASLA `migrate:fresh` çalıştırılmaz).
+
 ---
 
 

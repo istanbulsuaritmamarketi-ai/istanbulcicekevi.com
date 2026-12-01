@@ -2,12 +2,8 @@
 
 namespace Database\Seeders;
 
-use App\Models\Banner;
 use App\Models\Category;
-use App\Models\OrderItem;
-use App\Models\Page;
 use App\Models\Product;
-use App\Models\ProductImage;
 use App\Models\Region;
 use App\Models\Setting;
 use App\Models\User;
@@ -87,11 +83,11 @@ class FloristSeeder extends Seeder
             Setting::firstOrCreate(['key' => $k], ['value' => $v]);
         }
 
-        Setting::updateOrCreate(
+        Setting::firstOrCreate(
             ['key' => 'flash_deal_title'],
             ['value' => 'Günün Çiçek Fırsatı: 45 Kırmızı Ekvador Gülü VIP Buketinde Özel Fiyat!']
         );
-        Setting::updateOrCreate(
+        Setting::firstOrCreate(
             ['key' => 'flash_deal_subtitle'],
             ['value' => 'Saat 18:00\'e kadar verilen siparişlerde aynı gün ücretsiz VIP teslimat ve özel not kartı dahil.']
         );
@@ -137,7 +133,7 @@ class FloristSeeder extends Seeder
 
         $catModels = [];
         foreach ($categories as $catData) {
-            $catModels[$catData['slug']] = Category::updateOrCreate(
+            $catModels[$catData['slug']] = Category::firstOrCreate(
                 ['slug' => $catData['slug']],
                 [
                     'name' => $catData['name'],
@@ -147,11 +143,6 @@ class FloristSeeder extends Seeder
                     'sort_order' => $catData['sort_order'],
                 ]
             );
-        }
-
-        // Eski peluş/çikolata kategorisini temizle (ürün taşındıysa sil, değilse pasifle)
-        if ($legacyCat = Category::where('slug', 'cikolata-ve-pelus-ayicik')->first()) {
-            $legacyCat->update(['is_active' => false]);
         }
 
         // 5. E-Ticaret Stüdyo Ürünleri (1 Gül = 200 TL birim bazlı ortalama fiyatlandırma)
@@ -492,7 +483,6 @@ class FloristSeeder extends Seeder
             ],
         ];
 
-        $keptProductIds = [];
         $productBySlug = [];
 
         foreach ($products as $pData) {
@@ -500,7 +490,7 @@ class FloristSeeder extends Seeder
             unset($pData['category_slug']);
 
             $effectivePrice = $pData['campaign_price'] ?? $pData['price'];
-            $product = Product::updateOrCreate(
+            $product = Product::firstOrCreate(
                 ['slug' => $pData['slug']],
                 array_merge($pData, [
                     'category_id' => $cat ? $cat->id : 1,
@@ -514,278 +504,19 @@ class FloristSeeder extends Seeder
                 ])
             );
 
-            // Eski/karmaşık galeri fotoğraflarını temizle; yalnızca temiz e-ticaret stüdyo kapak görseli kalsın
-            $product->images()->delete();
-
-            $keptProductIds[] = $product->id;
             $productBySlug[$product->slug] = $product;
         }
 
-        // Eski ve stüdyo formatında olmayan karmaşık ürünleri temizle
-        foreach (Product::whereNotIn('id', $keptProductIds)->get() as $obsolete) {
-            $obsolete->images()->delete();
-            if (OrderItem::where('product_id', $obsolete->id)->exists()) {
-                $obsolete->update([
-                    'is_active' => false,
-                    'in_stock' => false,
-                    'image_path' => 'products/6.png',
-                ]);
-            } else {
-                $obsolete->reviews()->delete();
-                $obsolete->brands()->detach();
-                $obsolete->delete();
-            }
-        }
+        // Ana sayfa vitrin ve kategori yönlendirmelerini yalnızca henüz tanımlı değilse doldur
+        Setting::firstOrCreate(['key' => 'home_cat_1'], ['value' => (string) $catModels['gul-buketleri']->id]);
+        Setting::firstOrCreate(['key' => 'home_cat_2'], ['value' => (string) $catModels['orkide-ve-saksi-cicekleri']->id]);
+        Setting::firstOrCreate(['key' => 'top_deal_1'], ['value' => (string) $productBySlug['45-kirmizi-ekvador-gulu-vip-buket']->id]);
+        Setting::firstOrCreate(['key' => 'top_deal_2'], ['value' => (string) $productBySlug['31-kirmizi-kadife-gul-buketi']->id]);
+        Setting::firstOrCreate(['key' => 'top_deal_3'], ['value' => (string) $productBySlug['15-kirmizi-gul-beyaz-gold-origami-buket']->id]);
+        Setting::firstOrCreate(['key' => 'top_deal_4'], ['value' => (string) $productBySlug['cift-dalli-beyaz-phalaenopsis-orkide']->id]);
+        Setting::firstOrCreate(['key' => 'flash_deal_product_id'], ['value' => (string) $productBySlug['45-kirmizi-ekvador-gulu-vip-buket']->id]);
 
-        // Kalıntı bozuk galeri yollarını temizle (yalnızca products/{1..25}.png kalabilir)
-        ProductImage::whereNotIn('image_path', array_map(fn ($i) => "products/{$i}.png", range(1, 25)))->delete();
-
-        // Ana sayfa vitrin ve kategori yönlendirmelerini yeni aktif ID'lere bağla
-        Setting::updateOrCreate(['key' => 'home_cat_1'], ['value' => (string) $catModels['gul-buketleri']->id]);
-        Setting::updateOrCreate(['key' => 'home_cat_2'], ['value' => (string) $catModels['orkide-ve-saksi-cicekleri']->id]);
-        Setting::updateOrCreate(['key' => 'top_deal_1'], ['value' => (string) $productBySlug['45-kirmizi-ekvador-gulu-vip-buket']->id]);
-        Setting::updateOrCreate(['key' => 'top_deal_2'], ['value' => (string) $productBySlug['31-kirmizi-kadife-gul-buketi']->id]);
-        Setting::updateOrCreate(['key' => 'top_deal_3'], ['value' => (string) $productBySlug['15-kirmizi-gul-beyaz-gold-origami-buket']->id]);
-        Setting::updateOrCreate(['key' => 'top_deal_4'], ['value' => (string) $productBySlug['cift-dalli-beyaz-phalaenopsis-orkide']->id]);
-        Setting::updateOrCreate(['key' => 'flash_deal_product_id'], ['value' => (string) $productBySlug['45-kirmizi-ekvador-gulu-vip-buket']->id]);
-
-        // 6. Kurumsal Sayfalar & Hukuki Tekilleştirme
-        Page::whereIn('slug', [
-            'mesafeli-satis-sozlesmesi',
-            'on-bilgilendirme-formu',
-            'kvkk',
-            'kvkk-aydinlatma-metni',
-            'gizlilik-politikasi',
-            'cerez-politikasi',
-            'teslimat-ve-iade',
-            'teslimat-kosullari',
-            'iade-kosullari',
-        ])->delete();
-
-        $corporatePages = [
-            [
-                'slug' => 'hakkimizda',
-                'title' => 'Hakkımızda',
-                'content' => "İstanbul Çiçek Evi, İstanbul'un 39 ilçesine her sabah günlük mezattan özenle seçilen taze çiçeklerle tasarlanmış buket, orkide, kutu ve vazo aranjmanları ulaştırmak amacıyla kurulmuş profesyonel çiçekçilik atölyesidir.\n\nUsta çiçek tasarımcılarımız tarafından el işçiliğiyle hazırlanan her tasarım, soğuk zincir ve darbe korumalı VIP kurye araçlarımızla alıcısına ilk günkü tazeliğinde teslim edilir.\n\n• 39 İlçede Aynı Gün Zaman Dilimli Teslimat\n• %100 Taze Mezat Çiçekleri ve Vazoda Uzun Ömür Güvencesi\n• Ücretsiz Kişiselleştirilmiş Not Kartı & Gizli Gönderim Seçeneği\n• 256-Bit SSL Güvenceli PayTR Online Ödeme ve Kapıda Ödeme İmkanı",
-            ],
-            [
-                'slug' => 'kurumsal-cicekcilik',
-                'title' => 'Kurumsal Çiçekçilik',
-                'content' => "İstanbul Çiçek Evi Kurumsal Hizmetler Ekibi olarak şirket açılışları, lansmanlar, bayi toplantıları, çalışan kutlamaları ve özel protokol davetleri için toplu veya abonelikli çiçek çözümleri sunuyoruz.\n\n• Kurumsal Faturalı Çalışma & Toplu Sipariş İndirimleri\n• Mağaza Açılışlarına Özel Firma İsim Şeritli Ayaklı Aranjmanlar\n• Yönetim Ofisleri ve Resepsiyonlar İçin Haftalık Orkide & Canlı Bitki Bakımı\n• İstanbul Geneli Tek Merkezden Koordineli VIP Teslimat",
-            ],
-        ];
-
-        foreach ($corporatePages as $cPage) {
-            Page::updateOrCreate(
-                ['slug' => $cPage['slug']],
-                [
-                    'title' => $cPage['title'],
-                    'content' => $cPage['content'],
-                    'is_active' => true,
-                ]
-            );
-        }
-
-        // 7. Ana Sayfa Varsayılan Karusel Sırası (Henüz tanımlı değilse)
-        $defaultCarousels = [
-            ['category_id' => $catModels['gul-buketleri']->id, 'title' => 'Gül Buketleri', 'enabled' => true, 'order' => 1, 'limit' => 10],
-            ['category_id' => $catModels['orkide-ve-saksi-cicekleri']->id, 'title' => 'Orkideler & Saksı Bitkileri', 'enabled' => true, 'order' => 2, 'limit' => 10],
-            ['category_id' => $catModels['vazoda-ve-kutuda-tasarimlar']->id, 'title' => 'Vazoda & Kutuda Tasarımlar', 'enabled' => true, 'order' => 3, 'limit' => 10],
-            ['category_id' => $catModels['mevsim-cicekleri-ve-lilyum']->id, 'title' => 'Mevsim Çiçekleri, Ayçiçeği & Lilyum', 'enabled' => true, 'order' => 4, 'limit' => 10],
-        ];
-        Setting::firstOrCreate(
-            ['key' => 'home_carousels_json'],
-            ['value' => json_encode($defaultCarousels, JSON_UNESCAPED_UNICODE)]
-        );
-
-        // 8. Ana Sayfa Bento Hero, 3'lü Promo, Yuvarlak Kısayollar ve Geniş Banner (Tablo boşsa)
-        if (Banner::count() === 0) {
-            $defaultBanners = [
-                [
-                    'placement' => 'hero_main',
-                    'title' => 'Aşkın En İddialı Hali: 45 Kırmızı Gül',
-                    'subtitle' => 'Tek gül 200 TL birim esaslı özel tasarım buketler. İstanbul 39 ilçeye aynı gün VIP teslimat ve ücretsiz kart notu.',
-                    'badge_text' => 'GÜNÜN VİTRİNİ • AYNI GÜN TESLİMAT',
-                    'button_text' => 'Buketleri İncele',
-                    'image_path' => 'banners/hero-main.jpg',
-                    'link_url' => '/kategori/gul-buketleri',
-                    'order' => 1,
-                    'is_active' => true,
-                ],
-                [
-                    'placement' => 'hero_top_right',
-                    'title' => 'Güneş Enerjisi: Ayçiçekleri',
-                    'subtitle' => 'Kuru portakal ve özel origami tasarım ambalajlarla',
-                    'badge_text' => 'MEVSİM FIRSATI',
-                    'image_path' => 'banners/hero-top-right.jpg',
-                    'link_url' => '/kategori/mevsim-cicekleri-ve-lilyum',
-                    'order' => 1,
-                    'is_active' => true,
-                ],
-                [
-                    'placement' => 'hero_bottom_right',
-                    'title' => 'Şık ve Zarif Orkideler',
-                    'subtitle' => 'Çift dallı ithal Phalaenopsis koleksiyonu',
-                    'badge_text' => '2-3 AY CANLI',
-                    'image_path' => 'banners/hero-bottom-right.jpg',
-                    'link_url' => '/kategori/orkide-ve-saksi-cicekleri',
-                    'order' => 1,
-                    'is_active' => true,
-                ],
-                [
-                    'placement' => 'triple_promo',
-                    'title' => 'Orkideler',
-                    'subtitle' => 'Beyaz, Mavi & Mor Seri',
-                    'image_path' => 'banners/promo-orchids.jpg',
-                    'link_url' => '/kategori/orkide-ve-saksi-cicekleri',
-                    'order' => 1,
-                    'is_active' => true,
-                ],
-                [
-                    'placement' => 'triple_promo',
-                    'title' => 'Kutuda Tasarımlar',
-                    'subtitle' => 'Kadife Kalp & Akrilik Kutular',
-                    'image_path' => 'banners/promo-boxes.jpg',
-                    'link_url' => '/kategori/vazoda-ve-kutuda-tasarimlar',
-                    'order' => 2,
-                    'is_active' => true,
-                ],
-                [
-                    'placement' => 'triple_promo',
-                    'title' => 'Gül Buketleri',
-                    'subtitle' => '15, 31 & 45 Adet Güller',
-                    'image_path' => 'banners/promo-bouquets.jpg',
-                    'link_url' => '/kategori/gul-buketleri',
-                    'order' => 3,
-                    'is_active' => true,
-                ],
-                [
-                    'placement' => 'quick_circle',
-                    'title' => 'Gül Buketleri',
-                    'bg_color' => '#FFE4E6',
-                    'image_path' => 'products/6.png',
-                    'link_url' => '/kategori/gul-buketleri',
-                    'order' => 1,
-                    'is_active' => true,
-                ],
-                [
-                    'placement' => 'quick_circle',
-                    'title' => 'Orkideler',
-                    'bg_color' => '#E0F2FE',
-                    'image_path' => 'products/5.png',
-                    'link_url' => '/kategori/orkide-ve-saksi-cicekleri',
-                    'order' => 2,
-                    'is_active' => true,
-                ],
-                [
-                    'placement' => 'quick_circle',
-                    'title' => 'Kalp Kutular',
-                    'bg_color' => '#FCE7F3',
-                    'image_path' => 'products/4.png',
-                    'link_url' => '/kategori/vazoda-ve-kutuda-tasarimlar',
-                    'order' => 3,
-                    'is_active' => true,
-                ],
-                [
-                    'placement' => 'quick_circle',
-                    'title' => 'Ayçiçeği',
-                    'bg_color' => '#FEF9C3',
-                    'image_path' => 'products/24.png',
-                    'link_url' => '/kategori/mevsim-cicekleri-ve-lilyum',
-                    'order' => 4,
-                    'is_active' => true,
-                ],
-                [
-                    'placement' => 'quick_circle',
-                    'title' => 'Vazoda Çiçek',
-                    'bg_color' => '#DCFCE7',
-                    'image_path' => 'products/14.png',
-                    'link_url' => '/kategori/mevsim-cicekleri-ve-lilyum',
-                    'order' => 5,
-                    'is_active' => true,
-                ],
-                [
-                    'placement' => 'quick_circle',
-                    'title' => 'Saksı Bitkileri',
-                    'bg_color' => '#E0F2FE',
-                    'image_path' => 'products/2.png',
-                    'link_url' => '/kategori/orkide-ve-saksi-cicekleri',
-                    'order' => 6,
-                    'is_active' => true,
-                ],
-                [
-                    'placement' => 'quick_circle',
-                    'title' => 'Açılış & Tören',
-                    'bg_color' => '#FFEDD5',
-                    'image_path' => 'products/1.png',
-                    'link_url' => '/kategori/acilis-dugun-ve-celenk',
-                    'order' => 7,
-                    'is_active' => true,
-                ],
-                [
-                    'placement' => 'quick_circle',
-                    'title' => 'Papatya & Nergis',
-                    'bg_color' => '#FEF3C7',
-                    'image_path' => 'products/15.png',
-                    'link_url' => '/kategori/mevsim-cicekleri-ve-lilyum',
-                    'order' => 8,
-                    'is_active' => true,
-                ],
-                [
-                    'placement' => 'quick_circle',
-                    'title' => 'Kalıcı Güller',
-                    'bg_color' => '#F3E8FF',
-                    'image_path' => 'products/11.png',
-                    'link_url' => '/urun/seffaf-kutuda-kalp-formlu-kirmizi-guller',
-                    'order' => 9,
-                    'is_active' => true,
-                ],
-                [
-                    'placement' => 'quick_circle',
-                    'title' => 'Tüm Çiçekler',
-                    'bg_color' => '#DCFCE7',
-                    'image_path' => 'products/20.png',
-                    'link_url' => '/urunler',
-                    'order' => 10,
-                    'is_active' => true,
-                ],
-                [
-                    'placement' => 'wide_banner',
-                    'title' => 'İstanbul İçi Aynı Gün VIP Teslimat',
-                    'subtitle' => 'Özel tasarım gül buketleri, orkide ve aranjmanlarla sevdiklerinizi mutlu edin.',
-                    'badge_text' => 'GÜNÜN KAMPANYASI',
-                    'button_text' => 'Tüm Çiçekleri Keşfet',
-                    'image_path' => 'banners/promo-wide.jpg',
-                    'link_url' => '/urunler',
-                    'order' => 1,
-                    'is_active' => false,
-                ],
-            ];
-
-            foreach ($defaultBanners as $bData) {
-                Banner::create($bData);
-            }
-        }
-
-        // Eski Tasarım Stüdyosu yönlendirmelerini vitrinden kaldır (yalnızca Laragon içi test olarak kalsın)
-        if (Banner::where('link_url', '/kendi-cicegini-tasarla')->exists()) {
-            Setting::updateOrCreate(['key' => 'home_show_wide_banner'], ['value' => '0']);
-            Banner::where('placement', 'quick_circle')
-                ->where('link_url', '/kendi-cicegini-tasarla')
-                ->update([
-                    'title' => 'Tüm Çiçekler',
-                    'link_url' => '/urunler',
-                ]);
-            Banner::where('placement', 'wide_banner')
-                ->where('link_url', '/kendi-cicegini-tasarla')
-                ->update([
-                    'title' => 'İstanbul İçi Aynı Gün VIP Teslimat',
-                    'subtitle' => 'Özel tasarım gül buketleri, orkide ve aranjmanlarla sevdiklerinizi mutlu edin.',
-                    'badge_text' => 'GÜNÜN KAMPANYASI',
-                    'button_text' => 'Tüm Çiçekleri Keşfet',
-                    'link_url' => '/urunler',
-                    'is_active' => false,
-                ]);
-        }
+        // 6. Kurumsal Sayfalar, Karuseller ve Bento Bannerlar (yalnızca eksikleri ekler, mevcut yazıları ezmez)
+        $this->call(HomepageShowcaseSeeder::class);
     }
 }

@@ -4,10 +4,12 @@ namespace Tests\Feature;
 
 use App\Models\Banner;
 use App\Models\Category;
+use App\Models\Page;
 use App\Models\Product;
 use App\Models\Setting;
 use App\Models\User;
 use Database\Seeders\FloristSeeder;
+use Database\Seeders\HomepageShowcaseSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
@@ -138,5 +140,98 @@ class HomepageAndAdminBannerTest extends TestCase
             ->delete(route('admin.banners.destroy', $banner))
             ->assertRedirect();
         $this->assertDatabaseMissing('banners', ['id' => $banner->id]);
+    }
+
+    public function test_seeders_never_overwrite_user_saved_texts_pages_settings_or_products(): void
+    {
+        $this->seed(FloristSeeder::class);
+
+        // Kullanıcı canlı panelde ayarlarını, yasal metinlerini, sayfalarını, ürünlerini ve bannerlarını özelleştirmiş olsun
+        Setting::setValue('site_title', 'Özel Kullanıcı Site Başlığı');
+        Setting::setValue('top_bar_text', 'Özel Kullanıcı Duyuru Metni');
+        Setting::setValue('legal_kvkk_content', 'Özel Kaydedilmiş KVKK Metni');
+        Setting::setValue('flash_deal_title', 'Özel Fırsat Başlığım');
+        Setting::where('key', 'home_featured_title')->delete();
+        Setting::clearCache();
+
+        Page::where('slug', 'hakkimizda')->update([
+            'title' => 'Özel Hakkımızda Başlığı',
+            'content' => 'Kullanıcının yazdığı özel hakkımızda yazısı.',
+        ]);
+        Page::create([
+            'slug' => 'ozel-kullanici-sayfasi',
+            'title' => 'Özel Kullanıcı Sayfası',
+            'content' => 'Bu yazı kesinlikle silinmemeli.',
+            'is_active' => true,
+        ]);
+
+        Category::where('slug', 'gul-buketleri')->update([
+            'name' => 'Özel Gül Kategorim',
+            'description' => 'Özel kategori açıklamam',
+        ]);
+
+        Product::where('slug', '45-kirmizi-ekvador-gulu-vip-buket')->update([
+            'name' => 'Özel 45 Gül Ürünüm',
+            'description' => 'Kullanıcının yazdığı özel ürün açıklaması.',
+            'price' => 12345.00,
+        ]);
+        Product::create([
+            'category_id' => Category::where('slug', 'gul-buketleri')->firstOrFail()->id,
+            'name' => 'Kullanıcının Eklediği Özel Buket',
+            'slug' => 'kullanicinin-ekledigi-ozel-buket',
+            'description' => 'Özel ürün açıklaması silinmemeli.',
+            'price' => 2500.00,
+            'in_stock' => true,
+            'is_active' => true,
+        ]);
+
+        Banner::where('placement', 'hero_main')->update([
+            'title' => 'Özel Banner Başlığım',
+            'subtitle' => 'Özel Banner Alt Yazım',
+        ]);
+
+        // Güncelleme seeder'ları çalıştırıldığında hiçbir kullanıcı verisi ezilmemeli/silinmemeli
+        $this->seed(HomepageShowcaseSeeder::class);
+        $this->seed(FloristSeeder::class);
+
+        $this->assertEquals('Özel Kullanıcı Site Başlığı', Setting::getValue('site_title'));
+        $this->assertEquals('Özel Kullanıcı Duyuru Metni', Setting::getValue('top_bar_text'));
+        $this->assertEquals('Özel Kaydedilmiş KVKK Metni', Setting::getValue('legal_kvkk_content'));
+        $this->assertEquals('Özel Fırsat Başlığım', Setting::getValue('flash_deal_title'));
+        // Eksik anahtar ise güvenle tamamlanmalı
+        $this->assertEquals('Öne Çıkan Çiçekler', Setting::getValue('home_featured_title'));
+
+        $this->assertDatabaseHas('pages', [
+            'slug' => 'hakkimizda',
+            'title' => 'Özel Hakkımızda Başlığı',
+            'content' => 'Kullanıcının yazdığı özel hakkımızda yazısı.',
+        ]);
+        $this->assertDatabaseHas('pages', [
+            'slug' => 'ozel-kullanici-sayfasi',
+            'content' => 'Bu yazı kesinlikle silinmemeli.',
+        ]);
+
+        $this->assertDatabaseHas('categories', [
+            'slug' => 'gul-buketleri',
+            'name' => 'Özel Gül Kategorim',
+            'description' => 'Özel kategori açıklamam',
+        ]);
+
+        $this->assertDatabaseHas('products', [
+            'slug' => '45-kirmizi-ekvador-gulu-vip-buket',
+            'name' => 'Özel 45 Gül Ürünüm',
+            'description' => 'Kullanıcının yazdığı özel ürün açıklaması.',
+            'price' => 12345.00,
+        ]);
+        $this->assertDatabaseHas('products', [
+            'slug' => 'kullanicinin-ekledigi-ozel-buket',
+            'is_active' => true,
+        ]);
+
+        $this->assertDatabaseHas('banners', [
+            'placement' => 'hero_main',
+            'title' => 'Özel Banner Başlığım',
+            'subtitle' => 'Özel Banner Alt Yazım',
+        ]);
     }
 }
