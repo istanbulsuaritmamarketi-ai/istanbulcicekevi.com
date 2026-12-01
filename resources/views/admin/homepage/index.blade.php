@@ -104,7 +104,7 @@
                             'home_show_circles' => ['Yuvarlak Hızlı Kategori Kısayolları', '1'],
                             'home_show_featured' => ['Öne Çıkan Çiçekler (5\'li Grid)', '1'],
                             'home_show_carousels' => ['Kategori Ürün Karuselleri (Yatay)', '1'],
-                            'home_show_wide_banner' => ['Geniş Kampanya / Tasarım Bannerı', '1'],
+                            'home_show_wide_banner' => ['Geniş Alt Kampanya Bannerı', '0'],
                             'home_show_seo_guide' => ['Teslimat Rehberi & Avantajlar', '1'],
                             'home_show_faqs' => ['Sıkça Sorulan Sorular (SSS)', '1'],
                             'flash_deal_active' => ['Sağ Alt Yüzen "Günün Fırsatı" Kutusu', '1'],

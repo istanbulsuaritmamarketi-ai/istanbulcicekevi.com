@@ -77,10 +77,10 @@
     <div>
         <label class="block text-xs font-black text-gray-800 mb-1.5 uppercase tracking-wider">Tıklama Linki (URL)</label>
         <input type="text" name="link_url" value="{{ old('link_url', $banner->link_url ?? '') }}"
-               placeholder="Örn: /kategori/gul-buketleri veya /kendi-cicegini-tasarla"
+               placeholder="Örn: /kategori/gul-buketleri veya /urunler"
                class="w-full rounded-2xl border-gray-300 text-sm font-mono text-gray-900 focus:border-rose-500 focus:ring-rose-500">
         <div class="flex flex-wrap gap-1.5 mt-2">
-            @foreach(['/kategori/gul-buketleri' => 'Gül Buketleri', '/kategori/orkide-ve-saksi-cicekleri' => 'Orkideler', '/kategori/vazoda-ve-kutuda-tasarimlar' => 'Kutuda', '/kategori/mevsim-cicekleri-ve-lilyum' => 'Mevsim', '/kendi-cicegini-tasarla' => 'Kendin Tasarla', '/urunler' => 'Tüm Ürünler'] as $u => $lbl)
+            @foreach(['/kategori/gul-buketleri' => 'Gül Buketleri', '/kategori/orkide-ve-saksi-cicekleri' => 'Orkideler', '/kategori/vazoda-ve-kutuda-tasarimlar' => 'Kutuda', '/kategori/mevsim-cicekleri-ve-lilyum' => 'Mevsim', '/kategori/acilis-dugun-ve-celenk' => 'Açılış & Tören', '/urunler' => 'Tüm Ürünler'] as $u => $lbl)
                 <button type="button" onclick="document.querySelector('[name=link_url]').value='{{ $u }}'"
                         class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-gray-100 hover:bg-rose-100 text-gray-700 hover:text-rose-700 transition-colors cursor-pointer">
                     {{ $lbl }}

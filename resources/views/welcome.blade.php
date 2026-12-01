@@ -267,11 +267,11 @@
         </div>
     @endif
 
-    <!-- 6. GENİŞ KAMPANYA & TASARIM STÜDYOSU BANNERI -->
-    @if(($settings['home_show_wide_banner'] ?? '1') == '1' && $wideBanner)
+    <!-- 6. GENİŞ KAMPANYA BANNERI (Admin panelinden istenirse açılabilir) -->
+    @if(($settings['home_show_wide_banner'] ?? '0') == '1' && $wideBanner)
         <section class="bg-white pb-10 sm:pb-12">
             <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8">
-                <a href="{{ $wideBanner->link_url ?: route('flower.studio') }}"
+                <a href="{{ $wideBanner->link_url ?: route('products.index') }}"
                    class="group relative rounded-2xl sm:rounded-3xl overflow-hidden shadow-sm border border-gray-200/80 h-[200px] sm:h-[260px] lg:h-[300px] block">
                     <img src="{{ $wideBanner->image_url }}"
                          alt="{{ $wideBanner->title }}"

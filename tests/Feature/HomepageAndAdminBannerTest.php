@@ -29,10 +29,24 @@ class HomepageAndAdminBannerTest extends TestCase
             ->assertSee('Şık ve Zarif Orkideler')
             ->assertSee('Kutuda Tasarımlar')
             ->assertSee('Öne Çıkan Çiçekler')
-            ->assertSee('Hayalindeki Buketi Kendin Tasarla')
-            ->assertSee('Tümünü Gör');
+            ->assertSee('Tümünü Gör')
+            ->assertDontSee('Hayalindeki Buketi Kendin Tasarla')
+            ->assertDontSee('/kendi-cicegini-tasarla');
 
-        $this->assertEquals(17, Banner::where('is_active', true)->count());
+        $this->assertEquals(16, Banner::where('is_active', true)->count());
+    }
+
+    public function test_custom_flower_studio_is_only_accessible_locally_on_laragon_or_by_admin(): void
+    {
+        $this->seed(FloristSeeder::class);
+
+        // Yerel Laragon test domaininde açık
+        $this->get('http://istanbul-cicek-evi.test/kendi-cicegini-tasarla')
+            ->assertStatus(200);
+
+        // Canlı domainde misafire kapalı (404)
+        $this->get('https://istanbulcicekevi.com/kendi-cicegini-tasarla')
+            ->assertStatus(404);
     }
 
     public function test_admin_can_manage_homepage_settings_and_banners(): void

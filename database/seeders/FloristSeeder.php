@@ -75,7 +75,7 @@ class FloristSeeder extends Seeder
             'home_show_circles' => '1',
             'home_show_featured' => '1',
             'home_show_carousels' => '1',
-            'home_show_wide_banner' => '1',
+            'home_show_wide_banner' => '0',
             'home_show_seo_guide' => '1',
             'home_show_faqs' => '1',
             'home_featured_title' => 'Öne Çıkan Çiçekler',
@@ -742,29 +742,50 @@ class FloristSeeder extends Seeder
                 ],
                 [
                     'placement' => 'quick_circle',
-                    'title' => 'Kendin Tasarla',
+                    'title' => 'Tüm Çiçekler',
                     'bg_color' => '#DCFCE7',
                     'image_path' => 'products/20.png',
-                    'link_url' => '/kendi-cicegini-tasarla',
+                    'link_url' => '/urunler',
                     'order' => 10,
                     'is_active' => true,
                 ],
                 [
                     'placement' => 'wide_banner',
-                    'title' => 'Hayalindeki Buketi Kendin Tasarla',
-                    'subtitle' => 'Gül, kır çiçeği, saksı veya kadife kutunu seç; canlı 2.5D tasarım masası ile kendi aranjmanını oluştur.',
-                    'badge_text' => '2.5D TASARIM STÜDYOSU',
-                    'button_text' => 'Tasarım Masasını Aç',
+                    'title' => 'İstanbul İçi Aynı Gün VIP Teslimat',
+                    'subtitle' => 'Özel tasarım gül buketleri, orkide ve aranjmanlarla sevdiklerinizi mutlu edin.',
+                    'badge_text' => 'GÜNÜN KAMPANYASI',
+                    'button_text' => 'Tüm Çiçekleri Keşfet',
                     'image_path' => 'banners/promo-wide.jpg',
-                    'link_url' => '/kendi-cicegini-tasarla',
+                    'link_url' => '/urunler',
                     'order' => 1,
-                    'is_active' => true,
+                    'is_active' => false,
                 ],
             ];
 
             foreach ($defaultBanners as $bData) {
                 Banner::create($bData);
             }
+        }
+
+        // Eski Tasarım Stüdyosu yönlendirmelerini vitrinden kaldır (yalnızca Laragon içi test olarak kalsın)
+        if (Banner::where('link_url', '/kendi-cicegini-tasarla')->exists()) {
+            Setting::updateOrCreate(['key' => 'home_show_wide_banner'], ['value' => '0']);
+            Banner::where('placement', 'quick_circle')
+                ->where('link_url', '/kendi-cicegini-tasarla')
+                ->update([
+                    'title' => 'Tüm Çiçekler',
+                    'link_url' => '/urunler',
+                ]);
+            Banner::where('placement', 'wide_banner')
+                ->where('link_url', '/kendi-cicegini-tasarla')
+                ->update([
+                    'title' => 'İstanbul İçi Aynı Gün VIP Teslimat',
+                    'subtitle' => 'Özel tasarım gül buketleri, orkide ve aranjmanlarla sevdiklerinizi mutlu edin.',
+                    'badge_text' => 'GÜNÜN KAMPANYASI',
+                    'button_text' => 'Tüm Çiçekleri Keşfet',
+                    'link_url' => '/urunler',
+                    'is_active' => false,
+                ]);
         }
     }
 }

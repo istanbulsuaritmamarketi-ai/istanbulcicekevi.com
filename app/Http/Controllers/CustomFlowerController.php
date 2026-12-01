@@ -8,10 +8,30 @@ use Illuminate\Http\Request;
 class CustomFlowerController extends Controller
 {
     /**
+     * Tasarım Stüdyosu yalnızca Laragon yerel test ortamında (veya yönetici testinde) erişilebilir.
+     */
+    private function ensureLocalTestingOnly(): void
+    {
+        $host = strtolower(request()->getHost());
+        $isLocalHost = $host === 'localhost'
+            || $host === '127.0.0.1'
+            || str_ends_with($host, '.test')
+            || str_ends_with($host, '.local');
+
+        $isAdminUser = auth()->check() && (auth()->user()->is_admin || in_array(auth()->user()->role, ['admin', 'superadmin']));
+
+        if (!$isLocalHost && !$isAdminUser) {
+            abort(404);
+        }
+    }
+
+    /**
      * 2.5D Canlı Çiçek Tasarım Stüdyosu
      */
     public function studio()
     {
+        $this->ensureLocalTestingOnly();
+
         // Aktif ve günlük stoğu bulunan malzemeleri çek
         $containers = CustomFlowerMaterial::whereIn('category', ['vase', 'container'])
             ->where('is_active', true)
@@ -57,6 +77,8 @@ class CustomFlowerController extends Controller
      */
     public function addToCart(Request $request)
     {
+        $this->ensureLocalTestingOnly();
+
         $validated = $request->validate([
             'container_id' => 'required|exists:custom_flower_materials,id',
             'flowers' => 'required|array',
