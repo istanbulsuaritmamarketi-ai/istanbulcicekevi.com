@@ -84,7 +84,19 @@
             KVKK Çerez Rızaları
         </x-sidebar-link>
 
-        <div class="px-3 py-1.5 mt-3 text-[10px] font-black text-rose-400 uppercase tracking-wider">İçerik &amp; Sistem</div>
+        <div class="px-3 py-1.5 mt-3 text-[10px] font-black text-rose-400 uppercase tracking-wider">Vitrin, İçerik &amp; Sistem</div>
+
+        <x-sidebar-link :href="route('admin.homepage.index')" :active="request()->routeIs('admin.homepage.*')" icon="fas fa-store text-rose-400">
+            Ana Sayfa &amp; Vitrin
+        </x-sidebar-link>
+
+        <x-sidebar-link :href="route('admin.banners.index')" :active="request()->routeIs('admin.banners.*')" icon="fas fa-images text-amber-400">
+            Banner &amp; Hero Yönetimi
+        </x-sidebar-link>
+
+        <x-sidebar-link :href="route('admin.pages.index')" :active="request()->routeIs('admin.pages.*')" icon="fas fa-file-alt text-sky-400">
+            Kurumsal Sayfalar
+        </x-sidebar-link>
 
         <x-sidebar-link :href="route('admin.posts.index')" :active="request()->routeIs('admin.posts.*')" icon="fas fa-newspaper text-purple-400">
             Rehber &amp; Blog

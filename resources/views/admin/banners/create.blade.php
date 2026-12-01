@@ -1,39 +1,27 @@
 <x-app-layout>
     <x-slot name="header">
-        <h2 class="font-semibold text-xl text-gray-800 leading-tight">Yeni Banner Ekle</h2>
+        <div class="flex items-center justify-between">
+            <div>
+                <h2 class="font-black text-2xl text-gray-800 leading-tight">Yeni Banner / Vitrin Görseli Ekle</h2>
+                <p class="text-xs text-gray-500 mt-0.5">Ana sayfa bento bannerları, 3'lü kategori şeridi veya yuvarlak kısayollar için yeni kart ekleyin.</p>
+            </div>
+            <a href="{{ route('admin.banners.index') }}" class="text-xs font-bold text-gray-600 hover:text-gray-900 bg-gray-100 px-3.5 py-2 rounded-xl">
+                ← Listeye Dön
+            </a>
+        </div>
     </x-slot>
-    <div class="py-12">
-        <div class="max-w-7xl mx-auto sm:px-6 lg:px-8">
-            <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg p-6">
+
+    <div class="py-8">
+        <div class="max-w-4xl mx-auto sm:px-6 lg:px-8">
+            <div class="bg-white overflow-hidden shadow-sm rounded-3xl border border-gray-200/80 p-6 sm:p-8">
                 <form action="{{ route('admin.banners.store') }}" method="POST" enctype="multipart/form-data">
                     @csrf
-                    <div class="mb-4">
-                        <label class="block text-sm font-medium text-gray-700 mb-2">Görsel *</label>
-                        <input type="file" name="image" class="w-full border-gray-300 rounded" required>
+                    @include('admin.banners._form')
+                    <div class="mt-6 pt-5 border-t border-gray-100 flex justify-end">
+                        <button type="submit" class="bg-rose-600 hover:bg-rose-700 text-white font-black text-sm px-8 py-3 rounded-2xl shadow-sm transition-colors cursor-pointer">
+                            Bannerı Kaydet
+                        </button>
                     </div>
-                    <div class="mb-4">
-                        <label class="block text-sm font-medium text-gray-700 mb-2">Başlık</label>
-                        <input type="text" name="title" class="w-full border-gray-300 rounded shadow-sm">
-                    </div>
-                    <div class="mb-4">
-                        <label class="block text-sm font-medium text-gray-700 mb-2">Alt Başlık</label>
-                        <input type="text" name="subtitle" class="w-full border-gray-300 rounded shadow-sm">
-                    </div>
-                    <div class="mb-4">
-                        <label class="block text-sm font-medium text-gray-700 mb-2">Link URL (Tıklanınca Gideceği Adres)</label>
-                        <input type="text" name="link_url" class="w-full border-gray-300 rounded shadow-sm">
-                    </div>
-                    <div class="mb-4">
-                        <label class="block text-sm font-medium text-gray-700 mb-2">Sıra No</label>
-                        <input type="number" name="order" value="0" class="w-full border-gray-300 rounded shadow-sm">
-                    </div>
-                    <div class="mb-4">
-                        <label class="inline-flex items-center">
-                            <input type="checkbox" name="is_active" value="1" checked class="rounded border-gray-300">
-                            <span class="ml-2">Aktif (Sitede Görünsün)</span>
-                        </label>
-                    </div>
-                    <button type="submit" class="bg-blue-600 text-white font-bold px-6 py-2 rounded">Kaydet</button>
                 </form>
             </div>
         </div>

@@ -1,0 +1,128 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\Banner;
+use App\Models\Category;
+use App\Models\Product;
+use App\Models\Setting;
+use App\Models\User;
+use Database\Seeders\FloristSeeder;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
+use Tests\TestCase;
+
+class HomepageAndAdminBannerTest extends TestCase
+{
+    use RefreshDatabase;
+
+    public function test_homepage_renders_bento_banners_circles_grid_and_carousels(): void
+    {
+        $this->seed(FloristSeeder::class);
+
+        $response = $this->get(route('home'));
+
+        $response->assertStatus(200)
+            ->assertSee('Aşkın En İddialı Hali: 45 Kırmızı Gül')
+            ->assertSee('Güneş Enerjisi: Ayçiçekleri')
+            ->assertSee('Şık ve Zarif Orkideler')
+            ->assertSee('Kutuda Tasarımlar')
+            ->assertSee('Öne Çıkan Çiçekler')
+            ->assertSee('Hayalindeki Buketi Kendin Tasarla')
+            ->assertSee('Tümünü Gör');
+
+        $this->assertEquals(17, Banner::where('is_active', true)->count());
+    }
+
+    public function test_admin_can_manage_homepage_settings_and_banners(): void
+    {
+        $this->seed(FloristSeeder::class);
+        Storage::fake('public');
+
+        $admin = User::where('email', 'admin@istanbulcicekevi.com')->firstOrFail();
+        $firstCat = Category::where('is_active', true)->firstOrFail();
+        $firstProd = Product::where('is_active', true)->firstOrFail();
+
+        $this->actingAs($admin)
+            ->get(route('admin.homepage.index'))
+            ->assertStatus(200)
+            ->assertSee('Ana Sayfa Vitrin')
+            ->assertSee('Kategori Ürün Karuselleri');
+
+        $this->actingAs($admin)
+            ->get(route('admin.banners.index'))
+            ->assertStatus(200)
+            ->assertSee('Sol Ana Hero')
+            ->assertSee('Yuvarlak Kısayollar');
+
+        $this->actingAs($admin)
+            ->post(route('admin.homepage.update'), [
+                'top_bar_active' => '1',
+                'top_bar_text' => 'TEST ÖZEL DUYURU BAR',
+                'top_bar_link' => '/urunler',
+                'top_bar_link_text' => 'Keşfet',
+                'top_bar_bg_color' => '#FFE4E6',
+                'home_show_hero' => '1',
+                'home_show_triple' => '1',
+                'home_show_circles' => '1',
+                'home_show_featured' => '1',
+                'home_show_carousels' => '1',
+                'home_show_wide_banner' => '1',
+                'home_show_seo_guide' => '1',
+                'home_show_faqs' => '1',
+                'flash_deal_active' => '1',
+                'home_featured_title' => 'Özel Test Vitrini',
+                'home_featured_limit' => 10,
+                'featured_product_ids' => [$firstProd->id],
+                'carousels' => [
+                    $firstCat->id => [
+                        'enabled' => '1',
+                        'title' => 'Test Karusel Başlığı',
+                        'order' => 1,
+                        'limit' => 5,
+                    ],
+                ],
+                'top_deal_1' => $firstProd->id,
+            ])
+            ->assertRedirect(route('admin.homepage.index'));
+
+        $this->get(route('home'))
+            ->assertStatus(200)
+            ->assertSee('TEST ÖZEL DUYURU BAR')
+            ->assertSee('Özel Test Vitrini')
+            ->assertSee('Test Karusel Başlığı');
+
+        // Banner oluştur, pasifleştir ve sil (CLI ortamında GD bağımlılığı olmadan gerçek PNG baytı ile)
+        $tinyPng = base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==');
+        $fakeImg = UploadedFile::fake()->createWithContent('hero-custom.png', $tinyPng);
+
+        $this->actingAs($admin)
+            ->post(route('admin.banners.store'), [
+                'placement' => 'hero_top_right',
+                'title' => 'Test Sağ Banner',
+                'subtitle' => 'Alt metin',
+                'badge_text' => '%20 FIRSAT',
+                'button_text' => 'İncele',
+                'link_url' => '/urunler',
+                'order' => 2,
+                'is_active' => '1',
+                'image' => $fakeImg,
+            ])
+            ->assertRedirect();
+
+        $banner = Banner::where('title', 'Test Sağ Banner')->firstOrFail();
+        $this->assertEquals('hero_top_right', $banner->placement);
+        $this->assertTrue($banner->is_active);
+
+        $this->actingAs($admin)
+            ->patch(route('admin.banners.toggle', $banner))
+            ->assertRedirect();
+        $this->assertFalse($banner->fresh()->is_active);
+
+        $this->actingAs($admin)
+            ->delete(route('admin.banners.destroy', $banner))
+            ->assertRedirect();
+        $this->assertDatabaseMissing('banners', ['id' => $banner->id]);
+    }
+}

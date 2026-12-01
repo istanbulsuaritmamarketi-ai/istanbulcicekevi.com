@@ -56,7 +56,7 @@
 }" x-show="open" x-cloak class="relative z-50">
 
     <!-- 🍪 KVKK ÇEREZ BİLDİRİMİ (MİNİMAL & ŞIK FLOATING KART) -->
-    <div class="fixed bottom-3 left-3 right-3 sm:left-auto sm:right-5 sm:bottom-5 sm:max-w-md z-50 p-3 sm:p-3.5 bg-slate-950/95 backdrop-blur-md text-white border border-slate-800 rounded-2xl shadow-2xl transition-all"
+    <div class="fixed bottom-3 left-3 right-3 sm:left-1/2 sm:-translate-x-1/2 sm:right-auto sm:w-full sm:max-w-md sm:bottom-5 z-50 p-3 sm:p-3.5 bg-slate-950/95 backdrop-blur-md text-white border border-slate-800 rounded-2xl shadow-2xl transition-all"
          x-transition:enter="ease-out duration-300"
          x-transition:enter-start="opacity-0 translate-y-4"
          x-transition:enter-end="opacity-100 translate-y-0"

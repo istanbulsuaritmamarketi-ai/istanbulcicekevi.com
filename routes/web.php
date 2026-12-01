@@ -172,7 +172,10 @@ Route::middleware('auth')->group(function () {
         Route::resource('faqs', \App\Http\Controllers\Admin\FaqController::class)->except('show');
         Route::resource('testimonials', \App\Http\Controllers\Admin\TestimonialController::class)->except('show');
         Route::resource('pages', \App\Http\Controllers\Admin\PageController::class)->except('show');
+        Route::patch('banners/{banner}/toggle', [\App\Http\Controllers\Admin\BannerController::class, 'toggle'])->name('banners.toggle');
         Route::resource('banners', \App\Http\Controllers\Admin\BannerController::class)->except('show');
+        Route::get('homepage', [\App\Http\Controllers\Admin\HomepageController::class, 'index'])->name('homepage.index');
+        Route::post('homepage', [\App\Http\Controllers\Admin\HomepageController::class, 'update'])->name('homepage.update');
         
         // Pazarlama & Satış Araçları (Özel Ayrı Sayfalar)
         Route::get('marketing/flash-deal', [\App\Http\Controllers\Admin\MarketingController::class, 'flashDeal'])->name('marketing.flashDeal');
@@ -209,13 +212,25 @@ Route::post('/leads', [\App\Http\Controllers\LeadController::class, 'store'])->n
 
 require __DIR__.'/auth.php';
 
-// Güvenli Görsel Fallback Rotası (Symlink olmasa bile ürün görsellerinin her ortamda sorunsuz yüklenmesini sağlar)
+// Güvenli Görsel Fallback Rotası (Symlink olmasa bile ürün ve banner görsellerinin her ortamda sorunsuz yüklenmesini sağlar)
 Route::get('/storage/products/{file}', function ($file) {
     $path = public_path('images/products/' . $file);
     if (file_exists($path)) {
         return response()->file($path);
     }
     $storagePath = storage_path('app/public/products/' . $file);
+    if (file_exists($storagePath)) {
+        return response()->file($storagePath);
+    }
+    abort(404);
+})->where('file', '.*');
+
+Route::get('/storage/banners/{file}', function ($file) {
+    $path = public_path('images/banners/' . $file);
+    if (file_exists($path)) {
+        return response()->file($path);
+    }
+    $storagePath = storage_path('app/public/banners/' . $file);
     if (file_exists($storagePath)) {
         return response()->file($storagePath);
     }

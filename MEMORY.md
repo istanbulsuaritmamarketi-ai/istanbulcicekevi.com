@@ -254,6 +254,21 @@
   3. **Sihirbaz & Ana Sayfa Metin Uyumu:**
      - `resources/views/components/quiz-wizard.blade.php` kategori slug sorgusuna geçirilip fiyat/görsel/özellikler yeni katalogla hizalandı; `welcome.blade.php` tanıtım metni güncellendi.
 
+### 31. Aşama: `istanbulcicekleri.com` Stili Bento Hero Banner, 5'li Vitrin, Kategori Karuselleri & Admin Yönetimi (1 Aralık 2026)
+- **Kullanıcı Talebi:** *"istanbulcicekleri.com un banner ve ana sayfa yapısını incele aynısı olacak şekilde düzenle ve admin paneline de yönetilebilecek özellikleri ekle"*
+- **Yapılan İyileştirmeler & Düzeltmeler:**
+  1. **Özel Stüdyo Banner Görselleri & Genişletilmiş `banners` Şeması:**
+     - `2026_12_01_000001_add_layout_fields_to_banners_table.php` migrasyonu eklendi (`placement`, `badge_text`, `button_text`, `bg_color`, `hide_text_overlay`).
+     - `public/images/banners/` ve `storage/app/public/banners/` altına 7 yeni yüksek çözünürlüklü e-ticaret banner fotoğrafı (`hero-main.jpg`, `hero-top-right.jpg`, `hero-bottom-right.jpg`, `promo-orchids.jpg`, `promo-boxes.jpg`, `promo-bouquets.jpg`, `promo-wide.jpg`) üretilip senkronlandı; `routes/web.php` içine `/storage/banners/{file}` fallback rotası ve `storage/app/public/.gitignore` istisnaları eklendi.
+  2. **Ana Sayfa Mimarisi (`welcome.blade.php`, `frontend-layout.blade.php`, `HomeController.php`, `x-product-card-grid`):**
+     - En üst mint yeşil (`#BDFCE4`) duyuru şeridi + temiz beyaz sticky header + Sipariş Takip kısayolu.
+     - **1 + 2 Asimetrik Bento Hero Grid** (sol büyük slider banner + sağ 2 yatay fırsat bannerı), hemen altında **3'lü Eşit Kategori Promo Bannerı** ve **10'lu Pastel Daire Hızlı Kategori Karuseli**.
+     - Ortalanmış **"Öne Çıkan Çiçekler"** **5 sütunlu grid** ve altında kategoriye göre **5'li yatay kaydırmalı ürün karuselleri** (`Tümünü Gör` bağlantılı) + alt geniş tasarım stüdyosu bannerı + sağ alt yüzen sayaçlı **"Taze İndirim!"** widget'ı (`cookie-banner` çakışmayacak şekilde ortalandı).
+  3. **Tam Admin Paneli Kontrolü (`/admin/homepage` & `/admin/banners`):**
+     - `Admin\HomepageController` & `resources/views/admin/homepage/index.blade.php`: Üst duyuru barı metin/link/renk ayarları, her bölüm için ayrı görünürlük anahtarı, "Öne Çıkan Çiçekler" ürün seçimi & adedi, kategori karusellerinin sırası/başlığı/limiti ve yüzen fırsat slider ürünleri tek ekrandan yönetilir.
+     - `Admin\BannerController` & `admin/banners/*`: 6 yerleşim slotuna göre filtreleme, hızlı Aktif/Pasif toggle, rozet/buton/renk/tam-görsel-modu ve dual-path (`storage` + `public/images/banners`) senkronizasyonu eklendi.
+     - `layouts/navigation.blade.php` sol menüsüne *Ana Sayfa & Vitrin*, *Banner & Hero Yönetimi* ve *Kurumsal Sayfalar* bağlantıları yerleştirildi.
+
 ---
 
 

@@ -2,22 +2,61 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Banner;
+use App\Models\Category;
+use App\Models\Faq;
+use App\Models\Product;
+use App\Models\Setting;
 use Illuminate\Http\Request;
 
 class HomeController extends Controller
 {
-    public function index(\Illuminate\Http\Request $request)
+    public function index(Request $request)
     {
-        $categories = \App\Models\Category::where('is_active', true)->orderBy('sort_order')->get();
-        
-        $productQuery = \App\Models\Product::where('is_active', true)->latest();
+        $categories = Category::where('is_active', true)->orderBy('sort_order')->get();
+        $settings = Setting::allCached();
+
+        // 1. Öne Çıkan Çiçekler (5 Sütunlu Grid)
+        $featuredLimit = max(5, min(40, (int) ($settings['home_featured_limit'] ?? 15)));
+        $selectedFeaturedIds = array_values(array_filter(array_map('intval', json_decode($settings['home_featured_product_ids'] ?? '[]', true) ?: [])));
+
         if ($request->filled('search')) {
-            $productQuery->where('name', 'like', '%' . $request->search . '%')
-                         ->orWhere('short_description', 'like', '%' . $request->search . '%');
+            $term = $request->search;
+            $featuredProducts = Product::with('category')
+                ->where('is_active', true)
+                ->where(function ($q) use ($term) {
+                    $q->where('name', 'like', '%' . $term . '%')
+                      ->orWhere('short_description', 'like', '%' . $term . '%');
+                })
+                ->take($featuredLimit)
+                ->get();
+        } elseif (!empty($selectedFeaturedIds)) {
+            $featuredProducts = Product::with('category')
+                ->where('is_active', true)
+                ->whereIn('id', $selectedFeaturedIds)
+                ->get()
+                ->sortBy(fn ($p) => array_search($p->id, $selectedFeaturedIds))
+                ->values()
+                ->take($featuredLimit);
+
+            if ($featuredProducts->count() < $featuredLimit) {
+                $more = Product::with('category')
+                    ->where('is_active', true)
+                    ->whereNotIn('id', $featuredProducts->pluck('id'))
+                    ->orderByDesc('campaign_price')
+                    ->take($featuredLimit - $featuredProducts->count())
+                    ->get();
+                $featuredProducts = $featuredProducts->concat($more);
+            }
+        } else {
+            $featuredProducts = Product::with('category')
+                ->where('is_active', true)
+                ->orderBy('id')
+                ->take($featuredLimit)
+                ->get();
         }
-        $featuredProducts = $productQuery->take(12)->get();
-        
-        $settings = \App\Models\Setting::all()->pluck('value', 'key');
+
+        // 2. Yüzen Günün Fırsatı Slider Ürünleri (top_deal_1..4)
         $topDealIds = array_values(array_filter([
             $settings['top_deal_1'] ?? null,
             $settings['top_deal_2'] ?? null,
@@ -26,26 +65,86 @@ class HomeController extends Controller
         ]));
 
         if (!empty($topDealIds)) {
-            $topDealProducts = \App\Models\Product::whereIn('id', $topDealIds)
+            $topDealProducts = Product::with('category')
+                ->whereIn('id', $topDealIds)
                 ->where('is_active', true)
                 ->get()
-                ->sortBy(function ($product) use ($topDealIds) {
-                    return array_search($product->id, $topDealIds);
-                })
+                ->sortBy(fn ($p) => array_search($p->id, $topDealIds))
                 ->values();
         } else {
-            $topDealProducts = \App\Models\Product::where('is_active', true)->take(4)->get();
+            $topDealProducts = Product::with('category')->where('is_active', true)->take(4)->get();
         }
 
-        $banners = \App\Models\Banner::where('is_active', true)->orderBy('order')->get();
-        $faqs = \App\Models\Faq::where('is_active', true)->orderBy('sort_order')->get();
+        // 3. Yerleşim Bazlı Bannerlar
+        $banners = Banner::where('is_active', true)
+            ->orderBy('order')
+            ->orderBy('id')
+            ->get();
+        $bannersByPlacement = $banners->groupBy('placement');
 
-        $homeCat1Id = $settings['home_cat_1'] ?? null;
-        $homeCat2Id = $settings['home_cat_2'] ?? null;
+        // 4. Kategori Ürün Karuselleri
+        $carouselConfig = json_decode($settings['home_carousels_json'] ?? '[]', true);
+        $carouselSections = collect();
+        $catById = $categories->keyBy('id');
 
-        $homeCat1 = $homeCat1Id ? \App\Models\Category::find($homeCat1Id) : $categories->first();
-        $homeCat2 = $homeCat2Id ? \App\Models\Category::find($homeCat2Id) : $categories->skip(1)->first();
+        if (is_array($carouselConfig) && !empty($carouselConfig)) {
+            foreach ($carouselConfig as $row) {
+                if (empty($row['enabled'])) {
+                    continue;
+                }
+                $cat = $catById->get((int) ($row['category_id'] ?? 0));
+                if (!$cat) {
+                    continue;
+                }
+                $limit = max(5, min(20, (int) ($row['limit'] ?? 10)));
+                $catProducts = $cat->products()->with('category')->where('is_active', true)->orderBy('id')->take($limit)->get();
+                if ($cat->slug === 'gul-buketleri' && $catProducts->count() < 5) {
+                    $extraRoses = Product::with('category')
+                        ->where('is_active', true)
+                        ->whereNotIn('id', $catProducts->pluck('id'))
+                        ->where('name', 'like', '%Gül%')
+                        ->orderByDesc('campaign_price')
+                        ->take(5 - $catProducts->count())
+                        ->get();
+                    $catProducts = $catProducts->concat($extraRoses);
+                }
+                if ($catProducts->isNotEmpty()) {
+                    $carouselSections->push([
+                        'category' => $cat,
+                        'title' => !empty($row['title']) ? $row['title'] : $cat->name,
+                        'products' => $catProducts,
+                    ]);
+                }
+            }
+        } else {
+            foreach ($categories->take(4) as $cat) {
+                $catProducts = $cat->products()->with('category')->where('is_active', true)->orderBy('id')->take(10)->get();
+                if ($catProducts->isNotEmpty()) {
+                    $carouselSections->push([
+                        'category' => $cat,
+                        'title' => $cat->name,
+                        'products' => $catProducts,
+                    ]);
+                }
+            }
+        }
 
-        return view('welcome', compact('categories', 'homeCat1', 'homeCat2', 'featuredProducts', 'topDealProducts', 'banners', 'faqs'));
+        $faqs = Faq::where('is_active', true)->orderBy('sort_order')->get();
+
+        $homeCat1 = !empty($settings['home_cat_1']) ? $catById->get((int) $settings['home_cat_1']) : $categories->first();
+        $homeCat2 = !empty($settings['home_cat_2']) ? $catById->get((int) $settings['home_cat_2']) : $categories->skip(1)->first();
+
+        return view('welcome', compact(
+            'categories',
+            'homeCat1',
+            'homeCat2',
+            'featuredProducts',
+            'topDealProducts',
+            'banners',
+            'bannersByPlacement',
+            'carouselSections',
+            'faqs',
+            'settings'
+        ));
     }
 }

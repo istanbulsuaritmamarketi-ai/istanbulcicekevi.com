@@ -118,9 +118,29 @@
         {!! $siteSettings['header_scripts'] !!}
     @endif
 </head>
-<body class="font-sans antialiased text-gray-900 bg-gray-50 flex flex-col min-h-screen overflow-x-hidden w-full max-w-full">
+<body class="font-sans antialiased text-gray-900 bg-white flex flex-col min-h-screen overflow-x-hidden w-full max-w-full">
     @if(!empty($siteSettings['body_scripts']))
         {!! $siteSettings['body_scripts'] !!}
+    @endif
+
+    @if(($siteSettings['top_bar_active'] ?? '1') == '1')
+        @php
+            $topBarBg = $siteSettings['top_bar_bg_color'] ?? '#BDFCE4';
+            $isDarkBar = in_array(strtoupper($topBarBg), ['#0F172A', '#111827', '#1E293B'], true);
+            $topBarTextCol = $isDarkBar ? '#FFFFFF' : '#064E3B';
+        @endphp
+        <div class="w-full py-1.5 px-3 text-center text-[11px] sm:text-xs font-semibold tracking-tight transition-colors"
+             style="background-color: {{ $topBarBg }}; color: {{ $topBarTextCol }};">
+            <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-center gap-x-2 gap-y-0.5">
+                <span>{{ $siteSettings['top_bar_text'] ?? '🌸 İstanbul İçi 90 Dakikada VIP Teslimat! Tek Gül 200 TL Bazlı Buketleri Keşfet' }}</span>
+                @if(!empty($siteSettings['top_bar_link']) || !empty($siteSettings['top_bar_link_text']))
+                    <a href="{{ $siteSettings['top_bar_link'] ?? '/urunler' }}"
+                       class="underline font-extrabold hover:opacity-80">
+                        {{ $siteSettings['top_bar_link_text'] ?? 'Hemen İncele' }}
+                    </a>
+                @endif
+            </div>
+        </div>
     @endif
 
     <!-- Header (Ana Menü) -->
@@ -143,9 +163,9 @@
                 <div class="hidden md:flex flex-1 max-w-xl mx-2 lg:mx-6">
                     <form action="{{ route('products.index') }}" method="GET" class="w-full relative group">
                         <input type="text" name="search" value="{{ request('search') }}"
-                            placeholder="Çiçek ara... (Örn: 101 Kırmızı Gül, Beyaz Orkide, Lilyum...)"
+                            placeholder="Ürün veya kategori arayın... (Kırmızı Gül, Orkide, Ayçiçeği...)"
                             style="padding-left: 3.25rem !important; padding-right: 7.25rem !important;"
-                            class="header-search-input w-full pl-14 pr-28 py-3 rounded-full border border-gray-200 bg-gray-50/80 hover:bg-white text-sm sm:text-base font-medium shadow-2xs focus:bg-white focus:outline-none focus:ring-2 focus:ring-rose-500/30 focus:border-rose-500 transition-all">
+                            class="header-search-input w-full pl-14 pr-28 py-2.5 rounded-full border border-gray-200 bg-gray-50/90 hover:bg-white text-sm font-medium shadow-2xs focus:bg-white focus:outline-none focus:ring-2 focus:ring-rose-500/30 focus:border-rose-500 transition-all">
                         <div class="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400 group-focus-within:text-rose-600 transition-colors pointer-events-none flex items-center justify-center w-6 h-6">
                             <i class="fas fa-search text-base"></i>
                         </div>
@@ -237,6 +257,12 @@
                         </div>
                     @endauth
 
+                    <!-- Sipariş Takip Kısayolu (istanbulcicekleri.com üst utility bar ikonu) -->
+                    <a href="{{ route('order.track') }}" aria-label="Sipariş Takip" title="Sipariş Takip"
+                       class="hidden sm:inline-flex p-2 sm:p-2.5 bg-gray-50 hover:bg-rose-50 text-gray-700 hover:text-rose-600 rounded-full border border-gray-200 transition-all items-center justify-center">
+                        <i class="fas fa-truck text-sm sm:text-base"></i>
+                    </a>
+
                     <!-- Sepet İkonu -->
                     <a href="{{ route('cart.index') }}" aria-label="Alışveriş Sepetim" title="Alışveriş Sepeti" 
                        class="relative p-2 sm:p-3 bg-gray-50 hover:bg-rose-50 text-gray-700 hover:text-rose-600 rounded-full border border-gray-200 transition-all flex items-center justify-center">
@@ -279,7 +305,7 @@
         <div class="md:hidden bg-gray-50 border-b border-gray-200/70 py-2.5 px-3 sm:px-4 shadow-inner">
             <form action="{{ route('products.index') }}" method="GET" class="w-full relative group">
                 <input type="text" name="search" value="{{ request('search') }}"
-                    placeholder="Çiçek ara... (Örn: 101 Kırmızı Gül, Orkide...)"
+                    placeholder="Çiçek veya kategori arayın... (Kırmızı Gül, Orkide...)"
                     style="padding-left: 2.75rem !important; padding-right: 5.5rem !important; font-size: 16px !important;"
                     class="header-search-input-mobile w-full pl-11 pr-24 py-2.5 rounded-xl border border-gray-300 bg-white text-base font-medium focus:outline-none focus:ring-2 focus:ring-rose-500 focus:border-rose-500 transition-all box-border">
                 <div class="absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none flex items-center justify-center w-5 h-5">
