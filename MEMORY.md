@@ -281,6 +281,22 @@
      - `tests/Feature/HomepageAndAdminBannerTest.php` içine `test_seeders_never_overwrite_user_saved_texts_pages_settings_or_products` testi eklendi.
      - Canlı sunucu (Cenuta) güncelleme standardı belirlendi: `git pull origin main && php artisan migrate --force && php artisan db:seed --class=HomepageShowcaseSeeder --force && php artisan optimize:clear` (ASLA `migrate:fresh` çalıştırılmaz).
 
+### 33. Aşama: 7 Yeni Dükkân Fotoğrafının Stüdyo E-Ticaret Formatına Çevrilmesi & Kataloğa Eklenmesi (2 Aralık 2026)
+- **Kullanıcı Talebi:** *"Bunları siteye e ticaret formatında ekle"* (7 gerçek buket ve açılış çelengi fotoğrafı).
+- **Yapılan İyileştirmeler & Düzeltmeler:**
+  1. **Stüdyo E-Ticaret Görselleştirme (`products/26.png` – `products/32.png`):**
+     - Kullanıcının ilettiği 7 fotoğraftaki dağınık arka planlar, el/kıyafetler, raflar ve çelenk kuşaklarındaki 3. şahıs firma yazıları temizlendi (`ATAY AUTO VE RS EKSPERTİZ` -> `HAYIRLI OLSUN`, `GARANTİ SİGORTA` -> `TEBRİKLER`); her çiçek orijinal formuna sadık kalınarak saf beyaz (`#FFFFFF`) stüdyo arka planında `1200x1200` PNG olarak `public/images/products/` ve `storage/app/public/products/` dizinlerine senkronlandı.
+  2. **Ezmesiz Katalog Entegrasyonu (`StudioBatchCatalogSeeder`):**
+     - `database/seeders/StudioBatchCatalogSeeder.php` oluşturuldu (`firstOrCreate` tabanlı) ve `FloristSeeder.php` akışına bağlandı:
+       - *Renkli Krizantem ve 3'lü Özel Gül Buketi — Beyaz Tasarım Ambalaj* (`26.png` — 1.690 TL / 1.450 TL)
+       - *Kırmızı & Beyaz Gerbera, 3'lü Gül ve Krizantem Buketi — Haki Kraft* (`27.png` — 1.890 TL / 1.590 TL)
+       - *15 Kırmızı Bordo Gül & Yoğun Cipso Buketi — Siyah Saten Ambalaj* (`28.png` — 3.490 TL / 2.990 TL)
+       - *101 Kırmızı İthal Gül Dev VIP Buket — Gold Çizgili Siyah Ambalaj* (`29.png` — 22.990 TL / 20.200 TL, tek gül 200 TL bazlı)
+       - *Kış & Yılbaşı Konsepti 5 Kırmızı Gül, Kozalak & Tarçın Buketi* (`30.png` — 2.190 TL / 1.790 TL)
+       - *Beyaz Gerbera & Palmiye Ayaklı Açılış ve Düğün Çelengi* (`31.png` — 4.490 TL / 3.890 TL)
+       - *Kırmızı & Beyaz Gerbera Çift Katlı Ayaklı Açılış Çelengi* (`32.png` — 4.890 TL / 4.290 TL)
+     - Canlı Cenuta sunucusunda mevcut özel ürünleri ve yazıları ezmeden sadece bu 7 ürünü eklemek için `php artisan db:seed --class=StudioBatchCatalogSeeder --force` komutu hazırlandı.
+
 ---
 
 

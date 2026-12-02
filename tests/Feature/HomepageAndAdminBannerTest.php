@@ -10,6 +10,7 @@ use App\Models\Setting;
 use App\Models\User;
 use Database\Seeders\FloristSeeder;
 use Database\Seeders\HomepageShowcaseSeeder;
+use Database\Seeders\StudioBatchCatalogSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
@@ -232,6 +233,43 @@ class HomepageAndAdminBannerTest extends TestCase
             'placement' => 'hero_main',
             'title' => 'Özel Banner Başlığım',
             'subtitle' => 'Özel Banner Alt Yazım',
+        ]);
+    }
+
+    public function test_studio_batch_catalog_seeder_adds_7_new_studio_products_non_destructively(): void
+    {
+        $this->seed(StudioBatchCatalogSeeder::class);
+
+        $slugs = [
+            'renkli-krizantem-ve-3lu-gul-buketi-beyaz-ambalaj',
+            'gerbera-3lu-gul-ve-krizantem-buketi-haki-kraft',
+            '15-kirmizi-bordo-gul-yogun-cipso-siyah-ambalaj',
+            '101-kirmizi-ithal-gul-dev-vip-buket',
+            'kis-yilbasi-konsepti-gul-kozalak-tarcin-buketi',
+            'beyaz-gerbera-palmiye-ayakli-acilis-celengi',
+            'kirmizi-beyaz-gerbera-ayakli-acilis-celengi',
+        ];
+
+        foreach ($slugs as $index => $slug) {
+            $imageNum = 26 + $index;
+            $this->assertDatabaseHas('products', [
+                'slug' => $slug,
+                'image_path' => "products/{$imageNum}.png",
+                'is_active' => true,
+            ]);
+            $this->assertFileExists(public_path("images/products/{$imageNum}.png"));
+        }
+
+        // Kullanıcı 101 gül fiyatını güncellerse yeniden çalıştırmada ezilmemeli
+        Product::where('slug', '101-kirmizi-ithal-gul-dev-vip-buket')->update([
+            'price' => 25000.00,
+        ]);
+
+        $this->seed(StudioBatchCatalogSeeder::class);
+
+        $this->assertDatabaseHas('products', [
+            'slug' => '101-kirmizi-ithal-gul-dev-vip-buket',
+            'price' => 25000.00,
         ]);
     }
 }
