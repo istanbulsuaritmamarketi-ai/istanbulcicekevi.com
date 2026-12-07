@@ -229,7 +229,7 @@
                         </div>
                         <div>
                             <h4 class="text-xs font-black text-gray-900">PayTR &amp; Ödeme Ayarları</h4>
-                            <p class="text-[11px] text-gray-500">Sanal POS anahtarları, API testi &amp; IBAN</p>
+                            <p class="text-[11px] text-gray-500">Sanal POS anahtarları, API testi &amp; Kapıda Ödeme</p>
                         </div>
                     </div>
                     <i class="fas fa-arrow-right text-xs text-gray-400 group-hover:text-emerald-600 group-hover:translate-x-1 transition-all"></i>

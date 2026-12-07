@@ -223,7 +223,7 @@
 
                         <!-- ÖDEME YÖNTEMİ -->
                         @php
-                            $defaultMethod = old('payment_method', ($paytrEnabled ?? false) ? 'paytr' : (($cashOnDeliveryEnabled ?? true) ? 'cod' : 'bank_transfer'));
+                            $defaultMethod = old('payment_method', ($paytrEnabled ?? false) ? 'paytr' : (($cashOnDeliveryEnabled ?? true) ? 'cod' : ''));
                         @endphp
                         <div class="bg-white shadow-sm rounded-2xl overflow-hidden border border-gray-200 mb-8" x-data="{ method: '{{ $defaultMethod }}' }">
                             <div class="bg-gray-50 px-6 py-4 border-b border-gray-200 flex flex-wrap items-center justify-between gap-2">
@@ -255,16 +255,6 @@
                                     </label>
                                 @endif
 
-                                <label @click="method = 'bank_transfer'"
-                                       :class="method === 'bank_transfer' ? 'border-rose-600 bg-rose-50/40 ring-1 ring-rose-500' : 'border-gray-200 hover:border-rose-300'"
-                                       class="flex items-start p-4 rounded-2xl border cursor-pointer transition-all">
-                                    <input id="payment_bank" name="payment_method" type="radio" value="bank_transfer" x-model="method" class="mt-1 focus:ring-rose-500 h-4 w-4 text-rose-600 border-gray-300">
-                                    <div class="ml-3 flex-1">
-                                        <span class="block text-sm font-black text-gray-900">🏦 Banka Havalesi / EFT / FAST</span>
-                                        <span class="block text-xs text-gray-500 mt-1">Siparişi onayladıktan sonra ekranda açılacak IBAN bilgilerimize 7/24 FAST ile ödeyebilirsiniz.</span>
-                                    </div>
-                                </label>
-
                                 @if($cashOnDeliveryEnabled ?? true)
                                     <label @click="method = 'cod'"
                                            :class="method === 'cod' ? 'border-rose-600 bg-rose-50/40 ring-1 ring-rose-500' : 'border-gray-200 hover:border-rose-300'"
@@ -275,6 +265,12 @@
                                             <span class="block text-xs text-gray-500 mt-1">Çiçeğiniz teslim edilirken kapıda nakit veya temassız POS ile ödeme yapabilirsiniz.</span>
                                         </div>
                                     </label>
+                                @endif
+
+                                @if(!($paytrEnabled ?? false) && !($cashOnDeliveryEnabled ?? true))
+                                    <div class="p-4 rounded-2xl border border-amber-200 bg-amber-50 text-xs font-bold text-amber-900">
+                                        Şu an aktif bir ödeme yöntemi bulunmamaktadır. Lütfen müşteri hizmetlerimizle iletişime geçiniz.
+                                    </div>
                                 @endif
                             </div>
                         </div>

@@ -297,6 +297,13 @@
        - *Kırmızı & Beyaz Gerbera Çift Katlı Ayaklı Açılış Çelengi* (`32.png` — 4.890 TL / 4.290 TL)
      - Canlı Cenuta sunucusunda mevcut özel ürünleri ve yazıları ezmeden sadece bu 7 ürünü eklemek için `php artisan db:seed --class=StudioBatchCatalogSeeder --force` komutu hazırlandı.
 
+### 34. Aşama: IBAN / Banka Havalesi Ödeme Seçeneğinin Tamamen Kapatılması & Kaldırılması (7 Aralık 2026)
+- **Kullanıcı Talebi:** *"ibanla ödeme kısmını sil kapat"*.
+- **Yapılan İyileştirmeler & Düzeltmeler:**
+  - **Ödeme Akışı (`CartController.php`, `cart/checkout.blade.php`, `cart/success.blade.php`, `cart/index.blade.php`):** `bank_transfer` validation ve seçeneği tamamen kaldırıldı; ödeme yalnızca **PayTR 3D Secure Kredi Kartı** ve **Kapıda Ödeme (Nakit / POS)** olarak sınırlandırıldı. Sipariş başarı ekranındaki IBAN kutusu ve sepet bilgilendirmelerindeki Havale/EFT ifadeleri temizlendi.
+  - **Yönetim Paneli & Yasal Varsayılanlar (`admin/marketing/payment.blade.php`, `dashboard.blade.php`, `Admin\LegalController.php`, `legal/pre-information.blade.php`):** Ödeme ayarlarından `bank_name`, `bank_account_holder`, `bank_iban` giriş alanları kaldırılıp yalnızca PayTR ve `cash_on_delivery_enabled` kontrolleri bırakıldı; varsayılan ön bilgilendirme şablonundan Havale ifadesi çıkarıldı.
+  - **Test Güvencesi (`tests/Feature/PaytrAndLegalTest.php`):** Checkout, sepet ve admin ödeme ekranlarında IBAN/Havale alanlarının bulunmadığı ve `payment_method=bank_transfer` isteklerinin reddedildiği doğrulandı.
+
 ---
 
 

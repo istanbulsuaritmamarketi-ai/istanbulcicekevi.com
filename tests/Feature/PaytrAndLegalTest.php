@@ -207,4 +207,82 @@ class PaytrAndLegalTest extends TestCase
         $this->assertEquals('Ödeme Alındı (Onaylandı)', $order->status);
         $this->assertEquals('paid', $order->payment_status);
     }
+
+    public function test_bank_transfer_iban_payment_is_removed_from_checkout_admin_and_rejected(): void
+    {
+        $admin = User::factory()->create([
+            'is_admin' => true,
+            'role' => 'superadmin',
+        ]);
+
+        $category = Category::create([
+            'name' => 'Güller',
+            'slug' => 'guller-iban-test',
+            'is_active' => true,
+        ]);
+
+        $product = Product::create([
+            'category_id' => $category->id,
+            'name' => 'Özel Buket',
+            'slug' => 'ozel-buket-iban-test',
+            'price' => 900,
+            'is_active' => true,
+            'in_stock' => true,
+        ]);
+
+        $region = Region::create([
+            'name' => 'Kadıköy',
+            'is_active' => true,
+        ]);
+
+        Setting::setValue('bank_iban', 'TR000000000000000000000000');
+
+        $cart = [
+            $product->id => [
+                'id' => $product->id,
+                'name' => $product->name,
+                'price' => 900,
+                'quantity' => 1,
+                'image' => null,
+                'slug' => $product->slug,
+            ],
+        ];
+
+        $this->withSession(['cart' => $cart])
+            ->get(route('cart.index'))
+            ->assertStatus(200)
+            ->assertDontSee('Havale');
+
+        $this->withSession(['cart' => $cart])
+            ->get(route('checkout'))
+            ->assertStatus(200)
+            ->assertDontSee('bank_transfer')
+            ->assertDontSee('IBAN')
+            ->assertDontSee('Banka Havalesi')
+            ->assertSee('Kapıda Ödeme');
+
+        $this->withSession(['cart' => $cart])
+            ->post(route('checkout.process'), [
+                'customer_name' => 'Ayşe Demir',
+                'customer_phone' => '05551112233',
+                'address' => 'Moda Cad. No: 5',
+                'region_id' => $region->id,
+                'payment_method' => 'bank_transfer',
+                'terms_accepted' => '1',
+                'flower_freshness_accepted' => '1',
+            ])
+            ->assertSessionHasErrors(['payment_method']);
+
+        $this->actingAs($admin)
+            ->get(route('admin.marketing.payment'))
+            ->assertStatus(200)
+            ->assertDontSee('bank_iban')
+            ->assertDontSee('IBAN Numarası')
+            ->assertSee('Kapıda Ödeme Seçeneği');
+
+        $this->actingAs($admin)
+            ->get(route('dashboard'))
+            ->assertStatus(200)
+            ->assertDontSee('API testi &amp; IBAN', false);
+    }
 }

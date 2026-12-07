@@ -148,14 +148,14 @@ class LegalController extends Controller
                 'badge' => 'Sipariş Öncesi',
                 'route' => route('legal.pre_information'),
                 'usage' => 'Footer Hukuki Menü & Ödeme Onay Ekranı',
-                'description' => 'Sipariş öncesi satıcı künyesi, PayTR / Havale / Kapıda ödeme yöntemleri ve teslimat koşulları bilgilendirmesi.',
+                'description' => 'Sipariş öncesi satıcı künyesi, PayTR / Kapıda ödeme yöntemleri ve teslimat koşulları bilgilendirmesi.',
                 'value' => (string) ($settings['legal_pre_information_content'] ?? ''),
                 'default_template' => "## 1. SATICI BİLGİLERİ\n\n"
                     . $sellerBlock . "\n"
                     . "## 2. ÜRÜN VE TESLİMAT BİLGİLERİ\n\n"
                     . "Sipariş edilen çiçeklerin temel nitelikleri, adedi, KDV dahil satış fiyatı ve varsa teslimat kurye ücreti sepette ve ödeme onay ekranında alıcıya ayrıntılı olarak gösterilmektedir. Teslimatlar, alıcının seçtiği **{$city}** ilçesine ve randevu saat dilimine uygun olarak özel çiçek taşıma kuryemiz ile gerçekleştirilir.\n\n"
                     . "## 3. ÖDEME YÖNTEMLERİ\n\n"
-                    . "Alıcı; **PayTR Güvenli Sanal POS** (Visa, Mastercard, Troy Kredi/Banka Kartı tek çekim ve taksit), **Banka Havalesi / EFT** veya **Kapıda Nakit / Kredi Kartı POS** ile ödeme yapabilir.\n\n"
+                    . "Alıcı; **PayTR Güvenli Sanal POS** (Visa, Mastercard, Troy Kredi/Banka Kartı tek çekim ve taksit) veya **Kapıda Nakit / Kredi Kartı POS** ile ödeme yapabilir.\n\n"
                     . "## 4. CAYMA HAKKI İSTİSNASI\n\n"
                     . "6502 sayılı Kanun gereği çabuk bozulabilen taze kesme çiçek ürünlerinde mevzuat gereği cayma hakkı bulunmamaktadır. Ancak ürünün hasarlı veya taahhüt edilenden farklı ulaşması durumunda derhal ücretsiz yenisi ile telafi garantimiz mevcuttur.",
             ],

@@ -204,7 +204,7 @@ class CartController extends Controller
             'customer_email' => 'nullable|email|max:150',
             'address' => 'required|string|max:500',
             'region_id' => 'required|exists:regions,id',
-            'payment_method' => 'required|in:paytr,bank_transfer,cod',
+            'payment_method' => 'required|in:paytr,cod',
             'terms_accepted' => 'accepted',
             'flower_freshness_accepted' => 'accepted',
         ], [
@@ -307,12 +307,15 @@ class CartController extends Controller
         $isPayTR = $paymentMethod === 'paytr';
 
         if ($isPayTR && ! app(\App\Services\PayTRService::class)->isEnabled()) {
-            return back()->withInput()->with('error', 'Online kredi kartı ödemesi (PayTR) şu an geçici olarak aktif değil. Lütfen Havale/EFT veya Kapıda Ödeme seçiniz.');
+            return back()->withInput()->with('error', 'Online kredi kartı ödemesi (PayTR) şu an geçici olarak aktif değil. Lütfen Kapıda Ödeme seçiniz.');
+        }
+
+        if ($paymentMethod === 'cod' && \App\Models\Setting::getValue('cash_on_delivery_enabled', '1') !== '1') {
+            return back()->withInput()->with('error', 'Kapıda ödeme şu an aktif değil. Lütfen online kart ile ödeme seçiniz.');
         }
 
         $paymentLabel = match ($paymentMethod) {
             'paytr' => 'Kredi Kartı (PayTR 3D Secure)',
-            'bank_transfer' => 'Banka Havalesi / EFT',
             default => 'Kapıda Ödeme (Nakit / POS)',
         };
         $notes = ($notes ? $notes . ' | ' : '') . "💳 Ödeme Yöntemi: {$paymentLabel}";

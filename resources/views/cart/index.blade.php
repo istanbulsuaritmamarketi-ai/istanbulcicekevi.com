@@ -48,7 +48,7 @@
                             <span class="bg-emerald-600 text-white text-[9px] px-2 py-0.5 rounded-full font-black uppercase">256-BİT SSL</span>
                         </h3>
                         <p class="text-[11px] sm:text-xs text-emerald-800/90 mt-0.5 font-medium leading-relaxed">
-                            Kayıt olmadan 10 saniyede siparişinizi tamamlayın! PayTR 3D Secure ile online kart, Havale/EFT veya kapıda ödeme seçeneklerinden dilediğinizi kullanın.
+                            Kayıt olmadan 10 saniyede siparişinizi tamamlayın! PayTR 3D Secure ile online kart veya kapıda ödeme seçeneklerinden dilediğinizi kullanın.
                         </p>
                     </div>
                 </div>
@@ -161,7 +161,7 @@
                         <div class="p-6 bg-gray-50 border-t border-gray-100 flex flex-wrap items-center justify-between gap-4 text-xs text-gray-500">
                             <span class="flex items-center gap-1.5"><i class="fas fa-truck text-rose-600"></i> İstanbul Geneli VIP Kurye Teslimat</span>
                             <span class="flex items-center gap-1.5"><i class="fas fa-spa text-emerald-600"></i> %100 Günlük Taze Çiçek Garantisi</span>
-                            <span class="flex items-center gap-1.5"><i class="fas fa-lock text-emerald-600"></i> PayTR 3D Secure / Havale / Kapıda Ödeme</span>
+                            <span class="flex items-center gap-1.5"><i class="fas fa-lock text-emerald-600"></i> PayTR 3D Secure / Kapıda Ödeme</span>
                         </div>
                     </div>
 
@@ -233,7 +233,7 @@
                                     <span class="text-xs text-gray-500 font-bold block">Ödenecek Tutar</span>
                                     <span class="text-2xl font-extrabold text-rose-600">{{ number_format($total, 0, ',', '.') }} TL</span>
                                 </div>
-                                <span class="text-[11px] bg-emerald-50 text-emerald-700 font-bold px-2.5 py-1 rounded-full">Kart / Havale / Kapıda</span>
+                                <span class="text-[11px] bg-emerald-50 text-emerald-700 font-bold px-2.5 py-1 rounded-full">Kart / Kapıda Ödeme</span>
                             </div>
                         </div>
 

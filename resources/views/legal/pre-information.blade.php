@@ -44,7 +44,7 @@
     <section>
         <h2 class="text-base font-black text-gray-900 mb-2">3. ÖDEME YÖNTEMLERİ</h2>
         <p>
-            Alıcı; <strong>PayTR Güvenli Sanal POS</strong> (Visa, Mastercard, Troy Kredi Kartı / Banka Kartı tek çekim ve taksit), <strong>Banka Havalesi / EFT</strong> veya <strong>Kapıda Nakit / Kredi Kartı POS</strong> ile ödeme yapabilir.
+            Alıcı; <strong>PayTR Güvenli Sanal POS</strong> (Visa, Mastercard, Troy Kredi Kartı / Banka Kartı tek çekim ve taksit) veya <strong>Kapıda Nakit / Kredi Kartı POS</strong> ile ödeme yapabilir.
         </p>
     </section>
 

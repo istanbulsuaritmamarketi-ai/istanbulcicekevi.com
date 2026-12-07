@@ -3,9 +3,9 @@
         <div class="flex flex-wrap justify-between items-center gap-3">
             <div>
                 <h2 class="font-black text-xl sm:text-2xl text-gray-900 leading-tight flex items-center gap-2.5">
-                    <i class="fas fa-credit-card text-emerald-600"></i> PayTR, Banka Havalesi &amp; Ödeme Ayarları
+                    <i class="fas fa-credit-card text-emerald-600"></i> PayTR &amp; Ödeme Ayarları
                 </h2>
-                <p class="text-xs text-gray-500 mt-1">PayTR 3D Secure iFrame entegrasyonu, API testi, Havale/EFT IBAN ve Kapıda Ödeme yönetimi</p>
+                <p class="text-xs text-gray-500 mt-1">PayTR 3D Secure iFrame entegrasyonu, API testi ve Kapıda Ödeme yönetimi</p>
             </div>
             <div class="flex items-center gap-2">
                 @if(($paytrEnabled ?? false))
@@ -91,7 +91,7 @@
                 </div>
             </div>
 
-            <!-- 3. PAYTR + HAVALE + KAPIDA ÖDEME AYARLARI FORMU -->
+            <!-- 3. PAYTR & KAPIDA ÖDEME AYARLARI FORMU -->
             <form action="{{ route('admin.marketing.store') }}" method="POST" class="space-y-6">
                 @csrf
 
@@ -172,14 +172,14 @@
                     </div>
                 </div>
 
-                <!-- Havale/EFT & Kapıda Ödeme Kartı -->
+                <!-- Kapıda Ödeme Kartı -->
                 <div class="bg-white rounded-3xl p-6 sm:p-8 border border-gray-200/80 shadow-xs space-y-5">
-                    <div class="border-b border-gray-100 pb-4 flex flex-wrap items-center justify-between gap-3">
+                    <div class="flex flex-wrap items-center justify-between gap-3">
                         <div>
                             <h3 class="text-base font-black text-gray-900 flex items-center gap-2">
-                                <i class="fas fa-university text-rose-600"></i> Banka Havalesi / EFT &amp; Kapıda Ödeme Seçenekleri
+                                <i class="fas fa-money-bill-wave text-rose-600"></i> Kapıda Ödeme Seçeneği
                             </h3>
-                            <p class="text-xs text-gray-400 mt-0.5">Müşteri Havale seçtiğinde sipariş onay ekranında gösterilecek IBAN ve kapıda ödeme ayarı.</p>
+                            <p class="text-xs text-gray-400 mt-0.5">Çiçek teslimatında nakit veya temassız POS ile kapıda ödeme seçeneğini açıp kapatabilirsiniz.</p>
                         </div>
                         <label class="inline-flex items-center gap-2 cursor-pointer bg-gray-50 px-3.5 py-2 rounded-xl border border-gray-200">
                             <input type="hidden" name="cash_on_delivery_enabled" value="0">
@@ -188,24 +188,6 @@
                                    {{ ($settings['cash_on_delivery_enabled'] ?? '1') == '1' ? 'checked' : '' }}>
                             <span class="text-xs font-black text-gray-800">Kapıda Ödeme Aktif</span>
                         </label>
-                    </div>
-
-                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                        <div>
-                            <label class="block text-xs font-bold text-gray-700 mb-1">Banka Adı</label>
-                            <input type="text" name="bank_name" value="{{ $settings['bank_name'] ?? '' }}" placeholder="Örn: Garanti BBVA / Ziraat"
-                                   class="shadow-2xs border border-gray-300 rounded-2xl w-full py-2.5 px-3.5 text-xs font-bold">
-                        </div>
-                        <div>
-                            <label class="block text-xs font-bold text-gray-700 mb-1">Hesap Sahibi / Ünvan</label>
-                            <input type="text" name="bank_account_holder" value="{{ $settings['bank_account_holder'] ?? ($settings['company_name'] ?? 'İstanbul Çiçek Evi') }}"
-                                   class="shadow-2xs border border-gray-300 rounded-2xl w-full py-2.5 px-3.5 text-xs font-bold">
-                        </div>
-                        <div>
-                            <label class="block text-xs font-bold text-gray-700 mb-1">IBAN Numarası</label>
-                            <input type="text" name="bank_iban" value="{{ $settings['bank_iban'] ?? '' }}" placeholder="TR00 0000 0000 0000 0000 0000 00"
-                                   class="shadow-2xs border border-gray-300 rounded-2xl w-full py-2.5 px-3.5 text-xs font-mono font-bold">
-                        </div>
                     </div>
 
                     <div class="flex justify-end pt-4 border-t border-gray-100">
