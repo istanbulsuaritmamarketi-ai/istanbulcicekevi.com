@@ -38,9 +38,15 @@ class StudioBatchCatalogSeeder extends Seeder
 
         $catModels = [];
         foreach ($categoryDefaults as $slug => $defaults) {
-            $catModels[$slug] = Category::firstOrCreate(
-                ['slug' => $slug],
-                array_merge($defaults, ['is_active' => true])
+            $existingCat = Category::where('slug', $slug)
+                ->orWhere('name', $defaults['name'])
+                ->first();
+
+            $catModels[$slug] = $existingCat ?: Category::create(
+                array_merge($defaults, [
+                    'slug' => $slug,
+                    'is_active' => true,
+                ])
             );
         }
 

@@ -238,6 +238,14 @@ class HomepageAndAdminBannerTest extends TestCase
 
     public function test_studio_batch_catalog_seeder_adds_7_new_studio_products_non_destructively(): void
     {
+        // Kullanıcının canlı sitede farklı slug'lı mevcut "Gül Buketleri" kategorisi olsun
+        $existingRoseCat = Category::create([
+            'name' => 'Gül Buketleri',
+            'slug' => 'ozel-guller',
+            'is_active' => true,
+            'sort_order' => 1,
+        ]);
+
         $this->seed(StudioBatchCatalogSeeder::class);
 
         $slugs = [
@@ -260,6 +268,13 @@ class HomepageAndAdminBannerTest extends TestCase
             $this->assertFileExists(public_path("images/products/{$imageNum}.png"));
         }
 
+        // Aynı isimde ikinci bir "Gül Buketleri" kategorisi açılmamalı; mevcut kategoriye bağlanmalı
+        $this->assertEquals(1, Category::where('name', 'Gül Buketleri')->count());
+        $this->assertDatabaseHas('products', [
+            'slug' => '101-kirmizi-ithal-gul-dev-vip-buket',
+            'category_id' => $existingRoseCat->id,
+        ]);
+
         // Kullanıcı 101 gül fiyatını güncellerse yeniden çalıştırmada ezilmemeli
         Product::where('slug', '101-kirmizi-ithal-gul-dev-vip-buket')->update([
             'price' => 25000.00,
@@ -271,5 +286,10 @@ class HomepageAndAdminBannerTest extends TestCase
             'slug' => '101-kirmizi-ithal-gul-dev-vip-buket',
             'price' => 25000.00,
         ]);
+
+        // Yeni eklenen ürünler ana sayfada da görünmeli
+        $this->get(route('home'))
+            ->assertStatus(200)
+            ->assertSee('101 Kırmızı İthal Gül Dev VIP Buket');
     }
 }

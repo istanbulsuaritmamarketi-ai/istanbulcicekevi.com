@@ -51,7 +51,7 @@ class HomeController extends Controller
         } else {
             $featuredProducts = Product::with('category')
                 ->where('is_active', true)
-                ->orderBy('id')
+                ->orderByDesc('id')
                 ->take($featuredLimit)
                 ->get();
         }
@@ -97,7 +97,7 @@ class HomeController extends Controller
                     continue;
                 }
                 $limit = max(5, min(20, (int) ($row['limit'] ?? 10)));
-                $catProducts = $cat->products()->with('category')->where('is_active', true)->orderBy('id')->take($limit)->get();
+                $catProducts = $cat->products()->with('category')->where('is_active', true)->orderByDesc('id')->take($limit)->get();
                 if ($cat->slug === 'gul-buketleri' && $catProducts->count() < 5) {
                     $extraRoses = Product::with('category')
                         ->where('is_active', true)
@@ -118,7 +118,7 @@ class HomeController extends Controller
             }
         } else {
             foreach ($categories->take(4) as $cat) {
-                $catProducts = $cat->products()->with('category')->where('is_active', true)->orderBy('id')->take(10)->get();
+                $catProducts = $cat->products()->with('category')->where('is_active', true)->orderByDesc('id')->take(10)->get();
                 if ($catProducts->isNotEmpty()) {
                     $carouselSections->push([
                         'category' => $cat,
