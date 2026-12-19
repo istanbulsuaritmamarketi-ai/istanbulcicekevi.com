@@ -314,6 +314,21 @@
      - `database/seeders/RemoveNonLogoProductsSeeder.php` oluşturuldu: kullanıcının kendi yüklediği ürünlere, 19 logolu ürüne (`1.png`–`19.png`), kayıtlı yazılara, sözleşmelere ve ayarlara dokunmadan yalnızca daha önce seeder ile eklenmiş logosuz `20.png`–`32.png` ürünlerini temizler.
      - `tests/Feature/HomepageAndAdminBannerTest.php` ile doğrulandı.
 
+### 36. Aşama: "ekstra oğuz amca" 7 Ürününün Temiz Kuşaklı E-Ticaret Formatında ve KDV Dahil Fiyatlarla Eklenmesi (19 Aralık 2026)
+- **Kullanıcı Talebi:** *"@[...\ekstra oğuz amca] bunları da ekle arka planı e ticaret formatında yazıyor bilgiler dosya isimlerinde yazıyor isimleri sen belirle"*.
+- **Yapılan İyileştirmeler & Düzeltmeler:**
+  1. **Temiz Kuşaklı Stüdyo Çelenk Görselleri (`31.png`, `32.png`) + Stüdyo Buketler (`26.png`–`30.png`):**
+     - `kdv dahil 3500 tl yazılar gözükmesin.jpeg` (`31.png`) ve `yazılar görünmesin 3500tl + kdv ama kdvyi hesapla üzerinde ekle.jpeg` (`32.png`) içindeki firma kuşak yazıları tamamen temizlenip yazısız beyaz kurdele + saf beyaz stüdyo arka planlı `1200x1200` PNG olarak kaydedildi (`public/images/products/` ve `storage/app/public/products/`).
+  2. **Dosya İsimlerindeki KDV Dahil Net Fiyatlar (`StudioBatchCatalogSeeder` & `RemoveNonLogoProductsSeeder`):**
+     - *Kasımpatı & Seçme Gül Buketi — Mat Beyaz Tasarım Ambalaj* (`26.png` — **2.650 TL KDV dahil**)
+     - *Gerbera, Kasımpatı & Seçme Gül Buketi — Haki Kraft Ambalaj* (`27.png` — **1.750 TL KDV dahil**)
+     - *15 Kırmızı Bordo Gül & Yoğun Cipso Buketi — Siyah Saten Ambalaj* (`28.png` — **2.650 TL KDV dahil**)
+     - *101 Yapay Kırmızı Gül Dev VIP Buket — Gold Çizgili Siyah Ambalaj* (`29.png` — `11.000 TL + %20 KDV` = **13.200 TL KDV dahil**)
+     - *Kış Masalı 5 Bordo Gül, Gümüş Kozalak & Tarçın Buketi* (`30.png` — **2.100 TL KDV dahil**)
+     - *Beyaz Gerbera & Palmiye Ayaklı Açılış ve Tören Çelengi* (`31.png` — **3.500 TL KDV dahil**, yazısız kuşak)
+     - *Kırmızı & Beyaz Gerbera Çift Katlı Ayaklı Açılış Çelengi* (`32.png` — `3.500 TL + %20 KDV` = **4.200 TL KDV dahil**, yazısız kuşak)
+  3. **Temiz Katalog Durumu:** İstenmeyen `20.png–25.png` ürünleri silinir; yalnızca 19 `istanbulcicekevi.com` logolu ürün (`1.png–19.png`), 7 `ekstra oğuz amca` ürünü (`26.png–32.png`) ve kullanıcının kendi yüklediği ürünler tutulur.
+
 ---
 
 

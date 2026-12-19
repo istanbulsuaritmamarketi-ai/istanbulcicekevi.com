@@ -440,8 +440,9 @@ class FloristSeeder extends Seeder
         Setting::firstOrCreate(['key' => 'top_deal_4'], ['value' => (string) $productBySlug['cift-dalli-beyaz-phalaenopsis-orkide']->id]);
         Setting::firstOrCreate(['key' => 'flash_deal_product_id'], ['value' => (string) $productBySlug['45-kirmizi-ekvador-gulu-vip-buket']->id]);
 
-        // 6. Ana Sayfa & Kurumsal Vitrin (yalnızca eksikleri ekler, mevcut yazıları ezmez)
+        // 6. Ekstra Stüdyo Ürünleri (26.png - 32.png) & Ana Sayfa / Kurumsal Vitrin (yalnızca eksikleri ekler, mevcut yazıları ezmez)
         $this->call([
+            StudioBatchCatalogSeeder::class,
             HomepageShowcaseSeeder::class,
         ]);
     }

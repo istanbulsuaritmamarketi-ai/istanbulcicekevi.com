@@ -237,7 +237,7 @@ class HomepageAndAdminBannerTest extends TestCase
         ]);
     }
 
-    public function test_florist_and_cleanup_seeders_keep_only_19_logo_products_and_user_products(): void
+    public function test_florist_and_cleanup_seeders_keep_logo_and_ekstra_oguz_amca_products_only(): void
     {
         // Kullanıcının canlı sitede farklı slug'lı mevcut kategorisi ve kendi yüklediği ürünü olsun
         $existingRoseCat = Category::create([
@@ -257,7 +257,7 @@ class HomepageAndAdminBannerTest extends TestCase
             'in_stock' => true,
         ]);
 
-        // Önceki logosuz 20..32 ürünlerinden biri yanlışlıkla eklenmiş olsun
+        // Önceki istenmeyen 20..25 ürünlerinden biri yanlışlıkla eklenmiş olsun
         $nonLogoOld = Product::create([
             'category_id' => $existingRoseCat->id,
             'name' => '15 Kırmızı Gül Buketi — Beyaz Gold Origami Ambalaj',
@@ -267,10 +267,9 @@ class HomepageAndAdminBannerTest extends TestCase
             'is_active' => true,
             'in_stock' => true,
         ]);
-        $this->seed(StudioBatchCatalogSeeder::class);
         Setting::setValue('top_deal_3', (string) $nonLogoOld->id);
 
-        // Temizlik + FloristSeeder çalıştırıldığında yalnızca 19 logolu + kullanıcının kendi ürünü kalmalı
+        // Temizlik + FloristSeeder + StudioBatchCatalogSeeder çalıştırıldığında 19 logolu + 7 ekstra + kullanıcı ürünü kalmalı
         $this->seed(RemoveNonLogoProductsSeeder::class);
 
         // Kullanıcının özel ürünü ve özel kategorisi korunmalı (ikinci Gül Buketleri açılmamalı)
@@ -290,21 +289,40 @@ class HomepageAndAdminBannerTest extends TestCase
             $this->assertFileExists(public_path("images/products/{$num}.png"));
         }
 
-        // 20..32 arası logosuz seeder ürünleri tamamen kaldırılmış olmalı
-        foreach (range(20, 32) as $num) {
+        // 20..25 arası istenmeyen ürünler tamamen kaldırılmış olmalı
+        foreach (range(20, 25) as $num) {
             $this->assertDatabaseMissing('products', [
                 'image_path' => "products/{$num}.png",
             ]);
         }
 
-        // Toplamda 19 logolu + 1 kullanıcı ürünü = 20 aktif ürün olmalı
-        $this->assertEquals(20, Product::where('is_active', true)->count());
+        // "ekstra oğuz amca" klasöründeki 7 ürün KDV dahil exact fiyatlarıyla aktif olmalı
+        $expectedExtra = [
+            26 => 2650.00,
+            27 => 1750.00,
+            28 => 2650.00,
+            29 => 13200.00,
+            30 => 2100.00,
+            31 => 3500.00,
+            32 => 4200.00,
+        ];
+        foreach ($expectedExtra as $num => $price) {
+            $this->assertDatabaseHas('products', [
+                'image_path' => "products/{$num}.png",
+                'price' => $price,
+                'is_active' => true,
+            ]);
+            $this->assertFileExists(public_path("images/products/{$num}.png"));
+        }
+
+        // Toplamda 19 logolu + 7 ekstra + 1 kullanıcı ürünü = 27 aktif ürün olmalı
+        $this->assertEquals(27, Product::where('is_active', true)->count());
 
         // Silinen 20.png ürününe bakan top_deal_3 geçerli logolu ürüne onarılmış olmalı
         $this->assertNotEquals((string) $nonLogoOld->id, Setting::getValue('top_deal_3'));
 
         $this->get(route('home'))
             ->assertStatus(200)
-            ->assertSee('45 Kırmızı Ekvador Gülü VIP Buket');
+            ->assertSee('101 Yapay Kırmızı Gül Dev VIP Buket');
     }
 }
