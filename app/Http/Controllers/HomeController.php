@@ -44,6 +44,7 @@ class HomeController extends Controller
                     ->where('is_active', true)
                     ->whereNotIn('id', $featuredProducts->pluck('id'))
                     ->orderByDesc('campaign_price')
+                    ->orderByDesc('id')
                     ->take($featuredLimit - $featuredProducts->count())
                     ->get();
                 $featuredProducts = $featuredProducts->concat($more);

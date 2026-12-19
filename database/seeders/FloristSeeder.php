@@ -133,16 +133,18 @@ class FloristSeeder extends Seeder
 
         $catModels = [];
         foreach ($categories as $catData) {
-            $catModels[$catData['slug']] = Category::firstOrCreate(
-                ['slug' => $catData['slug']],
-                [
-                    'name' => $catData['name'],
-                    'description' => $catData['description'],
-                    'image_path' => $catData['image_path'],
-                    'is_active' => true,
-                    'sort_order' => $catData['sort_order'],
-                ]
-            );
+            $existingCat = Category::where('slug', $catData['slug'])
+                ->orWhere('name', $catData['name'])
+                ->first();
+
+            $catModels[$catData['slug']] = $existingCat ?: Category::create([
+                'name' => $catData['name'],
+                'slug' => $catData['slug'],
+                'description' => $catData['description'],
+                'image_path' => $catData['image_path'],
+                'is_active' => true,
+                'sort_order' => $catData['sort_order'],
+            ]);
         }
 
         // 5. E-Ticaret Stüdyo Ürünleri (1 Gül = 200 TL birim bazlı ortalama fiyatlandırma)
