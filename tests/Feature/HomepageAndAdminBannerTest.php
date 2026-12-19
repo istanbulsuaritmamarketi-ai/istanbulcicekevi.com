@@ -10,6 +10,7 @@ use App\Models\Setting;
 use App\Models\User;
 use Database\Seeders\FloristSeeder;
 use Database\Seeders\HomepageShowcaseSeeder;
+use Database\Seeders\RemoveNonLogoProductsSeeder;
 use Database\Seeders\StudioBatchCatalogSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
@@ -236,9 +237,9 @@ class HomepageAndAdminBannerTest extends TestCase
         ]);
     }
 
-    public function test_studio_batch_catalog_seeder_adds_7_new_studio_products_non_destructively(): void
+    public function test_florist_and_cleanup_seeders_keep_only_19_logo_products_and_user_products(): void
     {
-        // Kullanıcının canlı sitede farklı slug'lı mevcut "Gül Buketleri" kategorisi olsun
+        // Kullanıcının canlı sitede farklı slug'lı mevcut kategorisi ve kendi yüklediği ürünü olsun
         $existingRoseCat = Category::create([
             'name' => 'Gül Buketleri',
             'slug' => 'ozel-guller',
@@ -246,50 +247,64 @@ class HomepageAndAdminBannerTest extends TestCase
             'sort_order' => 1,
         ]);
 
+        $customProduct = Product::create([
+            'category_id' => $existingRoseCat->id,
+            'name' => 'Şatafatlı Kasımpatı Buketi',
+            'slug' => 'satafatli-kasimpati-buketi',
+            'price' => 4500.00,
+            'image_path' => 'products/custom_user.webp',
+            'is_active' => true,
+            'in_stock' => true,
+        ]);
+
+        // Önceki logosuz 20..32 ürünlerinden biri yanlışlıkla eklenmiş olsun
+        $nonLogoOld = Product::create([
+            'category_id' => $existingRoseCat->id,
+            'name' => '15 Kırmızı Gül Buketi — Beyaz Gold Origami Ambalaj',
+            'slug' => '15-kirmizi-gul-beyaz-gold-origami-buket',
+            'price' => 3590.00,
+            'image_path' => 'products/20.png',
+            'is_active' => true,
+            'in_stock' => true,
+        ]);
         $this->seed(StudioBatchCatalogSeeder::class);
+        Setting::setValue('top_deal_3', (string) $nonLogoOld->id);
 
-        $slugs = [
-            'renkli-krizantem-ve-3lu-gul-buketi-beyaz-ambalaj',
-            'gerbera-3lu-gul-ve-krizantem-buketi-haki-kraft',
-            '15-kirmizi-bordo-gul-yogun-cipso-siyah-ambalaj',
-            '101-kirmizi-ithal-gul-dev-vip-buket',
-            'kis-yilbasi-konsepti-gul-kozalak-tarcin-buketi',
-            'beyaz-gerbera-palmiye-ayakli-acilis-celengi',
-            'kirmizi-beyaz-gerbera-ayakli-acilis-celengi',
-        ];
+        // Temizlik + FloristSeeder çalıştırıldığında yalnızca 19 logolu + kullanıcının kendi ürünü kalmalı
+        $this->seed(RemoveNonLogoProductsSeeder::class);
 
-        foreach ($slugs as $index => $slug) {
-            $imageNum = 26 + $index;
-            $this->assertDatabaseHas('products', [
-                'slug' => $slug,
-                'image_path' => "products/{$imageNum}.png",
-                'is_active' => true,
-            ]);
-            $this->assertFileExists(public_path("images/products/{$imageNum}.png"));
-        }
-
-        // Aynı isimde ikinci bir "Gül Buketleri" kategorisi açılmamalı; mevcut kategoriye bağlanmalı
+        // Kullanıcının özel ürünü ve özel kategorisi korunmalı (ikinci Gül Buketleri açılmamalı)
         $this->assertEquals(1, Category::where('name', 'Gül Buketleri')->count());
         $this->assertDatabaseHas('products', [
-            'slug' => '101-kirmizi-ithal-gul-dev-vip-buket',
-            'category_id' => $existingRoseCat->id,
+            'id' => $customProduct->id,
+            'name' => 'Şatafatlı Kasımpatı Buketi',
+            'is_active' => true,
         ]);
 
-        // Kullanıcı 101 gül fiyatını güncellerse yeniden çalıştırmada ezilmemeli
-        Product::where('slug', '101-kirmizi-ithal-gul-dev-vip-buket')->update([
-            'price' => 25000.00,
-        ]);
+        // 19 logolu görsel (products/1.png..19.png) aktif olmalı
+        foreach (range(1, 19) as $num) {
+            $this->assertDatabaseHas('products', [
+                'image_path' => "products/{$num}.png",
+                'is_active' => true,
+            ]);
+            $this->assertFileExists(public_path("images/products/{$num}.png"));
+        }
 
-        $this->seed(StudioBatchCatalogSeeder::class);
+        // 20..32 arası logosuz seeder ürünleri tamamen kaldırılmış olmalı
+        foreach (range(20, 32) as $num) {
+            $this->assertDatabaseMissing('products', [
+                'image_path' => "products/{$num}.png",
+            ]);
+        }
 
-        $this->assertDatabaseHas('products', [
-            'slug' => '101-kirmizi-ithal-gul-dev-vip-buket',
-            'price' => 25000.00,
-        ]);
+        // Toplamda 19 logolu + 1 kullanıcı ürünü = 20 aktif ürün olmalı
+        $this->assertEquals(20, Product::where('is_active', true)->count());
 
-        // Yeni eklenen ürünler ana sayfada da görünmeli
+        // Silinen 20.png ürününe bakan top_deal_3 geçerli logolu ürüne onarılmış olmalı
+        $this->assertNotEquals((string) $nonLogoOld->id, Setting::getValue('top_deal_3'));
+
         $this->get(route('home'))
             ->assertStatus(200)
-            ->assertSee('101 Kırmızı İthal Gül Dev VIP Buket');
+            ->assertSee('45 Kırmızı Ekvador Gülü VIP Buket');
     }
 }

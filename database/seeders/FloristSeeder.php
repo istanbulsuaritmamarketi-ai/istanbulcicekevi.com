@@ -176,19 +176,6 @@ class FloristSeeder extends Seeder
                 'warranty_period' => '7-10 Gün Tazelik',
                 'technical_features' => "• Gül Sayısı: 31 Adet Koyu Kırmızı Kadife Gül\n• Yan Çiçekler: Beyaz Cipsofilya & Palmiye Yaprağı\n• Ambalaj: Mat Siyah Buket Kağıdı & Saten Fiyonk\n• Boyut: Yaklaşık 50 - 55 cm Yükseklik\n• Teslimat: Aynı Gün Seçilen Saat Diliminde Teslimat",
             ],
-            [
-                'category_slug' => 'gul-buketleri',
-                'name' => '15 Kırmızı Gül Buketi — Beyaz Gold Origami Ambalaj',
-                'slug' => '15-kirmizi-gul-beyaz-gold-origami-buket',
-                'short_description' => '15 adet taze kırmızı gül, yeşil yeşillikler ve beyaz cipsofilya ile altın şeritli beyaz origami buket kağıdında.',
-                'description' => '<p>Klasik kırmızı gül zarafetini modern origami katlama kağıtla buluşturan <strong>15 Kırmızı Gül Buketi</strong>, her özel günde ferah ve seçkin bir duruş sergiler.</p><h3>Buket Özellikleri</h3><ul><li>15 adet taze kırmızı gül (tek gül 200 TL bazlı)</li><li>Cipsofilya ve taze mevsim yeşillikleri ile dolgun buket formu</li><li>Altın kenar çizgili beyaz origami kağıt ve kırmızı saten fiyonk</li></ul>',
-                'price' => 3590.00,
-                'campaign_price' => 2990.00,
-                'image_path' => 'products/20.png',
-                'custom_badge' => 'Klasik Favori',
-                'warranty_period' => '7 Gün Tazelik',
-                'technical_features' => "• Gül Sayısı: 15 Adet Taze Kırmızı Gül\n• Yan Çiçekler: Cipsofilya & Taze Doğal Yeşillik\n• Ambalaj: Altın Şeritli Beyaz Origami Kağıt & Kırmızı Saten Kurdele\n• Boyut: Yaklaşık 45 - 50 cm Yükseklik\n• Teslimat: İstanbul Geneli Aynı Gün Hızlı Kurye",
-            ],
 
             // === KATEGORİ 2: VAZODA & KUTUDA TASARIMLAR ===
             [
@@ -379,58 +366,6 @@ class FloristSeeder extends Seeder
             ],
             [
                 'category_slug' => 'mevsim-cicekleri-ve-lilyum',
-                'name' => 'Cam Vazoda 11\'li Güneş Ayçiçeği & Kuru Portakal Aranjmanı',
-                'slug' => 'cam-vazoda-11li-gunes-aycicegi-ve-kuru-portakal',
-                'short_description' => 'Rafya ve altın kurdeleli cam vazoda 11 adet taze ayçiçeği, sarı solidago ve kurutulmuş portakal dilimleri.',
-                'description' => '<p>Pozitif enerjisiyle bulunduğu her odayı aydınlatan <strong>Cam Vazoda 11\'li Ayçiçeği Aranjmanı</strong>, kurutulmuş portakal dilimleri ve sarı solidago dokunuşlarıyla vazolu kullanıma hazır teslim edilir.</p>',
-                'price' => 2590.00,
-                'campaign_price' => 2190.00,
-                'image_path' => 'products/21.png',
-                'custom_badge' => 'Vazolu Yeni Ürün',
-                'warranty_period' => '7-10 Gün Tazelik',
-                'technical_features' => "• Çiçek İçeriği: 11 Adet Taze Güneş Ayçiçeği & Sarı Solidago (Altın Başak)\n• Detaylar: Kurutulmuş Doğal Portakal Dilimleri & Doğal Rafya\n• Vazo: Şeffaf Cam Vazo & Şampanya Altın Kurdele\n• Boyut: Yaklaşık 45 - 50 cm Yükseklik",
-            ],
-            [
-                'category_slug' => 'mevsim-cicekleri-ve-lilyum',
-                'name' => 'Siyah Gold Origami Ambalajda 11\'li Ayçiçeği Buketi',
-                'slug' => 'siyah-gold-origami-11li-aycicegi-buketi',
-                'short_description' => 'Altın çerçeveli siyah yarı transparan origami ambalajda 11 adet canlı sarı ayçiçeği, kuru portakal ve altın kurdele.',
-                'description' => '<p>Siyah ile sarının yüksek kontrastlı modern uyumunu yansıtan <strong>Siyah Gold Origami Ayçiçeği Buketi</strong>, klasik buketlerin dışına çıkmak isteyenler için dikkat çekici bir tasarımdır.</p>',
-                'price' => 2390.00,
-                'campaign_price' => 1990.00,
-                'image_path' => 'products/24.png',
-                'custom_badge' => 'Modern Tasarım',
-                'warranty_period' => '7-10 Gün Tazelik',
-                'technical_features' => "• Çiçek İçeriği: 11 Adet Büyük Başlı Ayçiçeği & Sarı Solidago\n• Detaylar: Kuru Portakal Dilimleri, Doğal Rafya & Altın Saten Kurdele\n• Ambalaj: Gold Çerçeveli Siyah Origami Tasarım Kağıdı\n• Boyut: Yaklaşık 50 cm Yükseklik",
-            ],
-            [
-                'category_slug' => 'mevsim-cicekleri-ve-lilyum',
-                'name' => 'Beyaz Gold Origami Ambalajda 9\'lu Ayçiçeği Buketi',
-                'slug' => 'beyaz-gold-origami-9lu-aycicegi-buketi',
-                'short_description' => 'Altın kenar çizgili beyaz origami kağıtta 9 adet taze ayçiçeği, kuru portakal dilimleri ve rafya fiyonk.',
-                'description' => '<p>Aydınlık beyaz ambalaj ile güneş sarısı ayçiçeklerini buluşturan <strong>Beyaz Gold Origami Ayçiçeği Buketi</strong>, gün ışığı enerjisini zarif bir çerçeveyle sevdiklerinize taşır.</p>',
-                'price' => 2250.00,
-                'campaign_price' => 1890.00,
-                'image_path' => 'products/22.png',
-                'custom_badge' => 'Zarif Buket',
-                'warranty_period' => '7-10 Gün Tazelik',
-                'technical_features' => "• Çiçek İçeriği: 9 Adet Taze Ayçiçeği & Sarı Solidago\n• Detaylar: Kurutulmuş Portakal Dilimleri & Doğal Rafya Bağlama\n• Ambalaj: Altın Kenar Çizgili Beyaz Origami Kağıt\n• Boyut: Yaklaşık 45 - 50 cm Yükseklik",
-            ],
-            [
-                'category_slug' => 'mevsim-cicekleri-ve-lilyum',
-                'name' => 'Doğal Kraft Ambalajda 9\'lu Ayçiçeği & Lavanta Buketi',
-                'slug' => 'dogal-kraft-9lu-aycicegi-ve-lavanta-buketi',
-                'short_description' => 'Doğal kraft buket kağıdında 9 adet ayçiçeği, kurutulmuş portakal dilimleri ve lavanta detaylı altın kurdele.',
-                'description' => '<p>Doğal kraft kağıt dokusu, kuru lavanta demeti ve kuru portakal dilimleriyle rustik bir şıklık sunan <strong>Doğal Kraft Ayçiçeği Buketi</strong>, doğallıktan hoşlananlar için tasarlandı.</p>',
-                'price' => 2150.00,
-                'campaign_price' => 1790.00,
-                'image_path' => 'products/25.png',
-                'custom_badge' => 'Doğal Konsept',
-                'warranty_period' => '7-10 Gün Tazelik',
-                'technical_features' => "• Çiçek İçeriği: 9 Adet Canlı Sarı Ayçiçeği & Altın Solidago\n• Ekstra Dokunuş: Kuru Portakal Dilimleri & Kuru Lavanta Demeti\n• Ambalaj: Doğal Kraft Kağıt & Şampanya Altın Kurdele\n• Boyut: Yaklaşık 45 - 50 cm Yükseklik",
-            ],
-            [
-                'category_slug' => 'mevsim-cicekleri-ve-lilyum',
                 'name' => 'Beyaz Fitilli Seramik Vazoda Bahar Nergisi Aranjmanı',
                 'slug' => 'beyaz-fitilli-vazoda-bahar-nergisi-aranjmani',
                 'short_description' => 'Fitilli beyaz seramik vazo içerisinde yoğun sarı-beyaz mis kokulu taze bahar nergisi tasarımı.',
@@ -454,19 +389,6 @@ class FloristSeeder extends Seeder
                 'custom_badge' => 'Neşeli Buket',
                 'warranty_period' => '7-10 Gün Tazelik',
                 'technical_features' => "• Çiçek İçeriği: 3 Adet Kırmızı Gül, Renkli Gerberalar (Fuşya, Turuncu, Sarı) & Kır Papatyaları\n• Ambalaj: Pudra Pembe Buket Kağıdı & Pembe Saten Fiyonk\n• Boyut: Yaklaşık 45 - 50 cm Yükseklik\n• Aksesuar: Seni Seviyorum Kalp Detayı Dahil",
-            ],
-            [
-                'category_slug' => 'mevsim-cicekleri-ve-lilyum',
-                'name' => 'Beyaz Ambalajda Sarı & Lila Krizantem ve Kır Papatyası Buketi',
-                'slug' => 'beyaz-ambalajda-krizantem-ve-papatya-buketi',
-                'short_description' => 'Beyaz dokulu ambalajda sarı ponpon krizantem, lila kasımpatı, beyaz papatya ve cipsofilya kır buketi.',
-                'description' => '<p>Uzun dayanıklılığıyla öne çıkan sarı ve lila krizantemlerin taze beyaz kır papatyalarıyla harmanlandığı bu sade ve şık buket, her mevsim güvenli ve ferah bir gönderim sunar.</p>',
-                'price' => 1690.00,
-                'campaign_price' => 1390.00,
-                'image_path' => 'products/23.png',
-                'custom_badge' => 'Günün Fırsatı',
-                'warranty_period' => '10+ Gün Tazelik',
-                'technical_features' => "• Çiçek İçeriği: Sarı Ponpon Krizantem, Lila Kasımpatı, Beyaz Papatya & Cipso\n• Ambalaj: Dokulu İthal Beyaz Buket Kağıdı & Beyaz Kurdele\n• Boyut: Yaklaşık 40 - 45 cm Yükseklik\n• Avantaj: Uzun Vazoda Kalma Ömrü (10+ Gün)",
             ],
 
             // === KATEGORİ 5: AÇILIŞ, DÜĞÜN & ÇELENK ===
@@ -514,13 +436,12 @@ class FloristSeeder extends Seeder
         Setting::firstOrCreate(['key' => 'home_cat_2'], ['value' => (string) $catModels['orkide-ve-saksi-cicekleri']->id]);
         Setting::firstOrCreate(['key' => 'top_deal_1'], ['value' => (string) $productBySlug['45-kirmizi-ekvador-gulu-vip-buket']->id]);
         Setting::firstOrCreate(['key' => 'top_deal_2'], ['value' => (string) $productBySlug['31-kirmizi-kadife-gul-buketi']->id]);
-        Setting::firstOrCreate(['key' => 'top_deal_3'], ['value' => (string) $productBySlug['15-kirmizi-gul-beyaz-gold-origami-buket']->id]);
+        Setting::firstOrCreate(['key' => 'top_deal_3'], ['value' => (string) $productBySlug['siyah-kadife-kalp-kutuda-39-kirmizi-gul']->id]);
         Setting::firstOrCreate(['key' => 'top_deal_4'], ['value' => (string) $productBySlug['cift-dalli-beyaz-phalaenopsis-orkide']->id]);
         Setting::firstOrCreate(['key' => 'flash_deal_product_id'], ['value' => (string) $productBySlug['45-kirmizi-ekvador-gulu-vip-buket']->id]);
 
-        // 6. Yeni Eklenen Stüdyo Ürünleri (26.png - 32.png) & Ana Sayfa/Kurumsal Vitrini
+        // 6. Ana Sayfa & Kurumsal Vitrin (yalnızca eksikleri ekler, mevcut yazıları ezmez)
         $this->call([
-            StudioBatchCatalogSeeder::class,
             HomepageShowcaseSeeder::class,
         ]);
     }

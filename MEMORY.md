@@ -304,6 +304,16 @@
   - **Yönetim Paneli & Yasal Varsayılanlar (`admin/marketing/payment.blade.php`, `dashboard.blade.php`, `Admin\LegalController.php`, `legal/pre-information.blade.php`):** Ödeme ayarlarından `bank_name`, `bank_account_holder`, `bank_iban` giriş alanları kaldırılıp yalnızca PayTR ve `cash_on_delivery_enabled` kontrolleri bırakıldı; varsayılan ön bilgilendirme şablonundan Havale ifadesi çıkarıldı.
   - **Test Güvencesi (`tests/Feature/PaytrAndLegalTest.php`):** Checkout, sepet ve admin ödeme ekranlarında IBAN/Havale alanlarının bulunmadığı ve `payment_method=bank_transfer` isteklerinin reddedildiği doğrulandı.
 
+### 35. Aşama: Yalnızca `istanbulcicekevi.com` Logolu 19 Ürünün & Kullanıcı Ürünlerinin Tutulması + Composer 2 Canlı Kurtarma (19 Aralık 2026)
+- **Kullanıcı Talebi:** *"bak sadece üzerinde istanbul çiçekevi yazanları ekle amk diğerlerini de eklemişsin onlar olmaz"*.
+- **Yapılan İyileştirmeler & Düzeltmeler:**
+  1. **Sadece Logolu 19 Ürün (`1.png`–`19.png`):**
+     - `database/seeders/FloristSeeder.php` içindeki logosuz `20.png`–`25.png` ürünleri ve `StudioBatchCatalogSeeder` (`26.png`–`32.png`) çağrısı kaldırıldı; yalnızca üzerinde `İstanbul Çiçek / istanbulcicekevi.com` logosu bulunan 19 ürün bırakıldı (`top_deal_3` da `siyah-kadife-kalp-kutuda-39-kirmizi-gul` ürününe bağlandı).
+     - `database/seeders/HomepageShowcaseSeeder.php` içindeki `20.png`/`24.png` hızlı daire görselleri de logolu `17.png`/`19.png` ile güncellendi.
+  2. **Güvenli Logosuz Ürün Temizliği (`RemoveNonLogoProductsSeeder`):**
+     - `database/seeders/RemoveNonLogoProductsSeeder.php` oluşturuldu: kullanıcının kendi yüklediği ürünlere, 19 logolu ürüne (`1.png`–`19.png`), kayıtlı yazılara, sözleşmelere ve ayarlara dokunmadan yalnızca daha önce seeder ile eklenmiş logosuz `20.png`–`32.png` ürünlerini temizler.
+     - `tests/Feature/HomepageAndAdminBannerTest.php` ile doğrulandı.
+
 ---
 
 
