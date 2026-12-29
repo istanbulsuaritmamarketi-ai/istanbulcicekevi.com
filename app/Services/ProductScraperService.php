@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Support\DisAdres;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
@@ -24,6 +25,10 @@ class ProductScraperService
             'gallery_images' => [],
             'brand' => '',
         ];
+
+        if (! DisAdres::guvenli($url)) {
+            return $result;
+        }
 
         try {
             $ch = curl_init();
@@ -291,6 +296,10 @@ class ProductScraperService
 
             // Referer belirleme (CDN Hotlink Protection aşmak için sayfanın kendi domain'i gönderilir)
             $referer = $refererUrl ?: $imageUrl;
+            if (! DisAdres::guvenli($imageUrl)) {
+                return null;
+            }
+
             $parsed = parse_url($referer);
             $origin = ($parsed['scheme'] ?? 'https') . '://' . ($parsed['host'] ?? '');
 

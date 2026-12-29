@@ -1,3 +1,4 @@
+@satisacik
 @if(($siteSettings['wheel_active'] ?? '0') === '1')
 @php
     $wheelPrizes = [
@@ -262,7 +263,7 @@
                 </p>
 
                 <div class="space-y-3">
-                    <a :href="'https://wa.me/{{ $siteSettings['whatsapp'] ?? '905555555555' }}?text=' + encodeURIComponent('Merhaba, web sitenizdeki Şans Çarkından ' + wonPrize?.label + ' (' + couponCode + ') kazandım! Çiçek siparişi için detayları görüşmek istiyorum.')"
+                    <a :href="'https://wa.me/{{ \App\Support\Telefon::wa($siteSettings['whatsapp'] ?? '905555555555') }}?text=' + encodeURIComponent('Merhaba, web sitenizdeki Şans Çarkından ' + wonPrize?.label + ' (' + couponCode + ') kazandım! Çiçek siparişi için detayları görüşmek istiyorum.')"
                        target="_blank"
                        class="w-full inline-flex items-center justify-center gap-2 bg-emerald-500 hover:bg-emerald-600 text-white font-black text-sm py-3.5 rounded-xl shadow-lg transition-all transform active:scale-95">
                         <i class="fab fa-whatsapp text-lg"></i> WhatsApp ile İndirimi Kullan
@@ -279,3 +280,4 @@
 
 </div>
 @endif
+@endsatisacik

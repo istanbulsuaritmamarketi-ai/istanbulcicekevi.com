@@ -8,7 +8,11 @@
             <div class="grid grid-cols-1 md:grid-cols-2 gap-8 bg-white rounded-3xl shadow-lg overflow-hidden border border-gray-100">
                 <!-- İletişim Bilgileri ve Harita -->
                 <div class="p-8 bg-rose-50/50">
+                    @satisacik
                     <h2 class="text-2xl font-bold text-rose-950 mb-6">İletişim &amp; Sipariş Bilgileri</h2>
+                    @else
+                    <h2 class="text-2xl font-bold text-rose-950 mb-6">İletişim Bilgileri</h2>
+                    @endsatisacik
                     <ul class="space-y-4 mb-6">
                         <li class="flex items-start gap-3">
                             <i class="fas fa-building text-rose-600 mt-1 text-xl"></i>
@@ -27,16 +31,26 @@
                         <li class="flex items-start gap-3">
                             <i class="fas fa-phone text-rose-600 mt-1 text-xl"></i>
                             <div>
+                                @satisacik
                                 <strong class="block text-gray-800">Müşteri &amp; Sipariş Hattı:</strong>
+                                @else
+                                <strong class="block text-gray-800">İletişim Hattı:</strong>
+                                @endsatisacik
                                 <a href="tel:{{ $siteSettings['phone'] ?? '0212 555 12 34' }}" class="text-rose-600 font-bold hover:underline">{{ $siteSettings['phone'] ?? '0212 555 12 34' }}</a>
                             </div>
                         </li>
                         <li class="flex items-start gap-3">
                             <i class="fab fa-whatsapp text-emerald-500 mt-1 text-xl"></i>
                             <div>
+                                @satisacik
                                 <strong class="block text-gray-800">WhatsApp Çiçek Danışmanı:</strong>
                                 @php $waNum = $siteSettings['whatsapp'] ?? ($siteSettings['whatsapp_number'] ?? '905013798236'); @endphp
-                                <a href="https://wa.me/{{ preg_replace('/[^0-9]/', '', $waNum) }}" class="text-emerald-600 font-bold hover:underline">{{ $waNum }}</a>
+                                <a href="https://wa.me/{{ \App\Support\Telefon::wa(preg_replace('/[^0-9]/', '', $waNum)) }}" class="text-emerald-600 font-bold hover:underline">{{ \App\Support\Telefon::yaz($waNum) }}</a>
+                                @else
+                                <strong class="block text-gray-800">WhatsApp Bilgi Hattı:</strong>
+                                @php $waNum = $siteSettings['whatsapp'] ?? ($siteSettings['whatsapp_number'] ?? '905013798236'); @endphp
+                                <a href="https://wa.me/{{ \App\Support\Telefon::wa(preg_replace('/[^0-9]/', '', $waNum)) }}?text=Merhaba,%20%C3%BCr%C3%BCnleriniz%20hakk%C4%B1nda%20bilgi%20almak%20istiyorum." class="text-emerald-600 font-bold hover:underline">{{ \App\Support\Telefon::yaz($waNum) }}</a>
+                                @endsatisacik
                             </div>
                         </li>
                         <li class="flex items-start gap-3">
@@ -78,7 +92,11 @@
 
                 <!-- Form -->
                 <div class="p-8">
+                    @satisacik
                     <h2 class="text-2xl font-bold text-gray-900 mb-6">Özel Sipariş / Mesaj Gönderin</h2>
+                    @else
+                    <h2 class="text-2xl font-bold text-gray-900 mb-6">Mesaj Gönderin</h2>
+                    @endsatisacik
                     
                     @if(session('success'))
                         <div class="bg-emerald-100 border border-emerald-400 text-emerald-800 px-4 py-3 rounded-2xl relative mb-4 text-sm font-bold">
@@ -90,21 +108,25 @@
                         @csrf
                         <div class="mb-4">
                             <label class="block text-gray-700 text-xs font-bold mb-2">Adınız Soyadınız *</label>
-                            <input type="text" name="name" required class="shadow-xs appearance-none border rounded-xl w-full py-3 px-4 text-gray-700 leading-tight focus:outline-none focus:border-rose-500 focus:ring-rose-500 text-sm" value="{{ old('name') }}">
+                            <input type="text" name="name" required class="shadow-xs appearance-none border border-gray-300 rounded-xl w-full py-3 px-4 text-gray-700 leading-tight focus:outline-none focus:border-rose-500 focus:ring-rose-500 text-sm" value="{{ old('name') }}">
                         </div>
                         <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
                             <div>
                                 <label class="block text-gray-700 text-xs font-bold mb-2">Telefon *</label>
-                                <input type="text" name="phone" required class="shadow-xs appearance-none border rounded-xl w-full py-3 px-4 text-gray-700 leading-tight focus:outline-none focus:border-rose-500 focus:ring-rose-500 text-sm" value="{{ old('phone') }}">
+                                <input type="text" name="phone" required class="shadow-xs appearance-none border border-gray-300 rounded-xl w-full py-3 px-4 text-gray-700 leading-tight focus:outline-none focus:border-rose-500 focus:ring-rose-500 text-sm" value="{{ old('phone') }}">
                             </div>
                             <div>
                                 <label class="block text-gray-700 text-xs font-bold mb-2">E-Posta (İsteğe Bağlı)</label>
-                                <input type="email" name="email" class="shadow-xs appearance-none border rounded-xl w-full py-3 px-4 text-gray-700 leading-tight focus:outline-none focus:border-rose-500 focus:ring-rose-500 text-sm" value="{{ old('email') }}">
+                                <input type="email" name="email" class="shadow-xs appearance-none border border-gray-300 rounded-xl w-full py-3 px-4 text-gray-700 leading-tight focus:outline-none focus:border-rose-500 focus:ring-rose-500 text-sm" value="{{ old('email') }}">
                             </div>
                         </div>
                         <div class="mb-6">
+                            @satisacik
                             <label class="block text-gray-700 text-xs font-bold mb-2">Mesajınız / Çiçek Talebiniz *</label>
-                            <textarea name="message" rows="5" required class="shadow-xs appearance-none border rounded-xl w-full py-3 px-4 text-gray-700 leading-tight focus:outline-none focus:border-rose-500 focus:ring-rose-500 text-sm">{{ old('message') }}</textarea>
+                            @else
+                            <label class="block text-gray-700 text-xs font-bold mb-2">Mesajınız *</label>
+                            @endsatisacik
+                            <textarea name="message" rows="5" required class="shadow-xs appearance-none border border-gray-300 rounded-xl w-full py-3 px-4 text-gray-700 leading-tight focus:outline-none focus:border-rose-500 focus:ring-rose-500 text-sm">{{ old('message') }}</textarea>
                         </div>
                         <div class="flex items-center justify-end">
                             <button type="submit" class="bg-rose-600 hover:bg-rose-700 text-white font-black py-3 px-8 rounded-xl shadow-lg focus:outline-none w-full md:w-auto transition-all transform active:scale-95 text-sm">

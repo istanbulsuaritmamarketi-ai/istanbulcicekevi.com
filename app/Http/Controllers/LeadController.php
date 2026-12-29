@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Coupon;
 use App\Models\Lead;
 use Illuminate\Http\Request;
 
@@ -33,15 +34,11 @@ class LeadController extends Controller
         }
 
         if ($user && $lead->coupon_code) {
-            $coupon = \App\Models\Coupon::firstOrCreate(
-                ['code' => strtoupper($lead->coupon_code)],
-                [
-                    'type' => 'fixed',
-                    'value' => 100,
-                    'is_active' => true,
-                ]
-            );
-            $user->assignCoupon($coupon, 'spin_wheel');
+            // Yalnızca panelde tanımlı kupon verilir; ziyaretçinin gönderdiği kodla yeni kupon açılmaz.
+            $coupon = Coupon::where('code', strtoupper($lead->coupon_code))->where('is_active', true)->first();
+            if ($coupon) {
+                $user->assignCoupon($coupon, 'spin_wheel');
+            }
         }
 
         return response()->json([

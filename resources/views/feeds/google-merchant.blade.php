@@ -3,7 +3,7 @@
     <channel>
         <title>{{ $settings['company_name'] ?? ($settings['site_name'] ?? 'İstanbul Çiçek Evi') }}</title>
         <link>{{ url('/') }}</link>
-        <description>{{ $settings['seo_description'] ?? 'İstanbul Çiçek Evi — Aynı Gün Taze Çiçek, Gül Buketleri, Orkide ve Özel Tasarım Aranjmanlar' }}</description>
+        <description>{{ \App\Support\Katalog::aciklama($settings['seo_description'] ?? 'İstanbul Çiçek Evi — Aynı Gün Taze Çiçek, Gül Buketleri, Orkide ve Özel Tasarım Aranjmanlar') }}</description>
         
         @foreach($products as $product)
             @php

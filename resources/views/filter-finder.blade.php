@@ -19,7 +19,8 @@
         
         <!-- 💬 TEK BUTON: CİHAZ VE FİLTRE SORMA -->
         <div class="mb-6 flex items-center justify-center">
-            <a href="https://wa.me/{{ $siteSettings['whatsapp'] ?? '905013798236' }}?text=Merhaba,%20su%20ar%C4%B1tma%20cihaz%C4%B1m%C4%B1n%20veya%20filtremin%20modelini%20tam%20bilmiyorum.%20Foto%C4%9Fraf%C4%B1n%C4%B1%20at%C4%B1p%20uyumlu%20filtreyi%20%C3%B6%C4%9Frenmek%20istiyorum." 
+            @satisacik
+            <a href="https://wa.me/{{ \App\Support\Telefon::wa($siteSettings['whatsapp'] ?? '905013798236') }}?text=Merhaba,%20su%20ar%C4%B1tma%20cihaz%C4%B1m%C4%B1n%20veya%20filtremin%20modelini%20tam%20bilmiyorum.%20Foto%C4%9Fraf%C4%B1n%C4%B1%20at%C4%B1p%20uyumlu%20filtreyi%20%C3%B6%C4%9Frenmek%20istiyorum." 
                target="_blank" 
                class="w-full sm:w-auto inline-flex items-center justify-center gap-2 sm:gap-2.5 px-5 py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white shadow-2xs hover:shadow transition-all transform hover:-translate-y-0.5 active:scale-95 text-center group">
                 <i class="fab fa-whatsapp text-lg sm:text-xl text-emerald-200 group-hover:text-white transition-colors flex-shrink-0"></i>
@@ -28,6 +29,17 @@
                 </span>
                 <i class="fas fa-arrow-right text-[10px] sm:text-xs opacity-75 group-hover:translate-x-1 transition-transform flex-shrink-0"></i>
             </a>
+            @else
+            <a href="https://wa.me/{{ \App\Support\Telefon::wa($siteSettings['whatsapp'] ?? '905013798236') }}?text=Merhaba,%20%C3%BCr%C3%BCnleriniz%20hakk%C4%B1nda%20bilgi%20almak%20istiyorum." 
+               target="_blank" 
+               class="w-full sm:w-auto inline-flex items-center justify-center gap-2 sm:gap-2.5 px-5 py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white shadow-2xs hover:shadow transition-all transform hover:-translate-y-0.5 active:scale-95 text-center group">
+                <i class="fab fa-whatsapp text-lg sm:text-xl text-emerald-200 group-hover:text-white transition-colors flex-shrink-0"></i>
+                <span class="text-xs sm:text-sm font-bold tracking-tight">
+                    WhatsApp Bilgi Hattı
+                </span>
+                <i class="fas fa-arrow-right text-[10px] sm:text-xs opacity-75 group-hover:translate-x-1 transition-transform flex-shrink-0"></i>
+            </a>
+            @endsatisacik
         </div>
 
         <!-- 🔍 HIZLI MARKA VE MODEL ARAMA KUTUSU -->
@@ -120,9 +132,15 @@
                         </p>
                     </div>
                 </div>
-                <a href="https://wa.me/{{ $siteSettings['whatsapp'] ?? '905013798236' }}?text=Merhaba,%20{{ urlencode($selectedSubBrand ? $selectedBrand->name . ' ' . $selectedSubBrand->name : $selectedBrand->name) }}%20cihaz%C4%B1m%20i%C3%A7in%20filtre%20bak%C4%B1yorum.%20Uyumlu%20modeli%20teyit%20etmek%20istiyorum." target="_blank" class="flex-shrink-0 bg-emerald-600 hover:bg-emerald-700 text-white font-black text-xs px-5 py-3 rounded-2xl shadow transition-all flex items-center gap-2">
+                @satisacik
+                <a href="https://wa.me/{{ \App\Support\Telefon::wa($siteSettings['whatsapp'] ?? '905013798236') }}?text=Merhaba,%20{{ urlencode($selectedSubBrand ? $selectedBrand->name . ' ' . $selectedSubBrand->name : $selectedBrand->name) }}%20cihaz%C4%B1m%20i%C3%A7in%20filtre%20bak%C4%B1yorum.%20Uyumlu%20modeli%20teyit%20etmek%20istiyorum." target="_blank" class="flex-shrink-0 bg-emerald-600 hover:bg-emerald-700 text-white font-black text-xs px-5 py-3 rounded-2xl shadow transition-all flex items-center gap-2">
                     <i class="fab fa-whatsapp text-sm"></i> WhatsApp'tan Teyit Alın
                 </a>
+                @else
+                <a href="https://wa.me/{{ \App\Support\Telefon::wa($siteSettings['whatsapp'] ?? '905013798236') }}?text=Merhaba,%20%C3%BCr%C3%BCnleriniz%20hakk%C4%B1nda%20bilgi%20almak%20istiyorum." target="_blank" class="flex-shrink-0 bg-emerald-600 hover:bg-emerald-700 text-white font-black text-xs px-5 py-3 rounded-2xl shadow transition-all flex items-center gap-2">
+                    <i class="fab fa-whatsapp text-sm"></i> WhatsApp Bilgi Hattı
+                </a>
+                @endsatisacik
             </div>
         @endif
 
@@ -133,6 +151,7 @@
                     
                     <!-- Rozetler -->
                     <div class="absolute top-2 left-2 sm:top-3 sm:left-3 flex flex-col gap-1 z-10">
+                        @satisacik
                         @if($product->discount_percent)
                             <div class="bg-gradient-to-r from-rose-600 to-red-600 text-white text-[9px] sm:text-[10px] font-black px-2 py-0.5 rounded-full shadow">
                                 %{{ $product->discount_percent }} İNDİRİM
@@ -142,6 +161,11 @@
                                 UYUMLU FİLTRE
                             </div>
                         @endif
+                        @else
+                            <div class="bg-gradient-to-r from-purple-600 to-indigo-600 text-white text-[9px] sm:text-[10px] font-black px-2 py-0.5 rounded-full shadow">
+                                UYUMLU FİLTRE
+                            </div>
+                        @endsatisacik
                     </div>
 
                     <a href="{{ route('product.show', $product->slug) }}" class="block h-36 sm:h-52 bg-white p-3 sm:p-5 overflow-hidden relative flex items-center justify-center">
@@ -163,9 +187,7 @@
                                 <span class="text-[9px] sm:text-[10px] text-purple-700 font-black uppercase tracking-wider truncate">
                                     {{ $product->category->name ?? 'Filtre Seti' }}
                                 </span>
-                                <div class="flex text-amber-400 text-[8px] sm:text-[10px]">
-                                    <i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i>
-                                </div>
+                                <x-urun-puan :product="$product" />
                             </div>
 
                             <a href="{{ route('product.show', $product->slug) }}">
@@ -175,6 +197,7 @@
                             </a>
                         </div>
                         
+                        @satisacik
                         <div class="flex items-center justify-between mt-2 pt-2 sm:pt-3 border-t border-gray-200/60">
                             <div>
                                 @if($product->campaign_price && $product->campaign_price < $product->price)
@@ -193,6 +216,13 @@
                                 </button>
                             </form>
                         </div>
+                        @else
+                        <div class="mt-2 pt-2 sm:pt-3 border-t border-gray-200/60">
+                            <a href="{{ route('product.show', $product->slug) }}" class="w-full bg-purple-600 hover:bg-purple-700 text-white py-2 px-3 rounded-xl font-bold transition-all shadow-md hover:shadow-lg flex items-center justify-center text-xs active:scale-95">
+                                İncele
+                            </a>
+                        </div>
+                        @endsatisacik
                     </div>
                 </div>
             @empty

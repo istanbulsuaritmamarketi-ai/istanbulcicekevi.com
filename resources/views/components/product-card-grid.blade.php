@@ -1,5 +1,6 @@
 @props(['product', 'index' => 0])
 
+@satisacik
 @php
     $badgePalettes = [
         'bg-[#C8FCEA] text-emerald-950',
@@ -12,6 +13,17 @@
         ? $product->campaign_price
         : $product->price;
 @endphp
+@else
+@php
+    $badgePalettes = [
+        'bg-[#C8FCEA] text-emerald-950',
+        'bg-[#FCE7F3] text-rose-950',
+        'bg-[#FFEDD5] text-amber-950',
+    ];
+    $badgeClass = $badgePalettes[$index % count($badgePalettes)];
+    $badgeLabel = 'Taze Mezat Seçimi';
+@endphp
+@endsatisacik
 
 <div class="group bg-white rounded-2xl border border-gray-200/90 hover:border-rose-300 shadow-2xs hover:shadow-lg transition-all duration-200 overflow-hidden flex flex-col justify-between h-full">
     <div>
@@ -19,7 +31,7 @@
         <div class="relative aspect-square w-full bg-white p-2.5 sm:p-3 overflow-hidden flex items-center justify-center">
             <a href="{{ route('product.show', $product->slug) }}" class="w-full h-full flex items-center justify-center">
                 @if($product->image_path)
-                    <img src="{{ $product->image_url }}"
+                    <img src="{{ $product->card_image_url }}"
                          alt="{{ $product->name }}"
                          loading="lazy"
                          decoding="async"
@@ -54,6 +66,7 @@
             </h3>
         </a>
 
+        @satisacik
         <div>
             <!-- Fiyat Satırı -->
             <div class="flex flex-wrap items-center gap-1.5 mb-1.5">
@@ -72,13 +85,7 @@
 
             <!-- 5 Yıldız + Kompakt Sepet Ekle Butonu -->
             <div class="flex items-center justify-between pt-1.5 border-t border-gray-100">
-                <div class="flex items-center gap-0.5 text-amber-400 text-[10px]">
-                    <i class="fas fa-star"></i>
-                    <i class="fas fa-star"></i>
-                    <i class="fas fa-star"></i>
-                    <i class="fas fa-star"></i>
-                    <i class="fas fa-star"></i>
-                </div>
+                <x-urun-puan :product="$product" />
                 <form action="{{ route('cart.add', $product->id) }}" method="POST">
                     @csrf
                     <button type="submit"
@@ -90,5 +97,13 @@
                 </form>
             </div>
         </div>
+        @else
+        <div class="pt-1.5 border-t border-gray-100">
+            <a href="{{ route('product.show', $product->slug) }}"
+               class="w-full inline-flex items-center justify-center gap-1 text-[11px] font-extrabold text-rose-600 hover:text-white bg-rose-50 hover:bg-rose-600 px-2.5 py-1.5 rounded-lg transition-colors">
+                <span>İncele</span>
+            </a>
+        </div>
+        @endsatisacik
     </div>
 </div>

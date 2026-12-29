@@ -9,9 +9,31 @@ use App\Models\Setting;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
 
 class ImageOptimizerService
 {
+    private const GORSEL_TURLERI = [
+        'image/jpeg', 'image/pjpeg', 'image/png', 'image/webp', 'image/gif', 'image/avif', 'image/bmp', 'image/x-ms-bmp',
+        'image/heic', 'image/heif', 'image/svg+xml', 'image/x-icon', 'image/vnd.microsoft.icon',
+    ];
+
+    /**
+     * Türü dosyanın içeriğinden okur; kullanıcının yazdığı uzantıya güvenmez.
+     *
+     * @throws ValidationException Dosya görsel değilse veya SVG içinde kod varsa.
+     */
+    private static function gorselOldugunuDogrula(UploadedFile $file): void
+    {
+        $tur = (string) $file->getMimeType();
+        $kodluSvg = $tur === 'image/svg+xml'
+            && preg_match('/<script|<foreignObject|\son\w+\s*=|javascript:/i', (string) $file->getContent()) === 1;
+
+        if ($kodluSvg || ! in_array($tur, self::GORSEL_TURLERI, true)) {
+            throw ValidationException::withMessages(['image' => 'Yalnızca görsel dosyası yükleyebilirsiniz.']);
+        }
+    }
+
     /**
      * Yüklenen görseli kalitesini bozmadan WebP formatına çevirir, piksel boyutunu optimize eder ve kaydeder.
      *
@@ -29,6 +51,10 @@ class ImageOptimizerService
         int $maxHeight = 800,
         int $quality = 85
     ): string {
+        if ($file->isValid()) {
+            self::gorselOldugunuDogrula($file);
+        }
+
         // Yüksek çözünürlüklü görsellerde bellek taşmasını önlemek için geçici yükseltme
         @ini_set('memory_limit', '512M');
 

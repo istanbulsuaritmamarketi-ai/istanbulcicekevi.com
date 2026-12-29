@@ -9,7 +9,7 @@ Bu dosya, projede çalışan tüm otonom ajanlar (Antigravity, Claude, Cursor, C
 * **Çalışma URL'i (Vhost):** `http://istanbul-cicek-evi.test`
 * **Alternatif Port:** `http://127.0.0.1:8000` veya `http://localhost:8000`
 * **Veritabanı:** SQLite (`database/database.sqlite`)
-* **Yönetici Bilgileri:** `admin@istanbulcicekevi.com` / `cicek123456`
+* **Yönetici Bilgileri:** `admin@istanbulcicekevi.com` / (şifre kaldırıldı; yenisi için: php artisan admin:sifre)
 * **Ana Rotalar:**
   * Ana Sayfa: `/`
   * Çiçek Tasarım Stüdyosu: `/kendi-cicegini-tasarla` (`route('flower.studio')`)

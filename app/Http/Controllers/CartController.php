@@ -8,6 +8,7 @@ use App\Models\Order;
 use App\Models\OrderItem;
 use App\Models\Product;
 use App\Models\Region;
+use App\Support\SiparisErisimi;
 use Illuminate\Http\Request;
 
 class CartController extends Controller
@@ -357,6 +358,7 @@ class CartController extends Controller
         }
 
         $order = Order::create($orderPayload);
+        SiparisErisimi::ver($request, $order);
 
         foreach($cart as $item) {
             $isCustom = !empty($item['is_custom']);
@@ -383,8 +385,12 @@ class CartController extends Controller
         return redirect()->route('cart.success', $order->order_number);
     }
 
-    public function success(Order $order)
+    public function success(Request $request, Order $order)
     {
+        if (! SiparisErisimi::var($request, $order)) {
+            return redirect()->route('order.track', ['order_number' => $order->order_number]);
+        }
+
         return view('cart.success', compact('order'));
     }
 }

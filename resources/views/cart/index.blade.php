@@ -245,7 +245,7 @@
                             @php
                                 $cleanWa = preg_replace('/[^0-9]/', '', $siteSettings['whatsapp'] ?? '905555555555');
                             @endphp
-                            <a href="https://wa.me/{{ $cleanWa }}?text={{ urlencode('Merhaba, sepetimdeki ' . number_format($total, 0, ',', '.') . ' TL tutarındaki ürünler hakkında sipariş öncesi bilgi almak istiyorum.') }}"
+                            <a href="https://wa.me/{{ \App\Support\Telefon::wa($cleanWa) }}?text={{ urlencode('Merhaba, sepetimdeki ' . number_format($total, 0, ',', '.') . ' TL tutarındaki ürünler hakkında sipariş öncesi bilgi almak istiyorum.') }}"
                                 target="_blank"
                                 class="w-full bg-green-500 hover:bg-green-600 text-white font-bold text-xs sm:text-sm py-3 px-4 rounded-xl shadow transition-colors flex items-center justify-center gap-2">
                                 <i class="fab fa-whatsapp text-lg"></i>

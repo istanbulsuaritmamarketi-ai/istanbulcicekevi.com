@@ -6,12 +6,19 @@
             <h2 class="text-2xl font-black text-gray-900 tracking-tight">
                 Müşteri Hesabı Oluştur
             </h2>
+            @satisacik
             <p class="text-xs text-gray-500 max-w-sm mx-auto">
                 İstanbul Çiçek Evi'ne katılın, siparişlerinizi ve sevdiklerinize özel çiçek indirimlerinizi kolayca yönetin.
             </p>
+            @else
+            <p class="text-xs text-gray-500 max-w-sm mx-auto">
+                İstanbul Çiçek Evi hesabı oluşturarak profilinizi kolayca yönetin.
+            </p>
+            @endsatisacik
         </div>
 
         <!-- 🎁 Hoş Geldin Kuponu Avantaj Kutusu -->
+        @satisacik
         @php
             $isWelcomeActive = ($settings['welcome_coupon_enabled'] ?? '1') == '1';
             $discountVal = $settings['welcome_coupon_discount'] ?? 150;
@@ -33,6 +40,7 @@
                 </div>
             </div>
         @endif
+        @endsatisacik
 
         @if ($errors->any())
             <div class="p-3 bg-red-50 border border-red-200 text-red-700 rounded-xl text-xs font-bold space-y-1">
@@ -91,10 +99,17 @@
                 </div>
             </div>
 
+            @satisacik
             <button type="submit" 
                     class="w-full bg-gradient-to-r from-rose-600 to-pink-600 hover:from-rose-700 hover:to-pink-700 text-white font-black text-xs py-3.5 px-4 rounded-xl shadow-md transition-all transform active:scale-95 flex items-center justify-center gap-2 cursor-pointer mt-2">
                 <i class="fas fa-user-plus"></i> Hemen Üye Ol &amp; Kuponumu Tanımla
             </button>
+            @else
+            <button type="submit" 
+                    class="w-full bg-gradient-to-r from-rose-600 to-pink-600 hover:from-rose-700 hover:to-pink-700 text-white font-black text-xs py-3.5 px-4 rounded-xl shadow-md transition-all transform active:scale-95 flex items-center justify-center gap-2 cursor-pointer mt-2">
+                <i class="fas fa-user-plus"></i> Hesap Oluştur
+            </button>
+            @endsatisacik
         </form>
 
         <div class="pt-4 border-t border-gray-100 text-center">

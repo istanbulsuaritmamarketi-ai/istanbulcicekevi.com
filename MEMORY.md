@@ -61,7 +61,7 @@
 ### 10. Aşama: CSRF & 419 Page Expired Hatasının Çözülmesi ve Girişin Güvenceye Alınması (4 Ekim 2026)
 - `.env` içinde `SESSION_DRIVER=file` yapılandırıldı, çerez domain parametresi temizlendi.
 - `bootstrap/app.php` içinde 419 hatalarında kullanıcıyı beyaz ekrana düşürmeyen otomatik oturum tazeleme kuralı eklendi.
-- `admin@istanbulcicekevi.com` / `cicek123456` girişi ve `/dashboard` yönetici paneli erişimi uçtan uca test edildi ve doğrulandı (HTTP 200).
+- `admin@istanbulcicekevi.com` / (şifre kaldırıldı; yenisi için: php artisan admin:sifre) girişi ve `/dashboard` yönetici paneli erişimi uçtan uca test edildi ve doğrulandı (HTTP 200).
 
 ### 11. Aşama: Yönetim Paneli Sadeleştirme & Gereksiz Modüllerin Temizlenmesi (4 Ekim 2026)
 - Yönetim paneli sol menüsü (`layouts/navigation.blade.php`) sadeleştirildi; 25+ karmaşık menü yerine sadece 8 temel çiçekçi operasyon menüsü bırakıldı (Panel, Siparişler, Müşteriler, Çiçekler, Kategoriler, Toplu Fiyat, 39 İlçe & Teslimat, Site & WhatsApp Ayarları).
@@ -336,7 +336,7 @@
 * **Web Arayüzü:** [http://istanbul-cicek-evi.test](http://istanbul-cicek-evi.test)
 * **Giriş Sayfası:** [http://istanbul-cicek-evi.test/login](http://istanbul-cicek-evi.test/login)
   * **Yönetici E-Posta:** `admin@istanbulcicekevi.com`
-  * **Yönetici Şifre:** `cicek123456`
+  * **Yönetici Şifre:** (şifre kaldırıldı; yenisi için: php artisan admin:sifre)
 * **Müşteri Portalı:** [http://istanbul-cicek-evi.test/hesabim](http://istanbul-cicek-evi.test/hesabim)
 * **Tasarım Stüdyosu:** [http://istanbul-cicek-evi.test/kendi-cicegini-tasarla](http://istanbul-cicek-evi.test/kendi-cicegini-tasarla)
 * **Toplu Fiyatlandırma:** [http://istanbul-cicek-evi.test/admin/pricing/bulk](http://istanbul-cicek-evi.test/admin/pricing/bulk)

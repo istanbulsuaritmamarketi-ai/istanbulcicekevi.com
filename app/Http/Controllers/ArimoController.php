@@ -6,6 +6,7 @@ use App\Models\Brand;
 use App\Models\Category;
 use App\Models\Product;
 use App\Models\Setting;
+use App\Support\Katalog;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
@@ -43,7 +44,7 @@ class ArimoController extends Controller
      */
     public function ask(Request $request)
     {
-        $message = trim($request->input('message', ''));
+        $message = Str::limit(trim((string) $request->input('message', '')), 1000, '');
         if (empty($message)) {
             return response()->json([
                 'reply' => 'Lütfen su arıtma ile ilgili sormak istediğiniz konuyu yazınız.',
@@ -62,17 +63,33 @@ class ArimoController extends Controller
         if (!empty($geminiKey) && $aiProvider === 'gemini') {
             $llmResponse = $this->askGemini($message, $geminiKey, $settings);
             if ($llmResponse) {
-                return response()->json($llmResponse);
+                return response()->json($this->katalogYaniti($llmResponse));
             }
         } elseif (!empty($openaiKey) && $aiProvider === 'openai') {
             $llmResponse = $this->askOpenAi($message, $openaiKey, $settings);
             if ($llmResponse) {
-                return response()->json($llmResponse);
+                return response()->json($this->katalogYaniti($llmResponse));
             }
         }
 
         // 2. Akıllı Yerel Kural & Ürün Öneri Motoru (Her zaman %100 çalışır)
-        return response()->json($this->smartLocalAssistant($message));
+        return response()->json($this->katalogYaniti($this->smartLocalAssistant($message)));
+    }
+
+    /** Online satış kapalıyken yanıttan fiyat, sipariş ve kampanya sözlerini çıkarır. */
+    private function katalogYaniti(array $yanit): array
+    {
+        if (Katalog::satisAcik()) {
+            return $yanit;
+        }
+
+        $yanit['reply'] = Katalog::cumleler($yanit['reply'], 'Online satışımız şu an kapalı; sitemiz ürün kataloğu olarak hizmet veriyor. Ürünlerin özellikleri, kullanımı ve bakımıyla ilgili sorularınızı yanıtlayabilirim.');
+        if (Katalog::satisSozuVar($yanit['action_text'])) {
+            $yanit['action_url'] = route('products.index');
+            $yanit['action_text'] = 'Ürünleri İncele';
+        }
+
+        return $yanit;
     }
 
     /**
@@ -190,7 +207,7 @@ class ArimoController extends Controller
                 $catalogItems = Product::where('is_active', true)->select('id', 'name', 'price', 'campaign_price')->take(8)->get();
                 $catalogList = $catalogItems->map(function ($p) {
                     $pPrice = number_format($p->campaign_price ?: $p->price, 0, ',', '.') . ' TL';
-                    return "- {$p->name} ({$pPrice})";
+                    return Katalog::satisAcik() ? "- {$p->name} ({$pPrice})" : "- {$p->name}";
                 })->implode("\n");
             } catch (\Throwable $e) {}
 
@@ -204,6 +221,10 @@ Konuşma kuralları:
 
 Mağazamızdaki bazı taze çiçekler ve fiyatlar:
 {$catalogList}";
+
+            if (! Katalog::satisAcik()) {
+                $systemPrompt .= "\n\nÖNEMLİ: Online satış şu an kapalı. Fiyat, indirim, ödeme, teslimat veya montaj sözü verme, sipariş alma. Yalnızca ürünleri tanıt ve soruları yanıtla.";
+            }
 
             // Modeller: Google'ın en güncel Gemini 3 modelleri
             $models = [
@@ -224,8 +245,7 @@ Mağazamızdaki bazı taze çiçekler ve fiyatlar:
             foreach ($models as $model) {
                 $url = "https://generativelanguage.googleapis.com/v1beta/models/{$model}:generateContent?key=" . urlencode($apiKey);
 
-                $response = Http::withoutVerifying()
-                    ->timeout(20)
+                $response = Http::timeout(20)
                     ->withHeaders([
                         'Content-Type' => 'application/json',
                         'x-goog-api-key' => trim($apiKey),
@@ -255,7 +275,7 @@ Mağazamızdaki bazı taze çiçekler ve fiyatlar:
             if (empty($reply)) {
                 try {
                     $listUrl = "https://generativelanguage.googleapis.com/v1beta/models?key=" . urlencode($apiKey);
-                    $listResp = Http::withoutVerifying()->timeout(10)->get($listUrl);
+                    $listResp = Http::timeout(10)->get($listUrl);
                     if ($listResp->successful()) {
                         $available = $listResp->json('models', []);
                         foreach ($available as $av) {
@@ -263,7 +283,7 @@ Mağazamızdaki bazı taze çiçekler ve fiyatlar:
                             if (in_array('generateContent', $methods)) {
                                 $autoModel = str_replace('models/', '', $av['name']);
                                 $autoUrl = "https://generativelanguage.googleapis.com/v1beta/models/{$autoModel}:generateContent?key=" . urlencode($apiKey);
-                                $autoPost = Http::withoutVerifying()->timeout(15)->post($autoUrl, [
+                                $autoPost = Http::timeout(15)->post($autoUrl, [
                                     'contents' => [
                                         ['parts' => [['text' => "{$systemPrompt}\n\nMüşteri Sorusu: {$message}"]]]
                                     ],
@@ -310,7 +330,7 @@ Mağazamızdaki bazı taze çiçekler ve fiyatlar:
     protected function askOpenAi(string $message, string $apiKey, array $settings): ?array
     {
         try {
-            $response = Http::withoutVerifying()->withToken(trim($apiKey))->timeout(15)->post('https://api.openai.com/v1/chat/completions', [
+            $response = Http::withToken(trim($apiKey))->timeout(15)->post('https://api.openai.com/v1/chat/completions', [
                 'model' => 'gpt-4o-mini',
                 'messages' => [
                     ['role' => 'system', 'content' => "Sen Arimo'sun; İstanbul Su Arıtma Marketi'nin uzman yapay zeka asistanısın. Müşteriye en uygun su arıtma cihazı ve filtre tavsiyesini ver."],

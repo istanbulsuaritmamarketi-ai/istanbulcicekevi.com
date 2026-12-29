@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Support\DisAdres;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
@@ -23,6 +24,10 @@ class ArticleScraperService
             'meta_description' => null,
             'source_url' => $url,
         ];
+
+        if (! DisAdres::guvenli($url)) {
+            return ['success' => false, 'message' => 'Yalnızca internetteki http(s) adresleri okunabilir.'];
+        }
 
         try {
             // cURL veya Http Client ile HTML içeriğini çek
@@ -221,6 +226,10 @@ class ArticleScraperService
             $imageData = null;
 
             // 1. cURL ile indirme
+            if (! DisAdres::guvenli($imageUrl)) {
+                return null;
+            }
+
             $ch = curl_init();
             curl_setopt($ch, CURLOPT_URL, $imageUrl);
             curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);

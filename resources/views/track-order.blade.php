@@ -91,7 +91,7 @@
                             <p class="text-sm text-gray-500">
                                 Siparişinizle ilgili yardıma mı ihtiyacınız var?
                             </p>
-                            <a href="https://wa.me/{{ $siteSettings['whatsapp'] ?? '905555555555' }}?text={{ urlencode('Merhaba, ' . $order->order_number . ' numaralı siparişim hakkında destek almak istiyorum. (Kaynak: Sipariş Takip)') }}" target="_blank" class="inline-flex items-center px-6 py-3 bg-green-500 rounded-md font-semibold text-white hover:bg-green-600 transition-colors">
+                            <a href="https://wa.me/{{ \App\Support\Telefon::wa($siteSettings['whatsapp'] ?? '905555555555') }}?text={{ urlencode('Merhaba, ' . $order->order_number . ' numaralı siparişim hakkında destek almak istiyorum. (Kaynak: Sipariş Takip)') }}" target="_blank" class="inline-flex items-center px-6 py-3 bg-green-500 rounded-md font-semibold text-white hover:bg-green-600 transition-colors">
                                 <i class="fab fa-whatsapp text-xl mr-2"></i> WhatsApp Destek
                             </a>
                         </div>

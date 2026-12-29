@@ -32,24 +32,25 @@
                                    class="block w-full h-full relative">
                                     <img src="{{ $hero->image_url }}"
                                          alt="{{ $hero->title ?: 'İstanbul Çiçek Evi' }}"
+                                         @if($idx === 0) fetchpriority="high" decoding="async" @else loading="lazy" decoding="async" @endif
                                          class="w-full h-full object-cover object-center group-hover:scale-[1.02] transition-transform duration-500">
 
                                     @if(!$hero->hide_text_overlay && ($hero->title || $hero->subtitle || $hero->badge_text || $hero->button_text))
                                         <div class="absolute inset-0 bg-gradient-to-r from-slate-950/80 via-slate-950/35 to-transparent flex items-end sm:items-center p-5 sm:p-8 lg:p-10">
                                             <div class="max-w-md space-y-2 sm:space-y-3 text-white">
-                                                @if($hero->badge_text)
+                                                @if($rozet = \App\Support\Katalog::notr($hero->badge_text))
                                                     <span class="inline-flex items-center gap-1.5 bg-[#BDFCE4] text-emerald-950 text-[10px] sm:text-xs font-black px-3 py-1 rounded-full uppercase tracking-wider shadow-xs">
-                                                        {{ $hero->badge_text }}
+                                                        {{ $rozet }}
                                                     </span>
                                                 @endif
-                                                @if($hero->title)
+                                                @if($baslik = \App\Support\Katalog::notr($hero->title, 'Taze Çiçek ve Buket Koleksiyonu'))
                                                     <h1 class="text-xl sm:text-3xl lg:text-4xl font-black leading-tight drop-shadow-sm">
-                                                        {{ $hero->title }}
+                                                        {{ $baslik }}
                                                     </h1>
                                                 @endif
                                                 @if($hero->subtitle)
                                                     <p class="text-xs sm:text-sm text-gray-100/95 font-medium leading-relaxed line-clamp-2">
-                                                        {{ $hero->subtitle }}
+                                                        {{ \App\Support\Katalog::cumleler($hero->subtitle, 'Atölyemizde özenle hazırlanan taze buketler, orkideler ve aranjmanlar.') }}
                                                     </p>
                                                 @endif
                                                 @if($hero->button_text)
@@ -91,14 +92,16 @@
                                 <a href="{{ $sideBanner->link_url ?: route('products.index') }}"
                                    class="group relative rounded-2xl overflow-hidden shadow-sm border border-gray-100 h-[165px] sm:h-[190px] lg:h-[221px] block">
                                     <img src="{{ $sideBanner->image_url }}"
-                                         alt="{{ $sideBanner->title ?: 'Kampanya' }}"
+                                         alt="{{ $sideBanner->title ?: (\App\Support\Katalog::satisAcik() ? 'Kampanya' : 'İstanbul Çiçek Evi') }}"
+                                         loading="lazy"
+                                         decoding="async"
                                          class="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-500">
                                     @if(!$sideBanner->hide_text_overlay && ($sideBanner->title || $sideBanner->subtitle || $sideBanner->badge_text))
                                         <div class="absolute inset-0 bg-gradient-to-l {{ $sideIndex === 0 ? 'from-sky-950/75 via-sky-900/25' : 'from-rose-950/80 via-rose-950/30' }} to-transparent flex items-center justify-end p-5 text-right">
                                             <div class="max-w-[65%] space-y-1 text-white">
-                                                @if($sideBanner->badge_text)
+                                                @if($rozet = \App\Support\Katalog::notr($sideBanner->badge_text))
                                                     <span class="inline-block bg-amber-400 text-slate-950 text-[10px] font-black px-2.5 py-0.5 rounded-full uppercase tracking-wider">
-                                                        {{ $sideBanner->badge_text }}
+                                                        {{ $rozet }}
                                                     </span>
                                                 @endif
                                                 @if($sideBanner->title)
@@ -106,9 +109,9 @@
                                                         {{ $sideBanner->title }}
                                                     </h2>
                                                 @endif
-                                                @if($sideBanner->subtitle)
+                                                @if($altBaslik = \App\Support\Katalog::notr($sideBanner->subtitle))
                                                     <p class="text-[11px] sm:text-xs text-white/90 font-semibold line-clamp-2">
-                                                        {{ $sideBanner->subtitle }}
+                                                        {{ $altBaslik }}
                                                     </p>
                                                 @endif
                                             </div>
@@ -134,18 +137,20 @@
                            class="group relative rounded-2xl overflow-hidden shadow-xs hover:shadow-md border border-gray-100 h-[128px] sm:h-[145px] lg:h-[157px] block transition-all">
                             <img src="{{ $tBanner->image_url }}"
                                  alt="{{ $tBanner->title }}"
+                                 loading="lazy"
+                                 decoding="async"
                                  class="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-500">
                             @if(!$tBanner->hide_text_overlay && ($tBanner->title || $tBanner->subtitle))
                                 <div class="absolute inset-0 bg-gradient-to-l from-black/75 via-black/25 to-transparent flex items-center justify-end px-5 sm:px-6 text-right">
                                     <div class="text-white max-w-[60%]">
-                                        @if($tBanner->badge_text)
-                                            <span class="inline-block text-[10px] font-bold uppercase tracking-wider text-rose-200 mb-0.5">{{ $tBanner->badge_text }}</span>
+                                        @if($rozet = \App\Support\Katalog::notr($tBanner->badge_text))
+                                            <span class="inline-block text-[10px] font-bold uppercase tracking-wider text-rose-200 mb-0.5">{{ $rozet }}</span>
                                         @endif
                                         @if($tBanner->title)
                                             <h3 class="text-lg sm:text-xl font-black tracking-tight drop-shadow-xs">{{ $tBanner->title }}</h3>
                                         @endif
-                                        @if($tBanner->subtitle)
-                                            <p class="text-[11px] text-white/85 font-medium line-clamp-1 mt-0.5">{{ $tBanner->subtitle }}</p>
+                                        @if($altBaslik = \App\Support\Katalog::notr($tBanner->subtitle))
+                                            <p class="text-[11px] text-white/85 font-medium line-clamp-1 mt-0.5">{{ $altBaslik }}</p>
                                         @endif
                                     </div>
                                 </div>
@@ -178,6 +183,7 @@
                                 <img src="{{ $cBanner->image_url }}"
                                      alt="{{ $cBanner->title }}"
                                      loading="lazy"
+                                     decoding="async"
                                      class="w-full h-full object-contain rounded-full">
                             </div>
                             <span class="mt-2 text-[11px] sm:text-xs font-bold text-gray-800 group-hover:text-rose-600 leading-tight line-clamp-2 transition-colors">
@@ -268,6 +274,7 @@
     @endif
 
     <!-- 6. GENİŞ KAMPANYA BANNERI (Admin panelinden istenirse açılabilir) -->
+    @satisacik
     @if(($settings['home_show_wide_banner'] ?? '0') == '1' && $wideBanner)
         <section class="bg-white pb-10 sm:pb-12">
             <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8">
@@ -275,13 +282,15 @@
                    class="group relative rounded-2xl sm:rounded-3xl overflow-hidden shadow-sm border border-gray-200/80 h-[200px] sm:h-[260px] lg:h-[300px] block">
                     <img src="{{ $wideBanner->image_url }}"
                          alt="{{ $wideBanner->title }}"
+                         loading="lazy"
+                         decoding="async"
                          class="w-full h-full object-cover object-center group-hover:scale-[1.02] transition-transform duration-500">
                     @if(!$wideBanner->hide_text_overlay && ($wideBanner->title || $wideBanner->subtitle || $wideBanner->button_text))
                         <div class="absolute inset-0 bg-gradient-to-r from-[#FFF7F5]/95 via-[#FFF7F5]/80 to-transparent flex items-center p-6 sm:p-10 lg:p-14">
                             <div class="max-w-lg space-y-2.5 sm:space-y-3">
-                                @if($wideBanner->badge_text)
+                                @if($rozet = \App\Support\Katalog::notr($wideBanner->badge_text))
                                     <span class="inline-block bg-rose-100 text-rose-700 text-[10px] sm:text-xs font-black px-3 py-1 rounded-full uppercase tracking-wider">
-                                        {{ $wideBanner->badge_text }}
+                                        {{ $rozet }}
                                     </span>
                                 @endif
                                 @if($wideBanner->title)
@@ -307,9 +316,11 @@
             </div>
         </section>
     @endif
+    @endsatisacik
 
     <!-- 7. TESLİMAT REHBERİ & AVANTAJLAR -->
     @if(($settings['home_show_seo_guide'] ?? '1') == '1')
+        @satisacik
         <section class="bg-gray-50 py-12 sm:py-16 border-t border-b border-gray-200">
             <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
                 <div class="bg-white rounded-3xl p-6 sm:p-10 shadow-sm border border-gray-200/80">
@@ -363,6 +374,40 @@
                 </div>
             </div>
         </section>
+        @else
+        <section class="bg-gray-50 py-12 sm:py-16 border-t border-b border-gray-200">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="bg-white rounded-3xl p-6 sm:p-10 shadow-sm border border-gray-200/80">
+                    <div class="max-w-3xl mb-6">
+                        <span class="text-xs font-extrabold text-rose-600 uppercase tracking-widest block mb-1.5">İstanbul Çiçek Evi Atölyesi</span>
+                        <h2 class="text-xl sm:text-3xl font-black text-gray-900 leading-tight">
+                            Özenle Hazırlanan Taze Çiçek Koleksiyonumuz
+                        </h2>
+                    </div>
+
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 text-xs sm:text-sm text-gray-700 leading-relaxed">
+                        <div class="space-y-3">
+                            <h3 class="text-base font-bold text-gray-900 flex items-center gap-2">
+                                <i class="fas fa-spa text-rose-600"></i> Atölyemiz ve Çiçek Seçkimiz
+                            </h3>
+                            <p>
+                                Kırmızı gül buketlerinden çift dallı orkidelere, mevsim çiçeklerinden kutu aranjmanlara kadar tüm tasarımlarımız atölyemizde çiçek tasarımcılarımız tarafından hazırlanır.
+                            </p>
+                        </div>
+
+                        <div class="space-y-3">
+                            <h3 class="text-base font-bold text-gray-900 flex items-center gap-2">
+                                <i class="fas fa-info-circle text-pink-600"></i> Ürünler Hakkında Bilgi
+                            </h3>
+                            <p>
+                                Kataloğumuzda yer alan buketler, saksı bitkileri ve özel tasarım aranjmanlar hakkında detaylı bilgi almak için iletişim kanallarımızdan bize ulaşabilirsiniz.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+        @endsatisacik
     @endif
 
     <!-- 8. SIKÇA SORULAN SORULAR (SSS) -->
@@ -403,17 +448,18 @@
                 ])->values()->all(),
             ];
         @endphp
-        <script type="application/ld+json">{!! json_encode($faqSchema, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_PRETTY_PRINT) !!}</script>
+        <script type="application/ld+json">{!! json_encode($faqSchema, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_PRETTY_PRINT) !!}</script>
     @endif
 
     <!-- 9. SAĞ ALT YÜZEN "TAZE İNDİRİM / GÜNÜN FIRSATI" MİNİ WIDGET (istanbulcicekleri.com stili) -->
+    @satisacik
     @if(($settings['flash_deal_active'] ?? '1') == '1' && isset($topDealProducts) && $topDealProducts->count() > 0)
         @php
             $dealSlides = $topDealProducts->map(fn ($p) => [
                 'name' => $p->name,
                 'price' => number_format($p->effective_price, 0, ',', '.') . ' TL',
                 'old_price' => ($p->campaign_price && $p->campaign_price < $p->price) ? number_format($p->price, 0, ',', '.') . ' TL' : null,
-                'image' => $p->image_url,
+                'image' => $p->card_image_url,
                 'url' => route('product.show', $p->slug),
             ])->values()->all();
         @endphp
@@ -484,4 +530,5 @@
             </div>
         </div>
     @endif
+    @endsatisacik
 </x-frontend-layout>

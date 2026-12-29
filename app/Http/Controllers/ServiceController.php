@@ -14,14 +14,16 @@ class ServiceController extends Controller
 
     public function store(\Illuminate\Http\Request $request)
     {
-        $request->validate([
+        $data = $request->validate([
             'customer_name' => 'required|string|max:255',
             'customer_phone' => 'required|string|max:20',
             'region_id' => 'required|exists:regions,id',
-            'address' => 'required|string',
-            'service_type' => 'required|string',
+            'address' => 'required|string|max:500',
+            'service_type' => 'required|string|max:255',
+            'device_info' => 'nullable|string|max:255',
+            'issue_description' => 'nullable|string|max:3000',
             'preferred_date' => 'required|date|after_or_equal:tomorrow',
-            'preferred_time' => 'required|string',
+            'preferred_time' => 'required|string|max:100',
             'image' => 'nullable|image|max:2048'
         ]);
 
@@ -36,7 +38,7 @@ class ServiceController extends Controller
             ]
         );
 
-        $data = $request->except('image');
+        unset($data['image']);
         $data['customer_id'] = $customer->id;
         
         if ($request->hasFile('image')) {

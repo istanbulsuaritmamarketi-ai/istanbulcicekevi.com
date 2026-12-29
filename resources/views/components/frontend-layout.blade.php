@@ -23,6 +23,15 @@
         $ogImage = $image ?? (!empty($siteSettings['logo']) ? asset('storage/' . $siteSettings['logo']) : asset('images/logo.png'));
     @endphp
 
+    @php
+        // Bileşene {{ }} ile gelen başlık zaten kaçışlıdır; aşağıda ikinci kez kaçışlanmasın.
+        [$pageTitle, $pageDescription] = array_map(
+            fn ($metin) => html_entity_decode((string) $metin, ENT_QUOTES | ENT_HTML5, 'UTF-8'),
+            [$pageTitle, $pageDescription]
+        );
+        $pageTitle = \App\Support\Katalog::baslik($pageTitle);
+        $pageDescription = \App\Support\Katalog::aciklama($pageDescription);
+    @endphp
     <title>{{ $pageTitle }}</title>
     <meta name="description" content="{{ $pageDescription }}">
     <meta name="keywords" content="{{ $pageKeywords }}">
@@ -64,13 +73,12 @@
         <meta name="msvalidate.01" content="{{ $siteSettings['bing_verification'] }}">
     @endif
 
-    <!-- Fonts & Icons (0 Render-Blocking & Yerel Ultra Hızlı Türkçe Uyumlu Fontlar) -->
+    <!-- Fonts & Icons (4 kritik ağırlık preload + 0 Render-Blocking) -->
     <link rel="preload" href="/fonts/figtree-latin-400.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="/fonts/figtree-latin-ext-400.woff2" as="font" type="font/woff2" crossorigin>
-    <link rel="preload" href="/fonts/figtree-latin-600.woff2" as="font" type="font/woff2" crossorigin>
-    <link rel="preload" href="/fonts/figtree-latin-ext-600.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="/fonts/figtree-latin-700.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="/fonts/figtree-latin-ext-700.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
     
     <!-- FontAwesome 6 (Gecikmeli Yükleme - 0 Unused CSS Kilitlenmesi) -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" media="print" onload="this.media='all'">
@@ -83,46 +91,63 @@
     <!-- Scripts & Minified Styles -->
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 
-    <!-- Google Analytics (GA4) -->
-    @if(!empty($siteSettings['google_analytics_id']))
-        <script async src="https://www.googletagmanager.com/gtag/js?id={{ $siteSettings['google_analytics_id'] }}"></script>
+    <x-cerez-izni />
+    <!-- Gecikmeli Analitik & Piksel Yükleyici (İlk Etkileşim veya 3sn sonra — LCP/FCP Kilitlenmez) -->
+    @if(!empty($siteSettings['google_analytics_id']) || !empty($siteSettings['meta_pixel_id']))
         <script>
-            window.dataLayer = window.dataLayer || [];
-            function gtag(){dataLayer.push(arguments);}
-            gtag('js', new Date());
-            gtag('config', '{{ $siteSettings['google_analytics_id'] }}');
+            (function () {
+                var loaded = false;
+                function loadScript(src) {
+                    var s = document.createElement('script');
+                    s.async = true;
+                    s.src = src;
+                    document.head.appendChild(s);
+                }
+                function bootAnalytics() {
+                    if (loaded || !window.cerezIzni()) return;
+                    loaded = true;
+                    @if(!empty($siteSettings['google_analytics_id']))
+                        window.dataLayer = window.dataLayer || [];
+                        window.gtag = function(){dataLayer.push(arguments);};
+                        gtag('js', new Date());
+                        gtag('config', '{{ $siteSettings['google_analytics_id'] }}');
+                        loadScript('https://www.googletagmanager.com/gtag/js?id={{ $siteSettings['google_analytics_id'] }}');
+                    @endif
+                    @if(!empty($siteSettings['meta_pixel_id']))
+                        !function(f,b,e,v,n,t,s)
+                        {if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+                        n.callMethod.apply(n,arguments):n.queue.push(arguments)};
+                        if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
+                        n.queue=[];t=b.createElement(e);t.async=!0;
+                        t.src=v;s=b.getElementsByTagName(e)[0];
+                        s.parentNode.insertBefore(t,s)}(window, document,'script',
+                        'https://connect.facebook.net/en_US/fbevents.js');
+                        fbq('init', '{{ $siteSettings['meta_pixel_id'] }}');
+                        fbq('track', 'PageView');
+                    @endif
+                }
+                ['pointerdown', 'keydown', 'scroll', 'touchstart'].forEach(function (ev) {
+                    window.addEventListener(ev, bootAnalytics, { once: true, passive: true });
+                });
+                window.addEventListener('load', function () {
+                    setTimeout(bootAnalytics, 3000);
+                });
+                window.addEventListener('cerez-kabul', bootAnalytics);
+            })();
         </script>
-    @endif
-
-    <!-- Meta Pixel Code -->
-    @if(!empty($siteSettings['meta_pixel_id']))
-        <script>
-            !function(f,b,e,v,n,t,s)
-            {if(f.fbq)return;n=f.fbq=function(){n.callMethod?
-            n.callMethod.apply(n,arguments):n.queue.push(arguments)};
-            if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
-            n.queue=[];t=b.createElement(e);t.async=!0;
-            t.src=v;s=b.getElementsByTagName(e)[0];
-            s.parentNode.insertBefore(t,s)}(window, document,'script',
-            'https://connect.facebook.net/en_US/fbevents.js');
-            fbq('init', '{{ $siteSettings['meta_pixel_id'] }}');
-            fbq('track', 'PageView');
-        </script>
-        <noscript><img height="1" width="1" class="hidden"
-            src="https://www.facebook.com/tr?id={{ $siteSettings['meta_pixel_id'] }}&ev=PageView&noscript=1"
-        /></noscript>
     @endif
 
     <!-- Özel Header Scriptleri -->
     @if(!empty($siteSettings['header_scripts']))
-        {!! $siteSettings['header_scripts'] !!}
+        {!! \App\Support\CerezIzni::bagla($siteSettings['header_scripts']) !!}
     @endif
 </head>
 <body class="font-sans antialiased text-gray-900 bg-white flex flex-col min-h-screen overflow-x-hidden w-full max-w-full">
     @if(!empty($siteSettings['body_scripts']))
-        {!! $siteSettings['body_scripts'] !!}
+        {!! \App\Support\CerezIzni::bagla($siteSettings['body_scripts']) !!}
     @endif
 
+    @satisacik
     @if(($siteSettings['top_bar_active'] ?? '1') == '1')
         @php
             $topBarBg = $siteSettings['top_bar_bg_color'] ?? '#BDFCE4';
@@ -142,6 +167,9 @@
             </div>
         </div>
     @endif
+    @else
+    <x-katalog-serit />
+    @endsatisacik
 
     <!-- Header (Ana Menü) -->
     <header class="bg-white shadow-xs sticky top-0 z-40" x-data="{ mobileOpen: false }">
@@ -163,8 +191,8 @@
                 <div class="hidden md:flex flex-1 max-w-xl mx-2 lg:mx-6">
                     <form action="{{ route('products.index') }}" method="GET" class="w-full relative group">
                         <input type="text" name="search" value="{{ request('search') }}"
-                            placeholder="Ürün veya kategori arayın... (Kırmızı Gül, Orkide, Ayçiçeği...)"
-                            style="padding-left: 3.25rem !important; padding-right: 7.25rem !important;"
+                            placeholder="Çiçek arayın..." aria-label="Çiçek veya kategori arayın"
+                            style="padding-left: 2.75rem !important; padding-right: 5.25rem !important;"
                             class="header-search-input w-full pl-14 pr-28 py-2.5 rounded-full border border-gray-200 bg-gray-50/90 hover:bg-white text-sm font-medium shadow-2xs focus:bg-white focus:outline-none focus:ring-2 focus:ring-rose-500/30 focus:border-rose-500 transition-all">
                         <div class="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400 group-focus-within:text-rose-600 transition-colors pointer-events-none flex items-center justify-center w-6 h-6">
                             <i class="fas fa-search text-base"></i>
@@ -212,6 +240,7 @@
                                         <a href="{{ route('customer.account') }}" class="flex items-center gap-2.5 px-4 py-2 text-xs font-bold text-gray-700 hover:bg-rose-50 hover:text-rose-600 transition-colors">
                                             <i class="fas fa-id-card text-rose-500 w-4 text-center"></i> Hesabım &amp; Profil
                                         </a>
+                                        @satisacik
                                         <a href="{{ route('cart.index') }}" class="flex items-center justify-between px-4 py-2 text-xs font-bold text-gray-700 hover:bg-rose-50 hover:text-rose-600 transition-colors">
                                             <span class="flex items-center gap-2.5">
                                                 <i class="fas fa-shopping-cart text-rose-500 w-4 text-center"></i> Aktif Sepetim
@@ -221,12 +250,15 @@
                                                 <span class="bg-rose-600 text-white text-[10px] font-black px-2 py-0.5 rounded-full">{{ $headerCartQty }}</span>
                                             @endif
                                         </a>
+                                        @endsatisacik
                                         <a href="{{ route('customer.account') }}#siparislerim" class="flex items-center gap-2.5 px-4 py-2 text-xs font-bold text-gray-700 hover:bg-rose-50 hover:text-rose-600 transition-colors">
                                             <i class="fas fa-box text-rose-500 w-4 text-center"></i> Siparişlerim &amp; Takip
                                         </a>
+                                        @satisacik
                                         <a href="{{ route('customer.account') }}#kuponlarim" class="flex items-center gap-2.5 px-4 py-2 text-xs font-bold text-gray-700 hover:bg-rose-50 hover:text-rose-600 transition-colors">
                                             <i class="fas fa-ticket-alt text-amber-500 w-4 text-center"></i> İndirim Kuponlarım
                                         </a>
+                                        @endsatisacik
                                     </div>
 
                                     <div class="pt-1 border-t border-gray-100">
@@ -264,6 +296,7 @@
                     </a>
 
                     <!-- Sepet İkonu -->
+                    @satisacik
                     <a href="{{ route('cart.index') }}" aria-label="Alışveriş Sepetim" title="Alışveriş Sepeti" 
                        class="relative p-2 sm:p-3 bg-gray-50 hover:bg-rose-50 text-gray-700 hover:text-rose-600 rounded-full border border-gray-200 transition-all flex items-center justify-center">
                         <i class="fas fa-shopping-cart text-sm sm:text-lg"></i>
@@ -272,6 +305,7 @@
                             <span class="absolute -top-1 -right-1 inline-flex items-center justify-center px-1.5 py-0.5 text-[10px] font-black text-white bg-rose-600 rounded-full shadow-xs">{{ $cartCount }}</span>
                         @endif
                     </a>
+                    @endsatisacik
 
                     <!-- 3 Çizgi Menü Butonu (Hem Masaüstü Hem Mobil) -->
                     <button type="button" @click="mobileOpen = !mobileOpen"
@@ -287,7 +321,9 @@
         <!-- 2. KATEGORİLER (Zarif, Şık & Dengeli Menü) -->
         <nav class="border-t border-b border-gray-100 bg-white/95 backdrop-blur-md shadow-2xs overflow-hidden w-full">
             <div class="max-w-7xl mx-auto px-2.5 sm:px-6 lg:px-8">
-                <div class="flex items-center justify-start md:justify-center gap-1.5 sm:gap-3 md:gap-5 lg:gap-7 overflow-x-auto no-scrollbar py-2 sm:py-2.5 scroll-smooth" style="overscroll-behavior-x: contain; -webkit-overflow-scrolling: touch;">
+                <div class="overflow-x-auto no-scrollbar py-2 sm:py-2.5 scroll-smooth" style="overscroll-behavior-x: contain; -webkit-overflow-scrolling: touch;">
+                    {{-- Ortalı ama taşınca baştan kaydırılabilir: ilk kategori kesilmez. --}}
+                    <div class="flex items-center w-max mx-auto gap-1.5 sm:gap-2 xl:gap-3">
                     @php
                         $allHeaderCategories = \App\Models\Category::where('is_active', true)->orderBy('sort_order')->get();
                     @endphp
@@ -297,6 +333,7 @@
                             {{ $cat->name }}
                         </a>
                     @endforeach
+                    </div>
                 </div>
             </div>
         </nav>
@@ -347,6 +384,7 @@
                                         <i class="fas fa-shield-alt text-amber-400 mr-1"></i> Panel
                                     </a>
                                 @endif
+                                @satisacik
                                 <a href="{{ route('cart.index') }}" class="px-3 py-1.5 bg-white hover:bg-rose-100 text-rose-800 border border-rose-300 rounded-xl text-xs font-black transition-all flex items-center gap-1.5">
                                     <i class="fas fa-shopping-cart text-rose-600"></i> Sepetim
                                     @php $drawerCartQty = count(session()->get('cart', [])); @endphp
@@ -357,6 +395,11 @@
                                 <a href="{{ route('customer.account') }}" class="px-3.5 py-1.5 bg-rose-600 hover:bg-rose-700 text-white rounded-xl text-xs font-black transition-all shadow-xs flex items-center gap-1.5">
                                     <i class="fas fa-ticket-alt"></i> Hesabım &amp; Kuponlarım
                                 </a>
+                                @else
+                                <a href="{{ route('customer.account') }}" class="px-3.5 py-1.5 bg-rose-600 hover:bg-rose-700 text-white rounded-xl text-xs font-black transition-all shadow-xs flex items-center gap-1.5">
+                                    <i class="fas fa-user"></i> Hesabım
+                                </a>
+                                @endsatisacik
                                 <form method="POST" action="{{ route('logout') }}" class="inline">
                                     @csrf
                                     <button type="submit" class="px-3 py-1.5 bg-white hover:bg-rose-100 text-rose-700 border border-rose-300 rounded-xl text-xs font-black transition-all cursor-pointer" title="Çıkış Yap">
@@ -369,7 +412,11 @@
                         <div class="p-4 rounded-2xl bg-gradient-to-r from-rose-50/70 to-pink-50/50 border border-rose-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                             <div>
                                 <div class="font-black text-sm text-gray-900">🌸 İstanbul Çiçek Evi'ne Hoş Geldiniz</div>
+                                @satisacik
                                 <div class="text-xs text-gray-500 mt-0.5">Siparişlerinizi takip etmek ve indirim kuponlarınızı kullanmak için giriş yapın.</div>
+                                @else
+                                <div class="text-xs text-gray-500 mt-0.5">Hesabınıza erişmek ve geçmiş siparişlerinizi takip etmek için giriş yapın.</div>
+                                @endsatisacik
                             </div>
                             <div class="flex items-center gap-2">
                                 <a href="{{ route('login') }}" class="px-4 py-2 bg-white hover:bg-rose-50 text-gray-800 hover:text-rose-600 border border-gray-200 rounded-xl text-xs font-black transition-all shadow-2xs">
@@ -408,9 +455,15 @@
 
                 <!-- Alt Hızlı Menü Bağlantıları -->
                 <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 pt-4 border-t border-gray-100 text-sm font-bold text-gray-700">
+                    @satisacik
                     <a href="{{ route('districts.index') }}" class="p-2.5 rounded-xl hover:bg-rose-50 hover:text-rose-600 transition-colors flex items-center gap-2">
                         <i class="fas fa-map-marker-alt text-rose-500"></i> 39 İlçe Teslimat
                     </a>
+                    @else
+                    <a href="{{ route('districts.index') }}" class="p-2.5 rounded-xl hover:bg-rose-50 hover:text-rose-600 transition-colors flex items-center gap-2">
+                        <i class="fas fa-map-marker-alt text-rose-500"></i> İstanbul 39 İlçe
+                    </a>
+                    @endsatisacik
                     <a href="{{ route('blog.index') }}" class="p-2.5 rounded-xl hover:bg-rose-50 hover:text-rose-600 transition-colors flex items-center gap-2">
                         <i class="fas fa-book-open text-rose-500"></i> Çiçek Rehberi &amp; Blog
                     </a>
@@ -438,7 +491,11 @@
                     @else
                         <img src="{{ asset('images/logo-white.svg') }}?v={{ @filemtime(public_path('images/logo-white.svg')) ?: 20261009 }}" alt="İstanbul Çiçek Evi" class="h-9 mb-4 object-contain">
                     @endif
+                    @satisacik
                     <p class="text-gray-400 text-sm leading-relaxed">İstanbul'un her köşesine en taze çiçekler, özenle hazırlanan tasarım buketler ve kişiye özel kart notları ile aynı gün teslimat garantisi.</p>
+                    @else
+                    <p class="text-gray-400 text-sm leading-relaxed">İstanbul Çiçek Evi atölyesinde özenle hazırlanan taze çiçekler, tasarım buketler ve bitki koleksiyonlarımızı inceleyebilirsiniz.</p>
+                    @endsatisacik
 
                     <!-- Social Media -->
                     <div class="flex gap-3 mt-6">
@@ -448,9 +505,15 @@
                         <a href="{{ $siteSettings['instagram'] ?? '#' }}" target="_blank" aria-label="Instagram Sayfamız" title="Instagram" class="w-10 h-10 bg-gradient-to-br from-purple-600 to-pink-500 hover:from-purple-700 hover:to-pink-600 rounded-full flex items-center justify-center transition-colors">
                             <i class="fab fa-instagram text-white"></i>
                         </a>
-                        <a href="https://wa.me/{{ $siteSettings['whatsapp'] ?? '905555555555' }}" target="_blank" aria-label="WhatsApp Destek Hattı" title="WhatsApp" class="w-10 h-10 bg-green-600 hover:bg-green-500 rounded-full flex items-center justify-center transition-colors">
+                        @satisacik
+                        <a href="https://wa.me/{{ \App\Support\Telefon::wa($siteSettings['whatsapp'] ?? '905555555555') }}" target="_blank" aria-label="WhatsApp Destek Hattı" title="WhatsApp" class="w-10 h-10 bg-green-600 hover:bg-green-500 rounded-full flex items-center justify-center transition-colors">
                             <i class="fab fa-whatsapp text-white"></i>
                         </a>
+                        @else
+                        <a href="https://wa.me/{{ \App\Support\Telefon::wa($siteSettings['whatsapp'] ?? '905555555555') }}?text={{ rawurlencode('Merhaba, ürünleriniz hakkında bilgi almak istiyorum.') }}" target="_blank" aria-label="WhatsApp Bilgi Hattı" title="WhatsApp Bilgi Hattı" class="w-10 h-10 bg-green-600 hover:bg-green-500 rounded-full flex items-center justify-center transition-colors">
+                            <i class="fab fa-whatsapp text-white"></i>
+                        </a>
+                        @endsatisacik
                     </div>
                 </div>
 
@@ -459,7 +522,11 @@
                     <h3 class="text-sm font-bold uppercase tracking-widest text-gray-300 mb-5">Hızlı Linkler</h3>
                     <ul class="space-y-3 text-sm">
                         <li><a href="{{ route('home') }}" class="text-gray-300 hover:text-white transition-colors flex items-center gap-2"><i class="fas fa-chevron-right text-xs text-rose-500"></i> Ana Sayfa</a></li>
+                        @satisacik
                         <li><a href="{{ route('districts.index') }}" class="text-gray-300 hover:text-white transition-colors flex items-center gap-2"><i class="fas fa-chevron-right text-xs text-rose-500"></i> Çiçek Gönderim Bölgeleri (39 İlçe)</a></li>
+                        @else
+                        <li><a href="{{ route('districts.index') }}" class="text-gray-300 hover:text-white transition-colors flex items-center gap-2"><i class="fas fa-chevron-right text-xs text-rose-500"></i> İstanbul 39 İlçe Rehberi</a></li>
+                        @endsatisacik
                         <li><a href="{{ route('order.track') }}" class="text-gray-300 hover:text-white transition-colors flex items-center gap-2"><i class="fas fa-chevron-right text-xs text-rose-500"></i> Çiçek Sipariş Takibi</a></li>
                         <li><a href="{{ route('arimo') }}" class="text-gray-300 hover:text-white transition-colors flex items-center gap-2"><i class="fas fa-chevron-right text-xs text-rose-500"></i> Flora AI Çiçek &amp; Not Asistanı</a></li>
                         <li><a href="{{ route('blog.index') }}" class="text-gray-300 hover:text-white transition-colors flex items-center gap-2"><i class="fas fa-chevron-right text-xs text-rose-500"></i> Çiçek Bakım Rehberi</a></li>
@@ -472,10 +539,15 @@
                 <div>
                     <h3 class="text-sm font-bold uppercase tracking-widest text-gray-300 mb-5">Kurumsal &amp; Hukuki</h3>
                     <ul class="space-y-3 text-sm">
+                        @satisacik
                         <li><a href="{{ route('legal.distance_sales') }}" class="text-gray-300 hover:text-white transition-colors flex items-center gap-2"><i class="fas fa-chevron-right text-xs text-rose-500"></i> Mesafeli Satış Sözleşmesi</a></li>
                         <li><a href="{{ route('legal.pre_information') }}" class="text-gray-300 hover:text-white transition-colors flex items-center gap-2"><i class="fas fa-chevron-right text-xs text-rose-500"></i> Ön Bilgilendirme Formu</a></li>
+                        @endsatisacik
                         <li><a href="{{ route('legal.kvkk') }}" class="text-gray-300 hover:text-white transition-colors flex items-center gap-2"><i class="fas fa-chevron-right text-xs text-rose-500"></i> KVKK &amp; Çerez Politikası</a></li>
+                        <li><button type="button" onclick="window.dispatchEvent(new Event('cerez-ayar'))" class="text-gray-300 hover:text-white transition-colors flex items-center gap-2"><i class="fas fa-chevron-right text-xs text-rose-500"></i> Çerez Tercihleri</button></li>
+                        @satisacik
                         <li><a href="{{ route('legal.delivery_returns') }}" class="text-gray-300 hover:text-white transition-colors flex items-center gap-2"><i class="fas fa-chevron-right text-xs text-rose-500"></i> Teslimat &amp; İade Şartları</a></li>
+                        @endsatisacik
                         @php
                             $excludedLegalSlugs = [
                                 'mesafeli-satis-sozlesmesi',
@@ -501,7 +573,11 @@
 
                 <!-- Col 4: İletişim -->
                 <div>
+                    @satisacik
                     <h3 class="text-sm font-bold uppercase tracking-widest text-gray-300 mb-5">İletişim &amp; Sipariş Hattı</h3>
+                    @else
+                    <h3 class="text-sm font-bold uppercase tracking-widest text-gray-300 mb-5">İletişim</h3>
+                    @endsatisacik
                     <ul class="space-y-4 text-sm">
                         @if(!empty($siteSettings['phone']))
                         <li>
@@ -532,10 +608,19 @@
             </div>
 
             <!-- SEO Popüler Aramalar & Anahtar Kelime Bulutu (Google Bot & Kullanıcı Hızlı Arama) -->
+            @satisacik
             @php
                 $rawFooterTags = $siteSettings['seo_footer_tags'] ?? 'istanbul çiçek siparişi, aynı gün çiçek teslimatı, gül buketi, orkide siparişi, sevgiliye çiçek, doğum günü çiçeği, kadıköy çiçekçi, beşiktaş çiçekçi, üsküdar çiçekçi, nişantaşı çiçekçi, şakayık buketi, teraryum, saksı bitkisi, kutuda güller, tasarım aranjman, düğün çelengi';
                 $footerTags = array_filter(array_map('trim', explode(',', $rawFooterTags)));
             @endphp
+            @else
+            @php
+                $rawFooterTags = $siteSettings['seo_footer_tags'] ?? 'istanbul çiçekçi, gül buketi, orkide çeşitleri, sevgiliye çiçek, doğum günü çiçeği, kadıköy çiçekçi, beşiktaş çiçekçi, üsküdar çiçekçi, nişantaşı çiçekçi, şakayık buketi, teraryum, saksı bitkisi, kutuda güller, tasarım aranjman, düğün çelengi';
+                $footerTags = array_filter(array_map('trim', explode(',', $rawFooterTags)), function ($tag) {
+                    return $tag !== '' && !preg_match('/(sipari|fiyat|indirim|kampanya|ucuz|ödeme|teslimat|kargo)/iu', $tag);
+                });
+            @endphp
+            @endsatisacik
             @if(count($footerTags) > 0)
                 <div class="border-t border-gray-800/80 pt-8 pb-4 mb-6">
                     <h4 class="text-xs font-bold uppercase tracking-widest text-gray-300 mb-3 flex items-center gap-2">
@@ -557,6 +642,7 @@
                 <span>&copy; {{ date('Y') }} {{ $siteSettings['company_name'] ?? 'İstanbul Çiçek Evi' }}. Tüm hakları saklıdır.</span>
 
                 <!-- PayTR & Güvenli Ödeme Kart Rozetleri -->
+                @satisacik
                 <div class="flex flex-wrap items-center justify-center gap-2 text-[10px] font-black tracking-wider">
                     <span class="px-2.5 py-1 rounded bg-white text-[#1A1F71] shadow-2xs">VISA</span>
                     <span class="px-2.5 py-1 rounded bg-white text-gray-900 shadow-2xs inline-flex items-center gap-1">
@@ -570,7 +656,9 @@
                         <span>PayTR 256-Bit SSL Güvenli Ödeme</span>
                     </span>
                 </div>
+                @endsatisacik
 
+                @satisacik
                 <div class="flex gap-1 items-center text-gray-300 font-medium text-xs">
                     <i class="fas fa-heart text-rose-400 mr-1"></i>
                     Taze Çiçek Garantisi
@@ -578,6 +666,12 @@
                     <i class="fas fa-truck text-rose-400 mr-1"></i>
                     Aynı Gün Teslimat
                 </div>
+                @else
+                <div class="flex gap-1 items-center text-gray-300 font-medium text-xs">
+                    <i class="fas fa-spa text-rose-400 mr-1"></i>
+                    İstanbul Çiçek Evi Atölyesi
+                </div>
+                @endsatisacik
             </div>
         </div>
     </footer>
@@ -586,6 +680,7 @@
     @if(!request()->routeIs('arimo'))
         <div x-data="{ showTopBtn: false }" 
              @scroll.window="showTopBtn = (window.pageYOffset > 350)"
+             data-yuzen
              class="fixed bottom-4 right-3 sm:bottom-6 sm:right-6 flex flex-col space-y-2.5 sm:space-y-3 z-50">
             
             <!-- 🚀 En Üste Çık Butonu (Aşağı kaydırınca görünür) -->
@@ -623,7 +718,7 @@
 
     <!-- 🌸 FLORA YAPAY ZEKA ÇİÇEK & KART DANIŞMANI BUTONU -->
     @if(!request()->routeIs('arimo'))
-        <div class="fixed bottom-4 left-3 sm:bottom-6 sm:left-6 z-40">
+        <div data-yuzen class="fixed bottom-4 left-3 sm:bottom-6 sm:left-6 z-40">
             <a href="{{ url('/arimo') }}" 
                aria-label="Flora Yapay Zeka Çiçek & Kart Danışmanı" 
                title="Flora AI Çiçek Danışmanı"

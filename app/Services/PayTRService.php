@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Models\Order;
 use App\Models\Setting;
+use App\Support\SiparisErisimi;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
@@ -154,8 +155,8 @@ class PayTRService
 
         $userBasket = base64_encode(json_encode($basketItems, JSON_UNESCAPED_UNICODE));
 
-        $merchantOkUrl = route('cart.success', $order->order_number);
-        $merchantFailUrl = route('paytr.fail', $order->order_number);
+        $merchantOkUrl = route('cart.success', ['order' => $order->order_number, 't' => SiparisErisimi::anahtar($order)]);
+        $merchantFailUrl = route('paytr.fail', ['order' => $order->order_number, 't' => SiparisErisimi::anahtar($order)]);
 
         $maxInstallment = (int) ($this->settings['paytr_max_installment'] ?? 12);
         $noInstallment = $maxInstallment === 0 ? 1 : 0;

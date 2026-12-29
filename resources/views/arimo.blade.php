@@ -28,13 +28,23 @@
                 </div>
 
                 <div class="flex items-center gap-2">
-                    <a href="https://wa.me/{{ $siteSettings['whatsapp'] ?? '905013798236' }}?text=Merhaba,%20Flora%20asistan%C4%B1n%C4%B1zdan%20destek%20ald%C4%B1m.%20Canl%C4%B1%20uzmanla%20g%C3%B6r%C3%BC%C5%9Fmek%20istiyorum." 
+                    @satisacik
+                    <a href="https://wa.me/{{ \App\Support\Telefon::wa($siteSettings['whatsapp'] ?? '905013798236') }}?text=Merhaba,%20Flora%20asistan%C4%B1n%C4%B1zdan%20destek%20ald%C4%B1m.%20Canl%C4%B1%20uzmanla%20g%C3%B6r%C3%BC%C5%9Fmek%20istiyorum." 
                        target="_blank" 
                        class="flex items-center gap-1.5 px-3 sm:px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white font-bold text-xs shadow transition-all">
                         <i class="fab fa-whatsapp text-sm sm:text-base"></i> 
                         <span class="hidden sm:inline">Canlı Çiçekçiye Bağlan</span>
                         <span class="sm:hidden">WhatsApp</span>
                     </a>
+                    @else
+                    <a href="https://wa.me/{{ \App\Support\Telefon::wa($siteSettings['whatsapp'] ?? '905013798236') }}?text=Merhaba,%20%C3%BCr%C3%BCnleriniz%20hakk%C4%B1nda%20bilgi%20almak%20istiyorum." 
+                       target="_blank" 
+                       class="flex items-center gap-1.5 px-3 sm:px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white font-bold text-xs shadow transition-all">
+                        <i class="fab fa-whatsapp text-sm sm:text-base"></i> 
+                        <span class="hidden sm:inline">WhatsApp Bilgi Hattı</span>
+                        <span class="sm:hidden">WhatsApp</span>
+                    </a>
+                    @endsatisacik
                 </div>
             </div>
 
@@ -107,12 +117,14 @@
                                     <div class="prose prose-xs sm:prose-sm max-w-none text-gray-800" x-html="item.text"></div>
 
                                     <!-- Aksiyon Butonu -->
+                                    @satisacik
                                     <div x-show="item.action_url" class="mt-3 pt-3 border-t border-gray-100 flex items-center gap-2">
                                         <a :href="item.action_url" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-bold text-xs shadow transition-all">
                                             <span x-text="item.action_text || 'İncele'"></span>
                                             <i class="fas fa-chevron-right text-[10px]"></i>
                                         </a>
                                     </div>
+                                    @endsatisacik
                                 </div>
 
                                 <!-- Önerilen Çiçek Kartları -->
@@ -127,12 +139,14 @@
                                             </template>
                                             <div class="flex-1 min-w-0">
                                                 <h4 class="text-xs font-bold text-gray-900 truncate" x-text="prod.name"></h4>
+                                                @satisacik
                                                 <div class="flex items-center gap-2 mt-0.5">
                                                     <span class="text-xs font-black text-rose-600" x-text="prod.campaign_price || prod.price"></span>
                                                     <template x-if="prod.campaign_price">
                                                         <span class="text-[10px] text-gray-400 line-through" x-text="prod.price"></span>
                                                     </template>
                                                 </div>
+                                                @endsatisacik
                                                 <a :href="prod.url" class="text-[11px] font-bold text-rose-600 hover:text-rose-800 mt-1 inline-flex items-center gap-1">
                                                     Çiçeği İncele <i class="fas fa-arrow-right text-[8px]"></i>
                                                 </a>
@@ -209,7 +223,10 @@
                         });
 
                         const data = await res.json();
-                        let formattedReply = (data.reply || '')
+                        // Yanıt metin olarak gelir; içindeki olası HTML etkisizleştirilip yalnızca kalın yazı ve satır biçimlenir.
+                        const kap = document.createElement('div');
+                        kap.textContent = data.reply || '';
+                        let formattedReply = kap.innerHTML
                             .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
                             .replace(/\n\n/g, '<br><br>')
                             .replace(/\n/g, '<br>');

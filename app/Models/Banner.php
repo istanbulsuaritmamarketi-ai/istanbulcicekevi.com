@@ -58,20 +58,7 @@ class Banner extends Model
 
     public function getImageUrlAttribute(): string
     {
-        if (!$this->image_path) {
-            return asset('images/logo.png');
-        }
-        if (str_starts_with($this->image_path, 'http://') || str_starts_with($this->image_path, 'https://')) {
-            return $this->image_path;
-        }
-        $trimmed = ltrim($this->image_path, '/');
-        if (str_starts_with($trimmed, 'storage/') || str_starts_with($trimmed, 'images/')) {
-            return asset($trimmed);
-        }
-        if (file_exists(public_path('images/' . $trimmed))) {
-            return asset('images/' . $trimmed);
-        }
-        return asset('storage/' . $trimmed);
+        return \App\Support\MediaUrl::resolve($this->image_path);
     }
 
     public function getPlacementLabelAttribute(): string

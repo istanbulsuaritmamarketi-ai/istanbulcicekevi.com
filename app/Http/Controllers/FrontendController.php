@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\ContactMessage;
 use Illuminate\Http\Request;
 
 class FrontendController extends Controller
@@ -9,7 +10,10 @@ class FrontendController extends Controller
     public function category($slug)
     {
         $category = \App\Models\Category::where('slug', $slug)->where('is_active', true)->firstOrFail();
-        $products = $category->products()->where('is_active', true)->latest()->paginate(12);
+        $products = $category->products()->where('is_active', true)
+            ->withCount('approvedReviews as approved_reviews_count')
+            ->withAvg('approvedReviews as approved_reviews_avg', 'rating')
+            ->latest()->paginate(12);
 
         return view('category', compact('category', 'products'));
     }
@@ -66,13 +70,12 @@ class FrontendController extends Controller
 
     public function storeContact(Request $request)
     {
-        $request->validate([
+        ContactMessage::create($request->validate([
             'name' => 'required|string|max:255',
             'phone' => 'required|string|max:255',
-            'message' => 'required|string'
-        ]);
-
-        \App\Models\ContactMessage::create($request->all());
+            'email' => 'nullable|email|max:255',
+            'message' => 'required|string|max:5000',
+        ]));
 
         return back()->with('success', 'Mesajınız başarıyla alınmıştır. En kısa sürede size dönüş yapacağız.');
     }

@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\ActivityLog;
 use App\Models\Order;
 use App\Services\PayTRService;
+use App\Support\SiparisErisimi;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Schema;
@@ -29,6 +30,10 @@ class PayTRController extends Controller
 
         if ($order->status === 'Ödeme Alındı (Onaylandı)' || ($order->payment_status ?? null) === 'paid') {
             return redirect()->route('cart.success', $order->order_number);
+        }
+
+        if (! SiparisErisimi::var($request, $order)) {
+            return redirect()->route('order.track', ['order_number' => $order->order_number]);
         }
 
         $result = $this->payTR->createPaymentToken($order, [], $request->ip());
@@ -82,6 +87,11 @@ class PayTRController extends Controller
                 'order_number' => $order->order_number,
             ]);
             return response('PAYTR notification failed: amount mismatch', 400);
+        }
+
+        // Ödenmiş siparişi, geç gelen veya yinelenen bir bildirim değiştiremez.
+        if ($order->status === 'Ödeme Alındı (Onaylandı)' || ($order->payment_status ?? null) === 'paid') {
+            return response('OK', 200)->header('Content-Type', 'text/plain');
         }
 
         // 4. Ödeme Sonucunu İdempotent İşle
@@ -142,8 +152,12 @@ class PayTRController extends Controller
     /**
      * PayTR Ödeme Başarısız / İptal Sayfası
      */
-    public function fail(Order $order)
+    public function fail(Request $request, Order $order)
     {
+        if (! SiparisErisimi::var($request, $order)) {
+            return redirect()->route('order.track', ['order_number' => $order->order_number]);
+        }
+
         return view('cart.paytr-fail', compact('order'));
     }
 }

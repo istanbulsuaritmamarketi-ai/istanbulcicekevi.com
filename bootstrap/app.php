@@ -12,8 +12,11 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware) {
+        $middleware->append(\App\Http\Middleware\GuvenlikBasliklari::class);
         $middleware->web(append: [
             \App\Http\Middleware\UtmTracking::class,
+            \App\Http\Middleware\GuestPageCache::class,
+            \App\Http\Middleware\SatisKapaliyken::class,
         ]);
         
         $middleware->validateCsrfTokens(except: [

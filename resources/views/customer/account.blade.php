@@ -15,21 +15,31 @@
                         <h1 class="text-2xl sm:text-3xl font-black">
                             Hoş Geldiniz, {{ $user->name }} 👋
                         </h1>
+                        @satisacik
                         <p class="text-rose-100 text-xs sm:text-sm max-w-xl leading-relaxed">
                             Aktif alışveriş sepetinizi, çiçek siparişlerinizin kurye teslimat durumunu ve adınıza tanımlanan özel indirim kuponlarını buradan tek panelden yönetebilirsiniz.
                         </p>
+                        @else
+                        <p class="text-rose-100 text-xs sm:text-sm max-w-xl leading-relaxed">
+                            Geçmiş siparişlerinizi ve hesap bilgilerinizi buradan görüntüleyebilirsiniz.
+                        </p>
+                        @endsatisacik
 
                         <!-- Hızlı Metrik Hapları -->
                         <div class="flex flex-wrap items-center gap-2 pt-2">
+                            @satisacik
                             <a href="#aktif-sepetim" class="inline-flex items-center gap-1.5 bg-black/20 hover:bg-black/30 backdrop-blur-xs px-3 py-1 rounded-full text-[11px] font-bold text-white transition-colors">
                                 <i class="fas fa-shopping-cart text-rose-300"></i> Sepet: <strong>{{ count($cart) }} Ürün</strong>
                             </a>
+                            @endsatisacik
                             <a href="#siparislerim" class="inline-flex items-center gap-1.5 bg-black/20 hover:bg-black/30 backdrop-blur-xs px-3 py-1 rounded-full text-[11px] font-bold text-white transition-colors">
                                 <i class="fas fa-box text-rose-300"></i> Sipariş: <strong>{{ $orders->count() }} Adet</strong>
                             </a>
+                            @satisacik
                             <a href="#kuponlarim" class="inline-flex items-center gap-1.5 bg-black/20 hover:bg-black/30 backdrop-blur-xs px-3 py-1 rounded-full text-[11px] font-bold text-white transition-colors">
                                 <i class="fas fa-ticket-alt text-amber-300"></i> Kupon: <strong>{{ $userCoupons->count() }} Aktif</strong>
                             </a>
+                            @endsatisacik
                         </div>
                     </div>
                     <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 shrink-0">
@@ -67,6 +77,7 @@
                 <div class="lg:col-span-2 space-y-8">
                     
                     <!-- 🛒 1. AKTİF SEPET TAKİBİ KARTI -->
+                    @satisacik
                     <div id="aktif-sepetim" class="bg-white rounded-3xl p-6 sm:p-8 border border-gray-200/80 shadow-sm space-y-6">
                         <div class="flex items-center justify-between border-b border-gray-100 pb-4">
                             <div>
@@ -149,6 +160,7 @@
                             </div>
                         @endif
                     </div>
+                    @endsatisacik
 
                     <!-- 📦 2. GEÇMİŞ VE AKTİF SİPARİŞLERİM -->
                     <div id="siparislerim" class="bg-white rounded-3xl p-6 sm:p-8 border border-gray-200/80 shadow-sm space-y-6">
@@ -241,6 +253,7 @@
                     </div>
 
                     <!-- 🎟️ 3. KUPONLARIM VE İNDİRİMLERİM KARTI -->
+                    @satisacik
                     <div id="kuponlarim" class="bg-white rounded-3xl p-6 sm:p-8 border border-gray-200/80 shadow-sm space-y-6">
                         <div class="flex items-center justify-between border-b border-gray-100 pb-4">
                             <div>
@@ -342,6 +355,7 @@
                             </div>
                         @endif
                     </div>
+                    @endsatisacik
 
                 </div>
 
@@ -410,14 +424,25 @@
                         <div class="flex items-center gap-2 text-rose-950 font-black text-xs">
                             <i class="fas fa-headset text-rose-600 text-sm"></i> Yardıma mı İhtiyacınız Var?
                         </div>
+                        @satisacik
                         <p class="text-[11px] text-rose-800 leading-relaxed">
                             Aynı gün teslimat, sipariş saat dilimi, özel çiçek aranjmanı veya kart notunuzla ilgili tüm sorularınız için atölye çiçek uzmanlarımıza 7/24 WhatsApp hattımızdan ulaşabilirsiniz.
                         </p>
-                        <a href="https://wa.me/{{ $siteSettings['whatsapp'] ?? '905013798236' }}?text=Merhaba,%20%C4%B0stanbul%20%C3%87i%C3%A7ek%20Evi%20hesab%C4%B1mla%20ilgili%20destek%20almak%20istiyorum." 
+                        <a href="https://wa.me/{{ \App\Support\Telefon::wa($siteSettings['whatsapp'] ?? '905013798236') }}?text=Merhaba,%20%C4%B0stanbul%20%C3%87i%C3%A7ek%20Evi%20hesab%C4%B1mla%20ilgili%20destek%20almak%20istiyorum." 
                            target="_blank" 
                            class="inline-flex items-center gap-1.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-black px-4 py-2.5 rounded-xl shadow-xs transition-colors w-full justify-center">
                             <i class="fab fa-whatsapp text-sm"></i> WhatsApp Çiçek Destek Hattı
                         </a>
+                        @else
+                        <p class="text-[11px] text-rose-800 leading-relaxed">
+                            Hesabınız, geçmiş siparişleriniz veya ürünlerimiz hakkında tüm sorularınız için WhatsApp bilgi hattımızdan bize ulaşabilirsiniz.
+                        </p>
+                        <a href="https://wa.me/{{ \App\Support\Telefon::wa($siteSettings['whatsapp'] ?? '905013798236') }}?text=Merhaba,%20%C3%BCr%C3%BCnleriniz%20hakk%C4%B1nda%20bilgi%20almak%20istiyorum." 
+                           target="_blank" 
+                           class="inline-flex items-center gap-1.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-black px-4 py-2.5 rounded-xl shadow-xs transition-colors w-full justify-center">
+                            <i class="fab fa-whatsapp text-sm"></i> WhatsApp Bilgi Hattı
+                        </a>
+                        @endsatisacik
                     </div>
                 </div>
 

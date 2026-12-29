@@ -196,7 +196,7 @@
                                             
                                             $thankYouMsg = "Merhaba Sn. " . $job->customer_name . ",\n\nİstanbul Su Arıtma Marketi olarak gerçekleştirdiğimiz " . $job->service_type . " işleminin tamamlandığını bildirmek isteriz. Bizi tercih ettiğiniz için teşekkür eder, sağlıklı ve temiz suyla dolu güzel günler dileriz! 💧\n\nMemnuniyetiniz bizim için çok değerli.";
                                         @endphp
-                                        <a href="https://wa.me/{{ $cleanPhone }}?text={{ urlencode($thankYouMsg) }}" target="_blank" 
+                                        <a href="https://wa.me/{{ \App\Support\Telefon::wa($cleanPhone) }}?text={{ urlencode($thankYouMsg) }}" target="_blank" 
                                             class="p-1.5 bg-green-50 hover:bg-green-100 text-green-700 rounded-lg transition-colors inline-block" title="Müşteriye WhatsApp Teşekkür Mesajı Gönder">
                                             <i class="fab fa-whatsapp"></i>
                                         </a>

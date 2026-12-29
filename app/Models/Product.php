@@ -61,23 +61,12 @@ class Product extends Model
 
     public function getImageUrlAttribute(): string
     {
-        if (!$this->image_path) {
-            return asset('images/logo.png');
-        }
-        if (str_starts_with($this->image_path, 'http://') || str_starts_with($this->image_path, 'https://')) {
-            return $this->image_path;
-        }
-        $trimmed = ltrim($this->image_path, '/');
-        if (str_starts_with($trimmed, 'storage/')) {
-            return asset($trimmed);
-        }
-        if (str_starts_with($trimmed, 'images/')) {
-            return asset($trimmed);
-        }
-        if (file_exists(public_path('images/' . $trimmed))) {
-            return asset('images/' . $trimmed);
-        }
-        return asset('storage/' . $trimmed);
+        return \App\Support\MediaUrl::resolve($this->image_path);
+    }
+
+    public function getCardImageUrlAttribute(): string
+    {
+        return \App\Support\MediaUrl::resolve($this->image_path, 'card');
     }
 
     public function category()
@@ -112,11 +101,17 @@ class Product extends Model
 
     public function getAverageRatingAttribute(): float
     {
+        if (array_key_exists('approved_reviews_avg', $this->attributes)) {
+            return round((float) ($this->attributes['approved_reviews_avg'] ?: 5.0), 1);
+        }
         return round((float) ($this->approvedReviews()->avg('rating') ?: 5.0), 1);
     }
 
     public function getReviewCountAttribute(): int
     {
+        if (array_key_exists('approved_reviews_count', $this->attributes)) {
+            return (int) $this->attributes['approved_reviews_count'];
+        }
         return (int) $this->approvedReviews()->count();
     }
 }

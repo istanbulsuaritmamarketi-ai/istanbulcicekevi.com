@@ -5,15 +5,19 @@
 
     RewriteEngine On
 
+    # Yüklenen dosyaların durduğu klasörlerde kod çalıştırılmaz; nokta ile başlayan dosyalar sunulmaz
+    RewriteRule ^(?:storage|images|medya|build)/.*\.(?:php\d?|phtml|phar|pht|cgi|pl|py|sh|htaccess)$ - [F,L,NC]
+    RewriteRule (?:^|/)\.(?!well-known(?:/|$)) - [F,L]
+
     # 1. HTTP -> HTTPS 301 (Sadece Canlı Domainde Çalışır, Yerel Hostlara Asla Dokunmaz)
-    RewriteCond %{HTTP_HOST} ^(www\.)?istanbulsuaritmamarketi\.com [NC]
+    RewriteCond %{HTTP_HOST} ^(www\.)?istanbulcicekevi\.com [NC]
     RewriteCond %{HTTPS} off
     RewriteCond %{HTTP:X-Forwarded-Proto} !https
-    RewriteRule ^ https://istanbulsuaritmamarketi.com%{REQUEST_URI} [L,R=301]
+    RewriteRule ^ https://istanbulcicekevi.com%{REQUEST_URI} [L,R=301]
 
     # 2. WWW -> NON-WWW 301 Kalıcı Yönlendirme (Sadece Canlı Domain)
-    RewriteCond %{HTTP_HOST} ^www\.istanbulsuaritmamarketi\.com [NC]
-    RewriteRule ^ https://istanbulsuaritmamarketi.com%{REQUEST_URI} [L,R=301]
+    RewriteCond %{HTTP_HOST} ^www\.istanbulcicekevi\.com [NC]
+    RewriteRule ^ https://istanbulcicekevi.com%{REQUEST_URI} [L,R=301]
 
     # Handle Authorization Header
     RewriteCond %{HTTP:Authorization} .
@@ -34,7 +38,11 @@
     RewriteRule ^ index.php [L]
 </IfModule>
 
-# 🚀 3. GZIP / DEFLATE SIKIŞTIRMA (Boyutları %70-%80 Azaltır, Açılışı Hızlandırır)
+# 🚀 3. BROTLI & GZIP / DEFLATE SIKIŞTIRMA (Boyutları %75-%88 Azaltır, Açılışı Hızlandırır)
+<IfModule mod_brotli.c>
+    AddOutputFilterByType BROTLI_COMPRESS text/plain text/html text/xml text/css text/javascript application/xml application/xhtml+xml application/rss+xml application/javascript application/x-javascript application/json image/svg+xml font/ttf font/otf
+</IfModule>
+
 <IfModule mod_deflate.c>
     AddOutputFilterByType DEFLATE text/plain
     AddOutputFilterByType DEFLATE text/html
@@ -57,7 +65,8 @@
 # ⚡ 4. TARAYICI ÖNBELLEKLEME / BROWSER CACHING (1 Yıl TTL - Google Lighthouse 100/100)
 <IfModule mod_expires.c>
     ExpiresActive On
-    ExpiresDefault "access plus 1 year"
+    ExpiresByType text/html "access plus 0 seconds"
+    ExpiresDefault "access plus 1 month"
 
     # CSS & JavaScript
     ExpiresByType text/css "access plus 1 year"
@@ -87,7 +96,31 @@
 # 🛡️ 5. GÜVENLİK VE MAKSİMUM ÖNBELLEK BAŞLIKLARI (Immutable)
 <IfModule mod_headers.c>
     Header append Vary Accept-Encoding
+    Header always set X-Content-Type-Options "nosniff"
+    Header always set X-Frame-Options "SAMEORIGIN"
+    Header always set Referrer-Policy "strict-origin-when-cross-origin"
     <FilesMatch "\.(ico|pdf|flv|jpg|jpeg|png|gif|webp|js|css|swf|woff|woff2|svg|ttf|eot)$">
         Header set Cache-Control "max-age=31536000, public, immutable"
+    </FilesMatch>
+    <FilesMatch "\.(html|htm|php)$">
+        Header set Cache-Control "no-cache, no-store, must-revalidate"
+    </FilesMatch>
+</IfModule>
+
+# 🔒 6. DIŞARIYA KAPALI DOSYALAR
+<FilesMatch "(^\.(?!well-known$)|^artisan$|composer\.(json|lock)$|package(-lock)?\.json$|phpunit\.xml$|\.(sqlite|sql|log|zip|bak|ini|ps1|sh)$)">
+    <IfModule mod_authz_core.c>
+        Require all denied
+    </IfModule>
+    <IfModule !mod_authz_core.c>
+        Order allow,deny
+        Deny from all
+    </IfModule>
+</FilesMatch>
+
+# Yüklenen SVG doğrudan açılırsa içindeki kod çalışmasın
+<IfModule mod_headers.c>
+    <FilesMatch "\.svg$">
+        Header set Content-Security-Policy "script-src 'none'; sandbox"
     </FilesMatch>
 </IfModule>

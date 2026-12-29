@@ -39,7 +39,7 @@
                     @endphp
 
                     <div class="mb-6">
-                        <a href="https://wa.me/{{ $wpNumber }}?text={{ urlencode($wpCustomerMsg) }}" target="_blank" class="w-full sm:w-auto inline-flex items-center justify-center gap-3 bg-emerald-600 hover:bg-emerald-700 text-white font-black py-3.5 px-8 rounded-2xl shadow-lg shadow-emerald-600/25 transition-all text-sm sm:text-base">
+                        <a href="https://wa.me/{{ \App\Support\Telefon::wa($wpNumber) }}?text={{ urlencode($wpCustomerMsg) }}" target="_blank" class="w-full sm:w-auto inline-flex items-center justify-center gap-3 bg-emerald-600 hover:bg-emerald-700 text-white font-black py-3.5 px-8 rounded-2xl shadow-lg shadow-emerald-600/25 transition-all text-sm sm:text-base">
                             <i class="fab fa-whatsapp text-xl"></i>
                             <span>WhatsApp ile Siparişimi Onayla &amp; Hızlandır</span>
                         </a>

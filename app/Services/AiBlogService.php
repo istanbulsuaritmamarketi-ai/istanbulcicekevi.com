@@ -66,8 +66,7 @@ class AiBlogService
             try {
                 $url = "https://generativelanguage.googleapis.com/v1beta/models/{$modelName}:generateContent?key=" . urlencode(trim($apiKey));
 
-                $response = Http::withoutVerifying()
-                    ->timeout(45)
+                $response = Http::timeout(45)
                     ->withHeaders([
                         'Content-Type' => 'application/json',
                         'x-goog-api-key' => trim($apiKey),
@@ -87,8 +86,7 @@ class AiBlogService
                     ]);
 
                 if ($response->status() === 400) {
-                    $response = Http::withoutVerifying()
-                        ->timeout(45)
+                    $response = Http::timeout(45)
                         ->withHeaders([
                             'Content-Type' => 'application/json',
                             'x-goog-api-key' => trim($apiKey),
@@ -126,8 +124,7 @@ class AiBlogService
         // Dinamik model keşfi
         try {
             $listUrl = "https://generativelanguage.googleapis.com/v1beta/models?key=" . urlencode(trim($apiKey));
-            $listResp = Http::withoutVerifying()
-                ->timeout(10)
+            $listResp = Http::timeout(10)
                 ->withHeaders(['x-goog-api-key' => trim($apiKey)])
                 ->get($listUrl);
 
@@ -140,8 +137,7 @@ class AiBlogService
                         if (in_array($dynModel, ['gemini-1.5-flash', 'gemini-1.5-pro', 'gemini-2.0-flash'])) continue;
 
                         $dynUrl = "https://generativelanguage.googleapis.com/v1beta/models/{$dynModel}:generateContent?key=" . urlencode(trim($apiKey));
-                        $dynResp = Http::withoutVerifying()
-                            ->timeout(45)
+                        $dynResp = Http::timeout(45)
                             ->withHeaders([
                                 'Content-Type' => 'application/json',
                                 'x-goog-api-key' => trim($apiKey),

@@ -153,7 +153,7 @@
                                         $waServiceMsg = "Merhaba Sn. " . $service->customer_name . ",\n\nİstanbul Su Arıtma Marketi teknik servis talebinizin durumu: *" . $service->status . "* olarak güncellenmiştir." . ($service->assigned_staff ? "\nTeknik Personelimiz: *" . $service->assigned_staff . "*" : "") . "\n\nHerhangi bir sorunuz olursa bu numaradan bize ulaşabilirsiniz. Sağlıklı günler dileriz!";
                                     @endphp
                                     <div class="mt-3 pt-3 border-t">
-                                        <a href="https://wa.me/{{ $cleanPhone2 }}?text={{ urlencode($waServiceMsg) }}" target="_blank"
+                                        <a href="https://wa.me/{{ \App\Support\Telefon::wa($cleanPhone2) }}?text={{ urlencode($waServiceMsg) }}" target="_blank"
                                             class="w-full bg-green-500 hover:bg-green-600 text-white font-bold py-2 px-3 rounded-lg flex items-center justify-center gap-1.5 text-xs shadow-sm transition-colors">
                                             <i class="fab fa-whatsapp text-sm"></i> WhatsApp'tan Durum Bildir
                                         </a>

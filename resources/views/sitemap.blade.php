@@ -24,13 +24,7 @@
         <priority>0.8</priority>
     </url>
 
-    <!-- Servis Talebi & İletişim -->
-    <url>
-        <loc>{{ route('service.create') }}</loc>
-        <lastmod>{{ now()->toAtomString() }}</lastmod>
-        <changefreq>monthly</changefreq>
-        <priority>0.8</priority>
-    </url>
+    <!-- İletişim -->
     <url>
         <loc>{{ route('contact') }}</loc>
         <lastmod>{{ now()->toAtomString() }}</lastmod>

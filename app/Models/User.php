@@ -17,6 +17,9 @@ class User extends Authenticatable
     /** @use HasFactory<UserFactory> */
     use HasFactory, Notifiable;
 
+    /** Veritabanındaki varsayılan rol "superadmin"dir; rolü belirtilmeyen hesap müşteri sayılır. */
+    protected $attributes = ['role' => 'customer'];
+
     /**
      * Get the attributes that should be cast.
      *
@@ -29,6 +32,12 @@ class User extends Authenticatable
             'password' => 'hashed',
             'is_admin' => 'boolean',
         ];
+    }
+
+    /** Yönetim paneline girebilen hesap mı? */
+    public function yoneticiMi(): bool
+    {
+        return $this->is_admin || in_array($this->role, ['admin', 'superadmin'], true);
     }
 
     public function userCoupons()

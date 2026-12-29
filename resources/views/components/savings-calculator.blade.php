@@ -1,3 +1,4 @@
+@satisacik
 <div class="bg-gradient-to-br from-slate-900 via-blue-950 to-indigo-950 text-white rounded-3xl p-6 sm:p-12 shadow-2xl border border-blue-800/80 my-14 relative overflow-hidden"
      x-data="{
         weeklyDamacana: 3,
@@ -157,7 +158,7 @@
                     <a href="{{ route('products.index') }}" class="flex-1 inline-flex items-center justify-center gap-2 bg-blue-600 hover:bg-blue-700 text-white font-extrabold text-xs sm:text-sm py-3.5 px-4 rounded-xl shadow-md transition-all">
                         <i class="fas fa-shopping-bag"></i> Cihazları İncele &amp; Sipariş Ver
                     </a>
-                    <a href="https://wa.me/{{ $siteSettings['whatsapp'] ?? '905555555555' }}?text={{ urlencode('Merhaba, sitenizdeki Damacana Tasarruf Hesaplayıcısını inceledim. Yılda büyük kâr sağlayan uygun su arıtma cihazı için ücretsiz montaj randevusu almak istiyorum.') }}" target="_blank" class="inline-flex items-center justify-center gap-2 bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs sm:text-sm py-3.5 px-4 rounded-xl shadow-md transition-all">
+                    <a href="https://wa.me/{{ \App\Support\Telefon::wa($siteSettings['whatsapp'] ?? '905555555555') }}?text={{ urlencode('Merhaba, sitenizdeki Damacana Tasarruf Hesaplayıcısını inceledim. Yılda büyük kâr sağlayan uygun su arıtma cihazı için ücretsiz montaj randevusu almak istiyorum.') }}" target="_blank" class="inline-flex items-center justify-center gap-2 bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs sm:text-sm py-3.5 px-4 rounded-xl shadow-md transition-all">
                         <i class="fab fa-whatsapp text-base"></i> WhatsApp Sipariş
                     </a>
                 </div>
@@ -168,3 +169,4 @@
 
     </div>
 </div>
+@endsatisacik

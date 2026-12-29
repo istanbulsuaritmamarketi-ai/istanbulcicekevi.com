@@ -24,7 +24,7 @@
         ];
     @endphp
     <script type="application/ld+json">
-    {!! json_encode($schema, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_PRETTY_PRINT) !!}
+    {!! json_encode($schema, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_PRETTY_PRINT) !!}
     </script>
 
     <!-- Hero / Başlık Alanı -->
@@ -41,6 +41,7 @@
                 <span class="text-rose-300 font-bold">{{ $districtName }}</span>
             </nav>
 
+            @satisacik
             <div class="max-w-3xl">
                 <span class="inline-flex items-center gap-2 bg-rose-500/30 text-rose-200 text-xs font-black px-4 py-1.5 rounded-full border border-rose-400/30 mb-4 shadow-inner">
                     🌸 {{ $districtName }} ({{ $districtSide }} Yakası) Aynı Gün Teslimat
@@ -56,15 +57,38 @@
                     <a href="#urunler" class="bg-white hover:bg-rose-50 text-rose-900 font-black px-6 py-3.5 rounded-2xl shadow-lg transition-all text-xs sm:text-sm flex items-center gap-2">
                         <i class="fas fa-spa text-rose-600"></i> Çiçekleri İncele
                     </a>
-                    <a href="https://wa.me/{{ $siteSettings['whatsapp'] ?? '905555555555' }}?text={{ urlencode('Merhaba, ' . $districtName . ' ilçesine çiçek siparişi vermek istiyorum.') }}" target="_blank" class="bg-emerald-600 hover:bg-emerald-500 text-white font-black px-6 py-3.5 rounded-2xl shadow-lg transition-all text-xs sm:text-sm flex items-center gap-2">
+                    <a href="https://wa.me/{{ \App\Support\Telefon::wa($siteSettings['whatsapp'] ?? '905555555555') }}?text={{ urlencode('Merhaba, ' . $districtName . ' ilçesine çiçek siparişi vermek istiyorum.') }}" target="_blank" class="bg-emerald-600 hover:bg-emerald-500 text-white font-black px-6 py-3.5 rounded-2xl shadow-lg transition-all text-xs sm:text-sm flex items-center gap-2">
                         <i class="fab fa-whatsapp text-base"></i> {{ $districtName }} WhatsApp Çiçekçi
                     </a>
                 </div>
             </div>
+            @else
+            <div class="max-w-3xl">
+                <span class="inline-flex items-center gap-2 bg-rose-500/30 text-rose-200 text-xs font-black px-4 py-1.5 rounded-full border border-rose-400/30 mb-4 shadow-inner">
+                    🌸 {{ $districtName }} ({{ $districtSide }} Yakası)
+                </span>
+                <h1 class="text-3xl sm:text-5xl font-black tracking-tight leading-tight mb-4">
+                    {{ $districtName }} Çiçek &amp; Özel Buket Tasarımları
+                </h1>
+                <p class="text-sm sm:text-base text-rose-100/90 leading-relaxed mb-8">
+                    Atölyemizde hazırlanan taze çiçek buketleri, orkideler ve özel aranjman koleksiyonumuzu inceleyebilirsiniz.
+                </p>
+
+                <div class="flex flex-wrap gap-3">
+                    <a href="#urunler" class="bg-white hover:bg-rose-50 text-rose-900 font-black px-6 py-3.5 rounded-2xl shadow-lg transition-all text-xs sm:text-sm flex items-center gap-2">
+                        <i class="fas fa-spa text-rose-600"></i> Çiçekleri İncele
+                    </a>
+                    <a href="https://wa.me/{{ \App\Support\Telefon::wa($siteSettings['whatsapp'] ?? '905555555555') }}?text={{ urlencode('Merhaba, ürünleriniz hakkında bilgi almak istiyorum.') }}" target="_blank" class="bg-emerald-600 hover:bg-emerald-500 text-white font-black px-6 py-3.5 rounded-2xl shadow-lg transition-all text-xs sm:text-sm flex items-center gap-2">
+                        <i class="fab fa-whatsapp text-base"></i> WhatsApp Bilgi Hattı
+                    </a>
+                </div>
+            </div>
+            @endsatisacik
         </div>
     </div>
 
     <!-- Güven Unsurları (Modern 4'lü Kart Bandı) -->
+    @satisacik
     <div class="bg-white border-b border-gray-100 py-6 sm:py-8">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4">
@@ -110,6 +134,7 @@
             </div>
         </div>
     </div>
+    @endsatisacik
 
     <!-- Öne Çıkan Çiçekler -->
     <div id="urunler" class="bg-gray-50 py-12 sm:py-16">
@@ -117,7 +142,11 @@
             <div class="text-center mb-8">
                 <span class="text-xs font-extrabold text-rose-600 uppercase tracking-widest block mb-1">{{ $districtName }} Çiçek Koleksiyonu</span>
                 <h2 class="text-xl sm:text-3xl font-black text-gray-900">{{ $districtName }} İçin En Çok Tercih Edilen Çiçekler</h2>
+                @satisacik
                 <p class="text-xs sm:text-sm text-gray-500 mt-1">Aynı gün teslimat ve ücretsiz özel kart notu dahil popüler buketlerimiz</p>
+                @else
+                <p class="text-xs sm:text-sm text-gray-500 mt-1">Atölyemizde özenle hazırlanan çiçek ve buket çeşitlerimiz</p>
+                @endsatisacik
             </div>
 
             <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-6">
@@ -125,6 +154,7 @@
                 <div class="group relative border border-gray-200/80 rounded-2xl sm:rounded-3xl overflow-hidden bg-white shadow-2xs hover:shadow-xl transition-all duration-300 transform hover:-translate-y-1 flex flex-col justify-between">
                     
                     <!-- Rozetler -->
+                    @satisacik
                     <div class="absolute top-2 left-2 sm:top-3 sm:left-3 flex flex-col gap-1 z-10">
                         @if($product->discount_percent)
                             <div class="bg-gradient-to-r from-rose-600 to-red-600 text-white text-[9px] sm:text-[10px] font-black px-2 py-0.5 rounded-full shadow">
@@ -136,6 +166,7 @@
                             </div>
                         @endif
                     </div>
+                    @endsatisacik
 
                     <!-- Görsel -->
                     <div class="aspect-square w-full overflow-hidden bg-white p-2.5 sm:p-4 relative flex items-center justify-center border-b border-gray-100">
@@ -157,6 +188,7 @@
                             </h3>
                         </div>
 
+                        @satisacik
                         <div class="flex items-center justify-between mt-2 pt-2 border-t border-gray-100">
                             <div>
                                 @if($product->campaign_price && $product->campaign_price < $product->price)
@@ -173,6 +205,13 @@
                                 </button>
                             </form>
                         </div>
+                        @else
+                        <div class="mt-2 pt-2 border-t border-gray-100">
+                            <a href="{{ route('product.show', $product->slug) }}" class="w-full bg-rose-600 hover:bg-rose-700 text-white py-2 px-3 rounded-xl font-bold transition-all shadow-md hover:shadow-lg flex items-center justify-center text-xs active:scale-95">
+                                İncele
+                            </a>
+                        </div>
+                        @endsatisacik
                     </div>
                 </div>
                 @endforeach
@@ -181,6 +220,7 @@
     </div>
 
     <!-- SEO Zengin Bilgilendirme Makalesi (İlçe Bazlı Çiçek Teslimatı) -->
+    @satisacik
     <div class="bg-white py-16 border-t border-b border-gray-200">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="bg-rose-50/40 rounded-3xl p-8 sm:p-12 border border-rose-100 shadow-sm">
@@ -219,13 +259,36 @@
             </div>
         </div>
     </div>
+    @else
+    <div class="bg-white py-16 border-t border-b border-gray-200">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="bg-rose-50/40 rounded-3xl p-8 sm:p-12 border border-rose-100 shadow-sm">
+                <div class="max-w-3xl mb-6">
+                    <span class="text-xs font-extrabold text-rose-600 uppercase tracking-widest block mb-2">{{ $districtName }} Çiçek Rehberi</span>
+                    <h2 class="text-2xl sm:text-3xl font-black text-gray-900 leading-tight">
+                        {{ $districtName }} İçin Çiçek ve Buket Tasarımlarımız
+                    </h2>
+                </div>
+                <p class="text-xs sm:text-sm text-gray-700 leading-relaxed max-w-3xl">
+                    Kırmızı güllerden zarif orkidelere, mevsim buketlerinden kutu aranjmanlara kadar atölyemizde hazırlanan tüm çeşitlerimizi kataloğumuzda inceleyebilir, merak ettikleriniz için bizimle iletişime geçebilirsiniz.
+                </p>
+            </div>
+        </div>
+    </div>
+    @endsatisacik
 
     <!-- Diğer İstanbul İlçeleri (Internal Linking & SEO Cloud) -->
     <div class="bg-gray-50 py-14">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            @satisacik
             <h3 class="text-base font-black text-gray-900 mb-6 text-center">
                 İstanbul'un Diğer Tüm İlçelerine de Aynı Gün Çiçek Gönderimi Yapıyoruz:
             </h3>
+            @else
+            <h3 class="text-base font-black text-gray-900 mb-6 text-center">
+                Diğer İstanbul İlçeleri:
+            </h3>
+            @endsatisacik
             <div class="flex flex-wrap justify-center gap-2 max-w-5xl mx-auto">
                 @foreach($allDistricts as $dSlug => $dData)
                     <a href="{{ route('district.cicek', $dSlug) }}" 

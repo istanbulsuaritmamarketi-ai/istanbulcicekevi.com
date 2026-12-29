@@ -68,8 +68,7 @@ class AiProductService
                 $url = "https://generativelanguage.googleapis.com/v1beta/models/{$modelName}:generateContent?key=" . urlencode(trim($apiKey));
 
                 // 1. İstek: responseMimeType ile saf JSON çıktısı iste (temperature parametresi olmaksızın)
-                $response = Http::withoutVerifying()
-                    ->timeout(35)
+                $response = Http::timeout(35)
                     ->withHeaders([
                         'Content-Type' => 'application/json',
                         'x-goog-api-key' => trim($apiKey),
@@ -90,8 +89,7 @@ class AiProductService
 
                 // Eğer 400 Bad Request dönerse (örn: bazı modeller responseMimeType desteklemediğinde), generationConfig olmadan dene
                 if ($response->status() === 400) {
-                    $response = Http::withoutVerifying()
-                        ->timeout(35)
+                    $response = Http::timeout(35)
                         ->withHeaders([
                             'Content-Type' => 'application/json',
                             'x-goog-api-key' => trim($apiKey),
@@ -129,8 +127,7 @@ class AiProductService
         // Dinamik model keşfi (Google API'deki aktif desteklenen modelleri otomatik listele)
         try {
             $listUrl = "https://generativelanguage.googleapis.com/v1beta/models?key=" . urlencode(trim($apiKey));
-            $listResp = Http::withoutVerifying()
-                ->timeout(10)
+            $listResp = Http::timeout(10)
                 ->withHeaders(['x-goog-api-key' => trim($apiKey)])
                 ->get($listUrl);
 
@@ -144,8 +141,7 @@ class AiProductService
                         if (in_array($dynModel, ['gemini-1.5-flash', 'gemini-1.5-pro', 'gemini-2.0-flash'])) continue;
 
                         $dynUrl = "https://generativelanguage.googleapis.com/v1beta/models/{$dynModel}:generateContent?key=" . urlencode(trim($apiKey));
-                        $dynResp = Http::withoutVerifying()
-                            ->timeout(35)
+                        $dynResp = Http::timeout(35)
                             ->withHeaders([
                                 'Content-Type' => 'application/json',
                                 'x-goog-api-key' => trim($apiKey),
@@ -560,22 +556,31 @@ class AiProductService
         return null;
     }
 
+    /** Yolu yalnızca yüklenen görsellerin ve public klasörünün içinde çözer; görsel olmayan dosyayı vermez. */
+    private static function yerelGorsel(string $yol): ?string
+    {
+        $yol = ltrim(str_replace('\\', '/', $yol), '/');
+
+        foreach ([storage_path('app/public') => preg_replace('~^storage/~', '', $yol), public_path() => $yol] as $kok => $aday) {
+            $kok = realpath($kok);
+            $dosya = realpath($kok.'/'.$aday);
+            if ($kok && $dosya && is_file($dosya) && str_starts_with($dosya, $kok.DIRECTORY_SEPARATOR)
+                && str_starts_with((string) mime_content_type($dosya), 'image/')) {
+                return $dosya;
+            }
+        }
+
+        return null;
+    }
+
     /**
      * Seçilen görseli Gemini Vision ve Yapay Zeka ile stüdyo e-ticaret fotoğrafı olarak yeniden üretir.
      */
     public static function reimagineImage(string $relativePath, ?string $customInstruction = null, ?string $productName = null): ?array
     {
         // 1. Dosya yolunu tespit et
-        $fullPath = storage_path('app/public/' . $relativePath);
-        if (!file_exists($fullPath)) {
-            $fullPath = public_path($relativePath);
-        }
-        if (!file_exists($fullPath)) {
-            // storage/ öneki ile gelmiş olabilir
-            $cleaned = str_replace('storage/', '', $relativePath);
-            $fullPath = storage_path('app/public/' . $cleaned);
-        }
-        if (!file_exists($fullPath)) {
+        $fullPath = self::yerelGorsel($relativePath);
+        if (! $fullPath) {
             Log::warning("AI reimagine: image file not found for path: {$relativePath}");
             return null;
         }
@@ -662,7 +667,7 @@ CRITICAL INSTRUCTIONS:
         foreach ($candidateModels as $model) {
             try {
                 $url = "https://generativelanguage.googleapis.com/v1beta/models/{$model}:generateContent?key=" . urlencode(trim($apiKey));
-                $response = Http::withoutVerifying()->timeout(30)->post($url, [
+                $response = Http::timeout(30)->post($url, [
                     'contents' => [
                         [
                             'parts' => [
@@ -703,8 +708,8 @@ CRITICAL INSTRUCTIONS:
      */
     public static function formatToEcommerceWhiteBackground(string $relativePath): ?string
     {
-        $fullPath = storage_path('app/public/' . $relativePath);
-        if (!file_exists($fullPath)) {
+        $fullPath = self::yerelGorsel($relativePath);
+        if (! $fullPath) {
             return null;
         }
 

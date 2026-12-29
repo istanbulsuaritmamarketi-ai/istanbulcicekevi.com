@@ -26,18 +26,11 @@ class CustomerController extends Controller
                 return $uc->coupon !== null;
             });
 
-        // Kullanıcının siparişleri (User ID veya Telefon ile eşleşenler)
-        $cleanPhone = $user->phone ? preg_replace('/[^0-9]/', '', $user->phone) : null;
-        $orders = Order::where(function ($q) use ($user, $cleanPhone) {
-            $q->where('user_id', $user->id);
-            if ($cleanPhone) {
-                $last10 = substr($cleanPhone, -10);
-                $q->orWhere('customer_phone', 'like', "%{$last10}%");
-            }
-        })
-        ->with(['items.product', 'region'])
-        ->latest()
-        ->get();
+        // Telefon numarası doğrulanmadığı için siparişler yalnızca hesaba göre listelenir.
+        $orders = Order::where('user_id', $user->id)
+            ->with(['items.product', 'region'])
+            ->latest()
+            ->get();
 
         // Aktif Sepet Bilgileri
         $cart = session()->get('cart', []);

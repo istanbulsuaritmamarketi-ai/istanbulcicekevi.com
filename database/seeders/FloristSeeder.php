@@ -7,8 +7,8 @@ use App\Models\Product;
 use App\Models\Region;
 use App\Models\Setting;
 use App\Models\User;
+use App\Support\SizanSifreler;
 use Illuminate\Database\Seeder;
-use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
 
 class FloristSeeder extends Seeder
@@ -16,16 +16,16 @@ class FloristSeeder extends Seeder
     public function run(): void
     {
         // 1. Yönetici Hesabı
-        User::firstOrCreate(
-            ['email' => 'admin@istanbulcicekevi.com'],
-            [
+        if (User::where('email', 'admin@istanbulcicekevi.com')->doesntExist()) {
+            User::create([
+                'email' => 'admin@istanbulcicekevi.com',
                 'name' => 'İstanbul Çiçek Evi Yönetici',
-                'password' => Hash::make('cicek123456'),
+                'password' => SizanSifreler::ilkSifre($this->command, 'admin@istanbulcicekevi.com'),
                 'is_admin' => true,
                 'role' => 'superadmin',
                 'phone' => '05550001122',
-            ]
-        );
+            ]);
+        }
 
         // 2. İstanbul 39 İlçe Tanımlaması
         $districts = [

@@ -6,9 +6,15 @@
             <h2 class="text-2xl font-black text-gray-900 tracking-tight">
                 Giriş Yap
             </h2>
+            @satisacik
             <p class="text-xs text-gray-500 max-w-sm mx-auto">
                 Siparişlerinizi takip etmek ve indirim kuponlarınıza erişmek için giriş yapın.
             </p>
+            @else
+            <p class="text-xs text-gray-500 max-w-sm mx-auto">
+                Hesabınıza ve geçmiş sipariş bilgilerinize erişmek için giriş yapın.
+            </p>
+            @endsatisacik
         </div>
 
         <!-- Session Status -->
@@ -81,10 +87,17 @@
             <p class="text-xs text-gray-500">
                 Henüz bir hesabınız yok mu?
             </p>
+            @satisacik
             <a href="{{ route('register') }}" 
                class="inline-flex items-center justify-center gap-2 w-full py-2.5 px-4 bg-purple-50 hover:bg-purple-100 text-purple-700 font-black text-xs rounded-xl border border-purple-200 transition-colors">
                 <i class="fas fa-tags text-purple-600"></i> 10 Saniyede Kayıt Ol &amp; İndirim Kazan
             </a>
+            @else
+            <a href="{{ route('register') }}" 
+               class="inline-flex items-center justify-center gap-2 w-full py-2.5 px-4 bg-purple-50 hover:bg-purple-100 text-purple-700 font-black text-xs rounded-xl border border-purple-200 transition-colors">
+                <i class="fas fa-user-plus text-purple-600"></i> Hesap Oluştur
+            </a>
+            @endsatisacik
         </div>
 
     </div>

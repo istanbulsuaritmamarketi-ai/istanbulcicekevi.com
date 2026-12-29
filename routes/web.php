@@ -9,21 +9,22 @@ use App\Http\Controllers\FrontendController;
 Route::get('/', [HomeController::class, 'index'])->name('home');
 Route::get('/kategori/{slug}', [FrontendController::class, 'category'])->name('category.show');
 Route::get('/kategoriler', [FrontendController::class, 'categories'])->name('categories.index');
-Route::get('/tasarruf-hesapla', [FrontendController::class, 'calculator'])->name('calculator');
+// Ortak çekirdekten gelen su arıtma sayfalarının çiçek sitesinde yeri yok; adresler ürünlere gider.
+Route::redirect('/tasarruf-hesapla', '/urunler', 301)->name('calculator');
 Route::get('/cicek-sihirbazi', [FrontendController::class, 'wizard'])->name('wizard');
 Route::get('/cihaz-sihirbazi', fn() => redirect()->route('wizard', [], 301));
-Route::get('/filtre-bulucu', [FrontendController::class, 'filterFinder'])->name('filter.finder');
-Route::get('/marka/{brand:slug}', [FrontendController::class, 'brandShow'])->name('brand.show');
+Route::redirect('/filtre-bulucu', '/urunler', 301)->name('filter.finder');
+Route::redirect('/marka/{brand}', '/urunler', 301)->name('brand.show');
 Route::get('/arimo', [\App\Http\Controllers\ArimoController::class, 'index'])->name('arimo');
-Route::post('/arimo/ask', [\App\Http\Controllers\ArimoController::class, 'ask'])->name('arimo.ask');
+Route::post('/arimo/ask', [\App\Http\Controllers\ArimoController::class, 'ask'])->name('arimo.ask')->middleware('throttle:20,1,arimo');
 Route::get('/urunler', [\App\Http\Controllers\ProductController::class, 'index'])->name('products.index');
 Route::get('/urun/{slug}', [FrontendController::class, 'product'])->name('product.show');
 Route::get('/hizmet-bolgeleri', [\App\Http\Controllers\DistrictController::class, 'index'])->name('districts.index');
 Route::get('/istanbul-su-aritma/{slug}', [\App\Http\Controllers\DistrictController::class, 'show'])->name('district.show');
 Route::get('/istanbul-cicek-siparisi/{slug}', [\App\Http\Controllers\DistrictController::class, 'show'])->name('district.cicek');
-Route::get('/siparis-takip', [FrontendController::class, 'trackOrder'])->name('order.track');
-Route::get('/servis-talebi', [App\Http\Controllers\ServiceController::class, 'create'])->name('service.create');
-Route::post('/servis-talebi', [App\Http\Controllers\ServiceController::class, 'store'])->name('service.store');
+Route::get('/siparis-takip', [FrontendController::class, 'trackOrder'])->name('order.track')->middleware('throttle:60,1,siparis');
+Route::redirect('/servis-talebi', '/iletisim', 301)->name('service.create');
+Route::post('/servis-talebi', [App\Http\Controllers\ServiceController::class, 'store'])->name('service.store')->middleware('throttle:10,1,servis');
 Route::get('/sayfa/{slug}', [FrontendController::class, 'page'])->name('page.show');
 Route::get('/sosyal-medya', [FrontendController::class, 'social'])->name('social');
 
@@ -32,7 +33,7 @@ Route::get('/kendi-cicegini-tasarla', [\App\Http\Controllers\CustomFlowerControl
 Route::post('/kendi-cicegini-tasarla/sepete-ekle', [\App\Http\Controllers\CustomFlowerController::class, 'addToCart'])->name('flower.studio.addToCart');
 
 // KVKK Çerez Rıza Kaydı (Public Endpoint)
-Route::post('/cookie-consent/log', [\App\Http\Controllers\CookieConsentController::class, 'store'])->name('cookieConsent.store');
+Route::post('/cookie-consent/log', [\App\Http\Controllers\CookieConsentController::class, 'store'])->name('cookieConsent.store')->middleware('throttle:30,1,cerez');
 
 // SEO XML Sitemap, Robots.txt & Google Merchant Center (Google Alışveriş)
 Route::get('/sitemap.xml', [\App\Http\Controllers\SitemapController::class, 'index'])->name('sitemap');
@@ -45,11 +46,11 @@ Route::get('/blog', [\App\Http\Controllers\BlogController::class, 'index'])->nam
 Route::get('/blog/{slug}', [\App\Http\Controllers\BlogController::class, 'show'])->name('blog.show');
 
 // Ürün Yorum & Değerlendirme Rotası
-Route::post('/urun/{product}/yorum', [\App\Http\Controllers\ReviewController::class, 'store'])->name('reviews.store');
+Route::post('/urun/{product}/yorum', [\App\Http\Controllers\ReviewController::class, 'store'])->name('reviews.store')->middleware('throttle:10,1,yorum');
 
 // Contact Route
 Route::get('iletisim', [\App\Http\Controllers\FrontendController::class, 'contact'])->name('contact');
-Route::post('iletisim', [\App\Http\Controllers\FrontendController::class, 'storeContact'])->name('contact.store');
+Route::post('iletisim', [\App\Http\Controllers\FrontendController::class, 'storeContact'])->name('contact.store')->middleware('throttle:10,1,iletisim');
 
 // Yasal Sayfalar & KVKK (PayTR Uyumluluk)
 Route::get('/mesafeli-satis-sozlesmesi', [\App\Http\Controllers\LegalController::class, 'distanceSales'])->name('legal.distance_sales');
@@ -69,11 +70,11 @@ Route::post('/sepet/kupon-uygula', [App\Http\Controllers\CartController::class, 
 Route::post('/sepet/kupon-kaldir', [App\Http\Controllers\CartController::class, 'removeCoupon'])->name('cart.coupon.remove');
 Route::get('/odeme', [App\Http\Controllers\CartController::class, 'checkout'])->name('checkout');
 Route::post('/odeme', [App\Http\Controllers\CartController::class, 'processCheckout'])->name('checkout.process');
-Route::get('/odeme/paytr/{orderNumber}', [\App\Http\Controllers\PayTRController::class, 'iframe'])->name('paytr.iframe');
-Route::get('/odeme/basarili/{order:order_number}', [App\Http\Controllers\CartController::class, 'success'])->name('cart.success');
+Route::get('/odeme/paytr/{orderNumber}', [\App\Http\Controllers\PayTRController::class, 'iframe'])->name('paytr.iframe')->middleware('throttle:60,1,siparis');
+Route::get('/odeme/basarili/{order:order_number}', [App\Http\Controllers\CartController::class, 'success'])->name('cart.success')->middleware('throttle:60,1,siparis');
 // PayTR Online Ödeme Rotaları (Webhook & Hata Sayfası)
 Route::post('/paytr/callback', [\App\Http\Controllers\PayTRController::class, 'callback'])->name('paytr.callback');
-Route::get('/odeme/hata/{order:order_number}', [\App\Http\Controllers\PayTRController::class, 'fail'])->name('paytr.fail');
+Route::get('/odeme/hata/{order:order_number}', [\App\Http\Controllers\PayTRController::class, 'fail'])->name('paytr.fail')->middleware('throttle:60,1,siparis');
 
 Route::get('/dashboard', [\App\Http\Controllers\Admin\DashboardController::class, 'index'])
     ->middleware(['auth', 'verified', \App\Http\Middleware\IsAdmin::class])
@@ -208,31 +209,21 @@ Route::middleware('auth')->group(function () {
 });
 
 // Public Lead Capture Route (Şans Çarkı / Kampanya Talepleri)
-Route::post('/leads', [\App\Http\Controllers\LeadController::class, 'store'])->name('leads.store');
+Route::post('/leads', [\App\Http\Controllers\LeadController::class, 'store'])->name('leads.store')->middleware('throttle:10,1,talep');
 
 require __DIR__.'/auth.php';
 
 // Güvenli Görsel Fallback Rotası (Symlink olmasa bile ürün ve banner görsellerinin her ortamda sorunsuz yüklenmesini sağlar)
-Route::get('/storage/products/{file}', function ($file) {
-    $path = public_path('images/products/' . $file);
-    if (file_exists($path)) {
-        return response()->file($path);
-    }
-    $storagePath = storage_path('app/public/products/' . $file);
-    if (file_exists($storagePath)) {
-        return response()->file($storagePath);
-    }
-    abort(404);
-})->where('file', '.*');
+Route::get('/storage/{klasor}/{file}', function (string $klasor, string $file) {
+    foreach ([public_path("images/{$klasor}"), storage_path("app/public/{$klasor}")] as $kok) {
+        $kok = realpath($kok);
+        $dosya = $kok ? realpath($kok.'/'.$file) : false;
 
-Route::get('/storage/banners/{file}', function ($file) {
-    $path = public_path('images/banners/' . $file);
-    if (file_exists($path)) {
-        return response()->file($path);
+        if ($dosya && is_file($dosya) && str_starts_with($dosya, $kok.DIRECTORY_SEPARATOR)
+            && preg_match('/\.(?:jpe?g|png|webp|gif|avif|svg)$/i', $dosya) === 1) {
+            return response()->file($dosya, ['Cache-Control' => 'public, max-age=31536000']);
+        }
     }
-    $storagePath = storage_path('app/public/banners/' . $file);
-    if (file_exists($storagePath)) {
-        return response()->file($storagePath);
-    }
+
     abort(404);
-})->where('file', '.*');
+})->whereIn('klasor', ['products', 'banners'])->where('file', '.*');

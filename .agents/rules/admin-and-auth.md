@@ -2,7 +2,7 @@
 
 ## Yönetici Hesapları & Veritabanı Seed
 * **Yönetici E-Posta:** `admin@istanbulcicekevi.com`
-* **Şifre:** `cicek123456`
+* **Şifre:** (şifre kaldırıldı; yenisi için: php artisan admin:sifre)
 * **Rol:** `superadmin`, `is_admin = true`
 * **Test Müşteri:** `yigituzar43@gmail.com`
 

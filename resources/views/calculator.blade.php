@@ -1,5 +1,6 @@
 <x-frontend-layout title="Damacana vs Su Arıtma Kâr & Tasarruf Hesaplama | İstanbul Su Arıtma Marketi" description="Damacana ve hazır su harcamanızı hesaplayın, su arıtma cihazı ile ayda ve yılda ne kadar tasarruf edeceğinizi görün.">
     <!-- Ana Hesaplayıcı Bileşeni -->
+    @satisacik
     <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-10">
         <x-savings-calculator />
 
@@ -46,10 +47,15 @@
                 <a href="{{ route('products.index') }}" class="bg-blue-600 hover:bg-blue-700 text-white text-xs font-black px-5 py-3 rounded-2xl shadow transition-all">
                     Cihazları İncele
                 </a>
-                <a href="https://wa.me/{{ $siteSettings['whatsapp'] ?? '905013798236' }}?text=Merhaba,%20tasarruf%20hesaplama%20sayfan%C4%B1zdan%20yaz%C4%B1yorum.%20Evim%20i%C3%A7in%20en%20uygun%20ar%C4%B1tma%20cihaz%C4%B1n%C4%B1%20%C3%B6%C4%9Frenmek%20istiyorum." target="_blank" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-black px-5 py-3 rounded-2xl shadow transition-all flex items-center gap-2">
+                <a href="https://wa.me/{{ \App\Support\Telefon::wa($siteSettings['whatsapp'] ?? '905013798236') }}?text=Merhaba,%20tasarruf%20hesaplama%20sayfan%C4%B1zdan%20yaz%C4%B1yorum.%20Evim%20i%C3%A7in%20en%20uygun%20ar%C4%B1tma%20cihaz%C4%B1n%C4%B1%20%C3%B6%C4%9Frenmek%20istiyorum." target="_blank" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-black px-5 py-3 rounded-2xl shadow transition-all flex items-center gap-2">
                     <i class="fab fa-whatsapp text-sm"></i> WhatsApp Danışma
                 </a>
             </div>
         </div>
     </div>
+    @else
+    <div class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+        <x-katalog-bilgi />
+    </div>
+    @endsatisacik
 </x-frontend-layout>

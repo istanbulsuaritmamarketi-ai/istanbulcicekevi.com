@@ -46,7 +46,7 @@
                         <i class="fas fa-home"></i> Ana Sayfaya Dön
                     </a>
 
-                    <a href="https://wa.me/{{ $siteSettings['whatsapp'] ?? '905013798236' }}?text=Merhaba,%20{{ $order->order_number }}%20numaralı%20siparişimde%20kredi%20kartı%20ödemesinde%20hata%20aldım.%20Yardımcı%20olur%20musunuz?" 
+                    <a href="https://wa.me/{{ \App\Support\Telefon::wa($siteSettings['whatsapp'] ?? '905013798236') }}?text=Merhaba,%20{{ $order->order_number }}%20numaralı%20siparişimde%20kredi%20kartı%20ödemesinde%20hata%20aldım.%20Yardımcı%20olur%20musunuz?" 
                        target="_blank"
                        class="w-full sm:w-auto px-6 py-3.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs rounded-2xl shadow transition-all flex items-center justify-center gap-2">
                         <i class="fab fa-whatsapp text-sm"></i> WhatsApp ile Destek Al

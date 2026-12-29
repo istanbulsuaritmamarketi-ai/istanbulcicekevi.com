@@ -11,7 +11,7 @@ Bu dosya **Antigravity** ve tüm AI ajanları için birincil, kalıcı proje haf
 * **Geliştirme Sunucusu:** Laragon Apache (Port 80/443) & PHP Built-in Server (`php artisan serve --port=8000`), SQLite (`database/database.sqlite`)
 * **Backend:** PHP 8.3 / 8.5 & Laravel 12
 * **Frontend:** TailwindCSS v4, Alpine.js v3, Vite
-* **Yönetici Girişi:** `admin@istanbulcicekevi.com` / `cicek123456`
+* **Yönetici Girişi:** `admin@istanbulcicekevi.com` / (şifre kaldırıldı; yenisi için: php artisan admin:sifre)
 * **Müşteri Hesabı:** `yigituzar43@gmail.com`
 
 ---

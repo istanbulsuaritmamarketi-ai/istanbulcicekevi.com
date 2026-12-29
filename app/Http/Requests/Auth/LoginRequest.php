@@ -2,6 +2,8 @@
 
 namespace App\Http\Requests\Auth;
 
+use App\Models\User;
+use App\Support\SizanSifreler;
 use Illuminate\Auth\Events\Lockout;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
@@ -56,7 +58,7 @@ class LoginRequest extends FormRequest
         $authenticated = false;
 
         if ($isEmail) {
-            $authenticated = Auth::attempt(['email' => $loginInput, 'password' => $password], $this->boolean('remember'));
+            $authenticated = $this->girisDene(['email' => $loginInput, 'password' => $password]);
         } else {
             // Cep telefonu ile giriş
             $cleanPhone = preg_replace('/[^0-9]/', '', $loginInput);
@@ -67,16 +69,16 @@ class LoginRequest extends FormRequest
             }
 
             // 1. Doğrudan phone kolonu ile dene
-            $authenticated = Auth::attempt(['phone' => $cleanPhone, 'password' => $password], $this->boolean('remember'));
+            $authenticated = $this->girisDene(['phone' => $cleanPhone, 'password' => $password]);
 
             // 2. Olmazsa fallback email ile dene
             if (!$authenticated) {
                 $fallbackEmail = $cleanPhone . '@musteri.istanbulcicekevi.com';
-                $authenticated = Auth::attempt(['email' => $fallbackEmail, 'password' => $password], $this->boolean('remember'));
+                $authenticated = $this->girisDene(['email' => $fallbackEmail, 'password' => $password]);
             }
             if (!$authenticated) {
                 $fallbackEmailOld = $cleanPhone . '@musteri.istanbulsuaritmamarketi.com';
-                $authenticated = Auth::attempt(['email' => $fallbackEmailOld, 'password' => $password], $this->boolean('remember'));
+                $authenticated = $this->girisDene(['email' => $fallbackEmailOld, 'password' => $password]);
             }
         }
 
@@ -89,6 +91,18 @@ class LoginRequest extends FormRequest
         }
 
         RateLimiter::clear($this->throttleKey());
+    }
+
+    /** Girişi dener; internete sızmış bir şifre doğru olsa bile yönetim hesabını açmaz. */
+    private function girisDene(array $bilgiler): bool
+    {
+        return Auth::attemptWhen($bilgiler, function (User $user): bool {
+            if ($user->role !== 'customer' && SizanSifreler::iceriyor((string) $this->input('password'))) {
+                throw ValidationException::withMessages(['login' => SizanSifreler::UYARI]);
+            }
+
+            return true;
+        }, $this->boolean('remember'));
     }
 
     /**
@@ -119,7 +133,13 @@ class LoginRequest extends FormRequest
      */
     public function throttleKey(): string
     {
-        $loginInput = $this->input('login') ?? $this->input('email') ?? '';
-        return Str::transliterate(Str::lower($loginInput).'|'.$this->ip());
+        $giris = Str::lower(trim((string) ($this->input('login') ?? $this->input('email') ?? '')));
+
+        // Telefon hangi biçimde yazılırsa yazılsın aynı deneme sayacına düşer.
+        if (! str_contains($giris, '@')) {
+            $giris = substr(preg_replace('/\D/', '', $giris) ?? '', -10);
+        }
+
+        return Str::transliterate($giris.'|'.$this->ip());
     }
 }

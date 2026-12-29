@@ -24,7 +24,7 @@
         ];
     @endphp
     <script type="application/ld+json">
-    {!! json_encode($blogSchema, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_PRETTY_PRINT) !!}
+    {!! json_encode($blogSchema, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_PRETTY_PRINT) !!}
     </script>
 
     <!-- Breadcrumb -->
@@ -78,7 +78,7 @@
                         @endif
 
                         <!-- İçerik -->
-                        <div class="prose prose-lg max-w-none text-gray-700 leading-relaxed space-y-4">
+                        <div class="prose prose-lg max-w-none text-gray-700 leading-relaxed">
                             {!! $post->content !!}
                         </div>
 
@@ -102,6 +102,7 @@
                         </div>
 
                         <!-- Hızlı Servis / Destek Kutusu -->
+                        @satisacik
                         <div class="mt-8 bg-gradient-to-r from-rose-600 to-pink-700 text-white p-6 sm:p-8 rounded-2xl shadow-md flex flex-col sm:flex-row items-center justify-between gap-6">
                             <div>
                                 <h3 class="text-xl font-bold mb-1">Sevdiklerinize Özel Bir Çiçek Sürprizi Mi Yapmak İstiyorsunuz?</h3>
@@ -111,11 +112,27 @@
                                 <a href="{{ route('products.index') }}" class="px-5 py-2.5 bg-white text-rose-700 font-bold text-sm rounded-xl hover:bg-rose-50 transition-colors shadow">
                                     Çiçekleri İncele
                                 </a>
-                                <a href="https://wa.me/{{ preg_replace('/[^0-9]/', '', $siteSettings['whatsapp'] ?? '905555555555') }}" target="_blank" class="px-5 py-2.5 bg-green-500 hover:bg-green-600 text-white font-bold text-sm rounded-xl transition-colors shadow">
+                                <a href="https://wa.me/{{ \App\Support\Telefon::wa(preg_replace('/[^0-9]/', '', $siteSettings['whatsapp'] ?? '905555555555')) }}" target="_blank" class="px-5 py-2.5 bg-green-500 hover:bg-green-600 text-white font-bold text-sm rounded-xl transition-colors shadow">
                                     <i class="fab fa-whatsapp mr-1"></i> WhatsApp
                                 </a>
                             </div>
                         </div>
+                        @else
+                        <div class="mt-8 bg-gradient-to-r from-rose-600 to-pink-700 text-white p-6 sm:p-8 rounded-2xl shadow-md flex flex-col sm:flex-row items-center justify-between gap-6">
+                            <div>
+                                <h3 class="text-xl font-bold mb-1">Taze Çiçek Koleksiyonumuzu Keşfedin</h3>
+                                <p class="text-rose-100 text-sm">Atölyemizde özenle hazırlanan taze buket ve aranjmanları ürün kataloğumuzda inceleyebilirsiniz.</p>
+                            </div>
+                            <div class="flex gap-3 whitespace-nowrap">
+                                <a href="{{ route('products.index') }}" class="px-5 py-2.5 bg-white text-rose-700 font-bold text-sm rounded-xl hover:bg-rose-50 transition-colors shadow">
+                                    Çiçekleri İncele
+                                </a>
+                                <a href="https://wa.me/{{ \App\Support\Telefon::wa(preg_replace('/[^0-9]/', '', $siteSettings['whatsapp'] ?? '905555555555')) }}?text=Merhaba,%20%C3%BCr%C3%BCnleriniz%20hakk%C4%B1nda%20bilgi%20almak%20istiyorum." target="_blank" class="px-5 py-2.5 bg-green-500 hover:bg-green-600 text-white font-bold text-sm rounded-xl transition-colors shadow">
+                                    <i class="fab fa-whatsapp mr-1"></i> WhatsApp Bilgi Hattı
+                                </a>
+                            </div>
+                        </div>
+                        @endsatisacik
                     </article>
                 </main>
 
@@ -155,9 +172,11 @@
                                             <h4 class="text-xs font-bold text-gray-900 truncate group-hover:text-rose-600">
                                                 <a href="{{ route('product.show', $item->slug) }}">{{ $item->name }}</a>
                                             </h4>
+                                            @satisacik
                                             <div class="mt-1 text-sm font-extrabold text-rose-600">
                                                 {{ number_format($item->price, 0, ',', '.') }} TL
                                             </div>
+                                            @endsatisacik
                                             <a href="{{ route('product.show', $item->slug) }}" class="text-[11px] text-gray-500 hover:text-rose-600 font-semibold inline-flex items-center gap-1 mt-1">
                                                 İncele <i class="fas fa-chevron-right text-[9px]"></i>
                                             </a>

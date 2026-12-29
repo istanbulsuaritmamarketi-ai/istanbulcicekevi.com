@@ -26,17 +26,31 @@
                     <h1 class="text-2xl sm:text-4xl font-black text-white tracking-tight leading-tight">
                         {{ $selectedSubBrand ? $brand->name . ' - ' . $selectedSubBrand->name : $brand->name }} Su Arıtma Cihazı &amp; Filtreleri
                     </h1>
+                    @satisacik
                     <p class="text-xs sm:text-sm text-purple-100/90 leading-relaxed">
                         {{ ($selectedSubBrand && $selectedSubBrand->description) ? $selectedSubBrand->description : ($brand->description ?: $brand->name . ' su arıtma cihazınız için %100 uyumlu sediment, aktif karbon, blok karbon, membran ve tatlandırıcı filtre takımları. İstanbul genelinde aynı gün servis ve montaj desteği.') }}
                     </p>
+                    @else
+                    <p class="text-xs sm:text-sm text-purple-100/90 leading-relaxed">
+                        {{ ($selectedSubBrand && $selectedSubBrand->description) ? $selectedSubBrand->description : ($brand->description ?: $brand->name . ' su arıtma cihazları için uyumlu sediment, aktif karbon, blok karbon, membran ve tatlandırıcı filtre takımları.') }}
+                    </p>
+                    @endsatisacik
                 </div>
 
                 <div class="flex items-center gap-3">
-                    <a href="https://wa.me/{{ $siteSettings['whatsapp'] ?? '905013798236' }}?text=Merhaba,%20{{ urlencode($selectedSubBrand ? $brand->name . ' ' . $selectedSubBrand->name : $brand->name) }}%20cihaz%C4%B1m%20i%C3%A7in%20filtre%20bak%C4%B1yorum.%20Uyumlu%20modeli%20teyit%20etmek%20istiyorum." 
+                    @satisacik
+                    <a href="https://wa.me/{{ \App\Support\Telefon::wa($siteSettings['whatsapp'] ?? '905013798236') }}?text=Merhaba,%20{{ urlencode($selectedSubBrand ? $brand->name . ' ' . $selectedSubBrand->name : $brand->name) }}%20cihaz%C4%B1m%20i%C3%A7in%20filtre%20bak%C4%B1yorum.%20Uyumlu%20modeli%20teyit%20etmek%20istiyorum." 
                        target="_blank" 
                        class="bg-emerald-600 hover:bg-emerald-700 text-white font-black text-xs sm:text-sm px-6 py-3.5 rounded-2xl shadow-lg transition-all transform hover:-translate-y-0.5 active:scale-95 flex items-center gap-2 whitespace-nowrap">
                         <i class="fab fa-whatsapp text-lg"></i> WhatsApp'tan Teyit Alın
                     </a>
+                    @else
+                    <a href="https://wa.me/{{ \App\Support\Telefon::wa($siteSettings['whatsapp'] ?? '905013798236') }}?text=Merhaba,%20%C3%BCr%C3%BCnleriniz%20hakk%C4%B1nda%20bilgi%20almak%20istiyorum." 
+                       target="_blank" 
+                       class="bg-emerald-600 hover:bg-emerald-700 text-white font-black text-xs sm:text-sm px-6 py-3.5 rounded-2xl shadow-lg transition-all transform hover:-translate-y-0.5 active:scale-95 flex items-center gap-2 whitespace-nowrap">
+                        <i class="fab fa-whatsapp text-lg"></i> WhatsApp Bilgi Hattı
+                    </a>
+                    @endsatisacik
                 </div>
             </div>
         </div>
@@ -89,11 +103,19 @@
                             Cihazınız standart 10 inç veya inline filtre kullanıyorsa üniversal filtrelerimiz %100 uyumludur. Detaylı bilgi için WhatsApp hattımıza yazabilirsiniz.
                         </p>
                     </div>
-                    <a href="https://wa.me/{{ $siteSettings['whatsapp'] ?? '905013798236' }}?text=Merhaba,%20{{ urlencode($brand->name) }}%20cihaz%C4%B1m%20i%C3%A7in%20filtre%20bilgisi%20almak%20istiyorum." 
+                    @satisacik
+                    <a href="https://wa.me/{{ \App\Support\Telefon::wa($siteSettings['whatsapp'] ?? '905013798236') }}?text=Merhaba,%20{{ urlencode($brand->name) }}%20cihaz%C4%B1m%20i%C3%A7in%20filtre%20bilgisi%20almak%20istiyorum." 
                        target="_blank" 
                        class="inline-flex items-center gap-2 bg-emerald-600 text-white font-black text-xs px-5 py-3 rounded-2xl shadow-sm">
                         <i class="fab fa-whatsapp"></i> WhatsApp'tan Destek Al
                     </a>
+                    @else
+                    <a href="https://wa.me/{{ \App\Support\Telefon::wa($siteSettings['whatsapp'] ?? '905013798236') }}?text=Merhaba,%20%C3%BCr%C3%BCnleriniz%20hakk%C4%B1nda%20bilgi%20almak%20istiyorum." 
+                       target="_blank" 
+                       class="inline-flex items-center gap-2 bg-emerald-600 text-white font-black text-xs px-5 py-3 rounded-2xl shadow-sm">
+                        <i class="fab fa-whatsapp"></i> WhatsApp Bilgi Hattı
+                    </a>
+                    @endsatisacik
                 </div>
             @else
                 <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-6">
@@ -102,6 +124,7 @@
                             
                             <!-- Rozetler -->
                             <div class="absolute top-2 left-2 sm:top-3 sm:left-3 flex flex-col gap-1 z-10">
+                                @satisacik
                                 @if($product->discount_percent)
                                     <div class="bg-gradient-to-r from-rose-600 to-red-600 text-white text-[9px] sm:text-[10px] font-black px-2 py-0.5 rounded-full shadow">
                                         %{{ $product->discount_percent }} İNDİRİM
@@ -111,6 +134,11 @@
                                         UYUMLU FİLTRE
                                     </div>
                                 @endif
+                                @else
+                                    <div class="bg-gradient-to-r from-purple-600 to-indigo-600 text-white text-[9px] sm:text-[10px] font-black px-2 py-0.5 rounded-full shadow">
+                                        UYUMLU FİLTRE
+                                    </div>
+                                @endsatisacik
                             </div>
 
                             <a href="{{ route('product.show', $product->slug) }}" class="block h-36 sm:h-52 bg-white p-3 sm:p-5 overflow-hidden relative flex items-center justify-center">
@@ -132,9 +160,7 @@
                                         <span class="text-[9px] sm:text-[10px] text-purple-700 font-black uppercase tracking-wider truncate">
                                             {{ $product->category->name ?? 'Filtre Seti' }}
                                         </span>
-                                        <div class="flex text-amber-400 text-[8px] sm:text-[10px]">
-                                            <i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i>
-                                        </div>
+                                        <x-urun-puan :product="$product" />
                                     </div>
 
                                     <a href="{{ route('product.show', $product->slug) }}">
@@ -144,6 +170,7 @@
                                     </a>
                                 </div>
                                 
+                                @satisacik
                                 <div class="flex items-center justify-between mt-2 pt-2 sm:pt-3 border-t border-gray-200/60">
                                     <div>
                                         @if($product->campaign_price && $product->campaign_price < $product->price)
@@ -165,6 +192,14 @@
                                         </button>
                                     </form>
                                 </div>
+                                @else
+                                <div class="mt-2 pt-2 sm:pt-3 border-t border-gray-200/60">
+                                    <a href="{{ route('product.show', $product->slug) }}"
+                                       class="w-full py-2 px-3 rounded-xl bg-purple-600 hover:bg-purple-700 text-white text-xs font-bold flex items-center justify-center shadow-md transition-all transform active:scale-95">
+                                        İncele
+                                    </a>
+                                </div>
+                                @endsatisacik
                             </div>
 
                         </div>
@@ -183,16 +218,30 @@
                     <h3 class="text-base sm:text-xl font-black text-emerald-950">
                         {{ $brand->name }} Cihazınızın Modelini Tam Bilmiyor musunuz?
                     </h3>
+                    @satisacik
                     <p class="text-xs sm:text-sm text-emerald-800/90 mt-1 max-w-xl leading-relaxed">
                         Cihazınızın veya mevcut filtrelerinizin fotoğrafını WhatsApp hattımıza gönderin. Uzman ekibimiz 2 dakika içinde cihazınıza %100 uyan filtre takımını tespit edip adresinize göndersin.
                     </p>
+                    @else
+                    <p class="text-xs sm:text-sm text-emerald-800/90 mt-1 max-w-xl leading-relaxed">
+                        Ürünlerimiz hakkında detaylı bilgi almak için WhatsApp bilgi hattımızdan bize ulaşabilirsiniz.
+                    </p>
+                    @endsatisacik
                 </div>
             </div>
-            <a href="https://wa.me/{{ $siteSettings['whatsapp'] ?? '905013798236' }}?text=Merhaba,%20{{ urlencode($brand->name) }}%20su%20ar%C4%B1tma%20cihaz%C4%B1m%C4%B1n%20foto%C4%9Fraf%C4%B1n%C4%B1%20g%C3%B6nderip%20uyumlu%20filtreyi%20%C3%B6%C4%9Frenmek%20istiyorum." 
+            @satisacik
+            <a href="https://wa.me/{{ \App\Support\Telefon::wa($siteSettings['whatsapp'] ?? '905013798236') }}?text=Merhaba,%20{{ urlencode($brand->name) }}%20su%20ar%C4%B1tma%20cihaz%C4%B1m%C4%B1n%20foto%C4%9Fraf%C4%B1n%C4%B1%20g%C3%B6nderip%20uyumlu%20filtreyi%20%C3%B6%C4%9Frenmek%20istiyorum." 
                target="_blank" 
                class="flex-shrink-0 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs px-4 py-2 rounded-xl shadow-xs transition-all transform hover:-translate-y-0.5 active:scale-95 flex items-center gap-1.5">
                 <i class="fab fa-whatsapp text-sm"></i> Fotoğraf Gönder &amp; Sor
             </a>
+            @else
+            <a href="https://wa.me/{{ \App\Support\Telefon::wa($siteSettings['whatsapp'] ?? '905013798236') }}?text=Merhaba,%20%C3%BCr%C3%BCnleriniz%20hakk%C4%B1nda%20bilgi%20almak%20istiyorum." 
+               target="_blank" 
+               class="flex-shrink-0 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs px-4 py-2 rounded-xl shadow-xs transition-all transform hover:-translate-y-0.5 active:scale-95 flex items-center gap-1.5">
+                <i class="fab fa-whatsapp text-sm"></i> WhatsApp Bilgi Hattı
+            </a>
+            @endsatisacik
         </div>
 
         <!-- DİĞER POPÜLER MARKALAR -->

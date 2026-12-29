@@ -37,7 +37,7 @@
         }
     @endphp
     <script type="application/ld+json">
-    {!! json_encode($productSchema, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_PRETTY_PRINT) !!}
+    {!! json_encode($productSchema, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_PRETTY_PRINT) !!}
     </script>
 
     <!-- Breadcrumb -->
@@ -125,11 +125,13 @@
 
                     <!-- Ürün Rozetleri (Görseli Asla Kapatmayacak Şekilde Görselin Üzerinde Yatay Şerit) -->
                     <div class="flex flex-wrap items-center gap-2 mb-3">
+                        @satisacik
                         @if($product->custom_badge)
                             <span class="bg-amber-500 text-white text-xs font-bold px-3 py-1 rounded-full shadow-2xs flex items-center gap-1.5">
                                 <i class="fas fa-fire text-[11px]"></i> {{ $product->custom_badge }}
                             </span>
                         @endif
+                        @endsatisacik
 
                         @if($product->in_stock)
                             <span class="bg-emerald-600 text-white text-xs font-bold px-3 py-1 rounded-full shadow-2xs flex items-center gap-1.5">
@@ -141,11 +143,13 @@
                             </span>
                         @endif
 
+                        @satisacik
                         @if($product->has_free_installation)
                             <span class="bg-rose-600 text-white text-xs font-bold px-3 py-1 rounded-full shadow-2xs flex items-center gap-1.5">
                                 <i class="fas fa-truck-fast text-[11px]"></i> Aynı Gün VIP Teslimat
                             </span>
                         @endif
+                        @endsatisacik
                     </div>
 
                     <!-- Büyük Ana Görsel Kutusu (Tamamen Net & Görseli Kapatmayan Alan) -->
@@ -218,13 +222,17 @@
                                 {{ $product->category->name }}
                             </span>
                             <div class="flex items-center gap-2 text-xs font-semibold text-gray-600">
-                                <div class="flex text-amber-400 text-sm">
-                                    @for($i = 1; $i <= 5; $i++)
-                                        <i class="{{ $i <= round($product->average_rating) ? 'fas' : 'far' }} fa-star"></i>
-                                    @endfor
-                                </div>
-                                <span class="text-gray-900 font-bold">{{ $product->average_rating }}</span>
-                                <span class="text-gray-400">({{ $product->review_count }} Değerlendirme)</span>
+                                @if($product->review_count > 0)
+                                    <div class="flex text-amber-400 text-sm">
+                                        @for($i = 1; $i <= 5; $i++)
+                                            <i class="{{ $i <= round($product->average_rating) ? 'fas' : 'far' }} fa-star"></i>
+                                        @endfor
+                                    </div>
+                                    <span class="text-gray-900 font-bold">{{ $product->average_rating }}</span>
+                                    <span class="text-gray-400">({{ $product->review_count }} Değerlendirme)</span>
+                                @else
+                                    <span class="text-gray-400">Henüz değerlendirme yok</span>
+                                @endif
                             </div>
                         </div>
 
@@ -241,7 +249,7 @@
                             <div x-data="{ expanded: false }" class="relative mb-6">
                                 <div class="text-gray-600 text-sm leading-relaxed transition-all relative"
                                      :style="expanded ? 'max-height: none;' : '{{ $isShortDescLong ? "max-height: 70px; overflow: hidden;" : "" }}'">
-                                    {{ $product->short_description }}
+                                    {{ \App\Support\Katalog::icerik((string) $product->short_description) }}
                                 </div>
                                 @if($isShortDescLong)
                                     <div x-show="!expanded" class="absolute bottom-5 left-0 right-0 h-10 bg-gradient-to-t from-white via-white/80 to-transparent pointer-events-none"></div>
@@ -253,6 +261,7 @@
                             </div>
                         @endif
 
+                        @satisacik
                         <!-- 🛡️ 4 Temel Güven Rozeti (Kompakt Mini Şerit) -->
                         <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 mb-4">
                             <div class="flex items-center gap-2 p-2 rounded-xl bg-rose-50/80 border border-rose-100">
@@ -350,7 +359,7 @@
                                 </button>
                             </form>
 
-                            <a href="https://wa.me/{{ preg_replace('/[^0-9]/', '', $siteSettings['whatsapp'] ?? '905555555555') }}?text={{ urlencode('Merhaba, ' . $product->name . ' ürünü hakkında bilgi almak ve sipariş vermek istiyorum.') }}"
+                            <a href="https://wa.me/{{ \App\Support\Telefon::wa(preg_replace('/[^0-9]/', '', $siteSettings['whatsapp'] ?? '905555555555')) }}?text={{ urlencode('Merhaba, ' . $product->name . ' ürünü hakkında bilgi almak ve sipariş vermek istiyorum.') }}"
                                 target="_blank"
                                 class="w-full bg-green-500 hover:bg-green-600 text-white font-bold text-sm sm:text-base py-3.5 px-6 rounded-2xl shadow transition-all duration-200 flex items-center justify-center gap-2">
                                 <i class="fab fa-whatsapp text-xl"></i>
@@ -367,6 +376,9 @@
                                 </div>
                             </div>
                         </div>
+                        @else
+                        <x-katalog-bilgi :urun="$product->name" class="mb-8" />
+                        @endsatisacik
                     </div>
                 </div>
 
@@ -400,11 +412,19 @@
                     <i class="fas fa-star text-amber-400"></i> Değerlendirmeler ({{ $product->review_count }})
                 </button>
 
+                @satisacik
                 <button @click="activeTab = 'shipping'"
                     :class="activeTab === 'shipping' ? 'border-rose-600 text-rose-600 font-bold bg-rose-50/50' : 'border-transparent text-gray-500 hover:text-gray-700 font-medium'"
                     class="py-3 px-4 rounded-xl text-sm sm:text-base transition-all whitespace-nowrap flex items-center gap-2">
                     <i class="fas fa-truck-fast"></i> Teslimat &amp; Bakım Rehberi
                 </button>
+                @else
+                <button @click="activeTab = 'shipping'"
+                    :class="activeTab === 'shipping' ? 'border-rose-600 text-rose-600 font-bold bg-rose-50/50' : 'border-transparent text-gray-500 hover:text-gray-700 font-medium'"
+                    class="py-3 px-4 rounded-xl text-sm sm:text-base transition-all whitespace-nowrap flex items-center gap-2">
+                    <i class="fas fa-leaf"></i> Bakım Rehberi
+                </button>
+                @endsatisacik
             </div>
 
             <!-- Tab İçerikleri -->
@@ -412,7 +432,7 @@
                 
                 <!-- 1. Ürün Açıklaması (Zengin HTML Desteği & Devamını Oku) -->
                 @php
-                    $isDescLong = mb_strlen(strip_tags($product->description)) > 100;
+                    $isDescLong = mb_strlen(strip_tags($product->description)) > 400;
                 @endphp
                 <div x-show="activeTab === 'description'" 
                      x-data="{ expanded: false }"
@@ -421,9 +441,9 @@
                     <div :style="expanded ? 'max-height: none;' : 'max-height: 120px; overflow: hidden;'"
                          class="product-description-view text-slate-700 leading-relaxed text-sm sm:text-base transition-all duration-300 relative">
                         @if(Str::contains($product->description, ['<p>', '<div>', '<br>', '<ul>', '<ol>', '<h1>', '<h2>', '<h3>']))
-                            {!! $product->description !!}
+                            {!! \App\Support\Katalog::icerik((string) $product->description) !!}
                         @else
-                            {!! nl2br(e($product->description)) !!}
+                            {!! nl2br(e(\App\Support\Katalog::icerik((string) $product->description))) !!}
                         @endif
                     </div>
 
@@ -448,7 +468,7 @@
                 <!-- 2. Teknik Özellikler (Zengin HTML Desteği & Devamını Oku) -->
                 @if($product->technical_features)
                     @php
-                        $isSpecsLong = mb_strlen(strip_tags($product->technical_features)) > 100;
+                        $isSpecsLong = mb_strlen(strip_tags($product->technical_features)) > 400;
                     @endphp
                     <div x-show="activeTab === 'specs'" x-cloak 
                          x-data="{ expanded: false }"
@@ -457,9 +477,9 @@
                         <div :style="expanded ? 'max-height: none;' : 'max-height: 120px; overflow: hidden;'"
                              class="bg-gray-50/90 p-6 rounded-3xl border border-gray-100 product-description-view text-slate-700 text-sm leading-loose transition-all duration-300 relative">
                             @if(Str::contains($product->technical_features, ['<p>', '<div>', '<br>', '<ul>', '<ol>', '<li>']))
-                                {!! $product->technical_features !!}
+                                {!! \App\Support\Katalog::icerik((string) $product->technical_features) !!}
                             @else
-                                {!! nl2br(e($product->technical_features)) !!}
+                                {!! nl2br(e(\App\Support\Katalog::icerik((string) $product->technical_features))) !!}
                             @endif
                         </div>
 
@@ -488,6 +508,7 @@
                         
                         <!-- Sol: Puan Özeti & Onaylı Yorumlar Listesi -->
                         <div class="lg:col-span-7">
+                            @if($product->review_count > 0)
                             <div class="flex items-center gap-4 p-6 bg-rose-50/60 rounded-2xl border border-rose-100 mb-8">
                                 <div class="text-4xl font-extrabold text-rose-600">{{ $product->average_rating }}</div>
                                 <div>
@@ -496,9 +517,10 @@
                                             <i class="{{ $i <= round($product->average_rating) ? 'fas' : 'far' }} fa-star"></i>
                                         @endfor
                                     </div>
-                                    <p class="text-xs text-gray-600 font-semibold">Toplam {{ $product->review_count }} gerçek müşteri değerlendirmesi</p>
+                                    <p class="text-xs text-gray-600 font-semibold">Toplam {{ $product->review_count }} müşteri değerlendirmesi</p>
                                 </div>
                             </div>
+                            @endif
 
                             <!-- Yorum Listesi -->
                             <div class="space-y-6">
@@ -582,6 +604,7 @@
                 </div>
 
                 <!-- 4. Teslimat & Bakım Rehberi -->
+                @satisacik
                 <div x-show="activeTab === 'shipping'" x-cloak class="space-y-6 text-sm text-gray-700 leading-relaxed">
                     <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
                         <div class="p-6 bg-rose-50/50 rounded-2xl border border-rose-100">
@@ -602,6 +625,18 @@
                         </div>
                     </div>
                 </div>
+                @else
+                <div x-show="activeTab === 'shipping'" x-cloak class="space-y-6 text-sm text-gray-700 leading-relaxed">
+                    <div class="p-6 bg-emerald-50/50 rounded-2xl border border-emerald-100">
+                        <h4 class="font-bold text-emerald-900 text-base mb-2 flex items-center gap-2">
+                            <i class="fas fa-leaf text-emerald-600"></i> Çiçek Bakım Önerisi
+                        </h4>
+                        <p class="text-xs text-gray-600 leading-relaxed">
+                            Çiçeklerinizin saplarını 45° açıyla kesip temiz vazoya oda sıcaklığında su koyarak ve suyu düzenli yenileyerek tazeliğini uzun süre koruyabilirsiniz.
+                        </p>
+                    </div>
+                </div>
+                @endsatisacik
 
             </div>
 

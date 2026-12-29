@@ -20,9 +20,9 @@
                 id: {{ $roseProduct ? $roseProduct->id : 1 }},
                 name: '{{ $roseProduct ? addslashes($roseProduct->name) : '45 Kırmızı Ekvador Gülü VIP Buket' }}',
                 tag: 'En Romantik Tercih',
-                price: '{{ $roseProduct ? number_format($roseProduct->effective_price, 0, ',', '.') . ' TL' : '9.000 TL' }}',
-                desc: 'Aşkınızı ve tutkunuzu anlatmanın en etkileyici yolu. Tek gül 200 TL bazlı taze kırmızı Ekvator gülleriyle.',
-                features: ['45 İthal Kırmızı Gül', 'Özel Siyah Tasarım Ambalaj', 'Ücretsiz Kart Notu', 'Aynı Gün Teslimat'],
+                price: '{{ \App\Support\Katalog::satisAcik() ? ($roseProduct ? number_format($roseProduct->effective_price, 0, ',', '.') . ' TL' : '9.000 TL') : '' }}',
+                desc: '{{ \App\Support\Katalog::satisAcik() ? 'Aşkınızı ve tutkunuzu anlatmanın en etkileyici yolu. Tek gül 200 TL bazlı taze kırmızı Ekvator gülleriyle.' : 'Aşkınızı ve tutkunuzu anlatmanın en etkileyici yolu. Taze kırmızı Ekvator gülleriyle hazırlanan özel buket.' }}',
+                features: {!! \App\Support\Katalog::satisAcik() ? "['45 İthal Kırmızı Gül', 'Özel Siyah Tasarım Ambalaj', 'Ücretsiz Kart Notu', 'Aynı Gün Teslimat']" : "['45 İthal Kırmızı Gül', 'Özel Siyah Tasarım Ambalaj']" !!},
                 link: '{{ $roseProduct ? route('product.show', $roseProduct->slug) : route('products.index') }}',
                 image: '{{ $roseProduct && $roseProduct->image_path ? asset('storage/' . $roseProduct->image_path) : '' }}'
             },
@@ -30,9 +30,9 @@
                 id: {{ $orchidProduct ? $orchidProduct->id : 2 }},
                 name: '{{ $orchidProduct ? addslashes($orchidProduct->name) : 'Çift Dallı Beyaz Phalaenopsis Orkide' }}',
                 tag: 'Zarafet & Tebrik',
-                price: '{{ $orchidProduct ? number_format($orchidProduct->effective_price, 0, ',', '.') . ' TL' : '2.490 TL' }}',
+                price: '{{ \App\Support\Katalog::satisAcik() ? ($orchidProduct ? number_format($orchidProduct->effective_price, 0, ',', '.') . ' TL' : '2.490 TL') : '' }}',
                 desc: 'Yeni iş, açılış veya kutlamalar için uzun ömürlü ve zarif çift dallı beyaz orkide.',
-                features: ['2 Dallı Beyaz Phalaenopsis', 'Pudra Tasarım Ambalaj', 'Gold Kurdele Detayı', 'Hızlı Kurye'],
+                features: {!! \App\Support\Katalog::satisAcik() ? "['2 Dallı Beyaz Phalaenopsis', 'Pudra Tasarım Ambalaj', 'Gold Kurdele Detayı', 'Hızlı Kurye']" : "['2 Dallı Beyaz Phalaenopsis', 'Pudra Tasarım Ambalaj', 'Gold Kurdele Detayı']" !!},
                 link: '{{ $orchidProduct ? route('product.show', $orchidProduct->slug) : route('products.index') }}',
                 image: '{{ $orchidProduct && $orchidProduct->image_path ? asset('storage/' . $orchidProduct->image_path) : '' }}'
             },
@@ -40,9 +40,9 @@
                 id: {{ $boxProduct ? $boxProduct->id : 3 }},
                 name: '{{ $boxProduct ? addslashes($boxProduct->name) : 'Siyah Kadife Kalp Kutuda 39 Kırmızı Gül' }}',
                 tag: 'Lüks Aranjman Kutusu',
-                price: '{{ $boxProduct ? number_format($boxProduct->effective_price, 0, ',', '.') . ' TL' : '8.290 TL' }}',
+                price: '{{ \App\Support\Katalog::satisAcik() ? ($boxProduct ? number_format($boxProduct->effective_price, 0, ',', '.') . ' TL' : '8.290 TL') : '' }}',
                 desc: 'Siyah kadife kutuda taze kırmızı güller ile vazo gerektirmeyen şık ve eksiksiz bir tasarım.',
-                features: ['Siyah Kadife Kalp Kutu', 'Taze Ekvador Gülleri', 'Özel Kart Mesajı', 'Aynı Gün Teslimat'],
+                features: {!! \App\Support\Katalog::satisAcik() ? "['Siyah Kadife Kalp Kutu', 'Taze Ekvador Gülleri', 'Özel Kart Mesajı', 'Aynı Gün Teslimat']" : "['Siyah Kadife Kalp Kutu', 'Taze Ekvador Gülleri']" !!},
                 link: '{{ $boxProduct ? route('product.show', $boxProduct->slug) : route('products.index') }}',
                 image: '{{ $boxProduct && $boxProduct->image_path ? asset('storage/' . $boxProduct->image_path) : '' }}'
             }
@@ -77,9 +77,15 @@
             <h3 class="text-2xl sm:text-4xl font-black tracking-tight text-white">
                 Sevdiklerinize En Uygun Çiçeği <span class="text-pink-300">1 Dakikada Bulun</span>
             </h3>
+            @satisacik
             <p class="text-rose-200/80 text-xs sm:text-sm mt-2 max-w-xl mx-auto">
                 3 basit soruya yanıt verin; gönderim amacınıza, alıcınıza ve tarzınıza en uygun buketi ücretsiz kart notuyla keşfedin.
             </p>
+            @else
+            <p class="text-rose-200/80 text-xs sm:text-sm mt-2 max-w-xl mx-auto">
+                3 basit soruya yanıt verin; özel gününüze, alıcınıza ve tarzınıza en uygun buketi keşfedin.
+            </p>
+            @endsatisacik
 
             <!-- Adım Göstergesi (Step Indicator) -->
             <div class="flex items-center justify-center gap-3 mt-6">
@@ -232,6 +238,7 @@
                 </div>
 
                 <!-- Fiyat ve Sipariş Butonları -->
+                @satisacik
                 <div class="pt-5 border-t border-gray-100 flex flex-col sm:flex-row items-center justify-between gap-4">
                     <div>
                         <div class="text-xs text-gray-400 font-bold">Aynı Gün Teslimat Fiyatı:</div>
@@ -245,7 +252,7 @@
                                 <i class="fas fa-shopping-bag text-sm"></i> Ürünü Gör &amp; Sipariş Ver
                             </a>
                         </template>
-                        <a :href="'https://wa.me/{{ $siteSettings['whatsapp'] ?? '905555555555' }}?text=' + encodeURIComponent('Merhaba, web sitenizdeki çiçek sihirbazı bana ' + matchedProduct?.name + ' önerdi. Sipariş vermek istiyorum.')"
+                        <a :href="'https://wa.me/{{ \App\Support\Telefon::wa($siteSettings['whatsapp'] ?? '905555555555') }}?text=' + encodeURIComponent('Merhaba, web sitenizdeki çiçek sihirbazı bana ' + matchedProduct?.name + ' önerdi. Sipariş vermek istiyorum.')"
                            target="_blank"
                            class="p-3 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 rounded-xl text-xs font-bold transition-colors" title="WhatsApp Destek">
                             <i class="fab fa-whatsapp text-base"></i>
@@ -255,6 +262,25 @@
                         </button>
                     </div>
                 </div>
+                @else
+                <div class="pt-5 border-t border-gray-100 flex flex-col sm:flex-row items-center justify-end gap-4">
+                    <div class="flex flex-wrap gap-2 w-full sm:w-auto">
+                        <template x-if="matchedProduct?.link">
+                            <a :href="matchedProduct?.link" class="flex-1 sm:flex-initial inline-flex items-center justify-center gap-2 bg-rose-600 hover:bg-rose-700 text-white text-xs font-black px-4 py-3 rounded-xl shadow transition-colors">
+                                <i class="fas fa-spa text-sm"></i> Ürünü İncele
+                            </a>
+                        </template>
+                        <a :href="'https://wa.me/{{ \App\Support\Telefon::wa($siteSettings['whatsapp'] ?? '905555555555') }}?text=' + encodeURIComponent('Merhaba, ürünleriniz hakkında bilgi almak istiyorum.')"
+                           target="_blank"
+                           class="p-3 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 rounded-xl text-xs font-bold transition-colors" title="WhatsApp Bilgi Hattı">
+                            <i class="fab fa-whatsapp text-base"></i>
+                        </a>
+                        <button type="button" @click="resetQuiz()" class="p-3 text-gray-400 hover:text-gray-600 text-xs font-bold" title="Yeniden Başla">
+                            <i class="fas fa-redo"></i>
+                        </button>
+                    </div>
+                </div>
+                @endsatisacik
             </div>
         </div>
 

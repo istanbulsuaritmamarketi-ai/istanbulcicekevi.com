@@ -27,3 +27,7 @@ Homestead.yaml
 Thumbs.db
 .claude/
 .mcp.json
+
+# Müşteri verisi ve veritabanı dökümleri depoya girmez
+/database/data/mongo_data.json
+/database/*.sql

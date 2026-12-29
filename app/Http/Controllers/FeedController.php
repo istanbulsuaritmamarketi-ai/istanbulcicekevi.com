@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Product;
 use App\Models\Setting;
+use App\Support\Katalog;
 use Illuminate\Http\Response;
 
 class FeedController extends Controller
@@ -13,7 +14,8 @@ class FeedController extends Controller
      */
     public function googleMerchant(): Response
     {
-        $products = Product::where('is_active', true)
+        // Satış kapalıyken besleme boş döner; Google Alışveriş ilanları kendiliğinden kalkar.
+        $products = ! Katalog::satisAcik() ? collect() : Product::where('is_active', true)
             ->with(['category', 'images'])
             ->orderBy('id', 'desc')
             ->get();

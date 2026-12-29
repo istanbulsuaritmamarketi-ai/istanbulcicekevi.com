@@ -40,8 +40,13 @@
             <div class="flex flex-col lg:flex-row gap-6">
 
                 <!-- Sidebar Filtreler -->
-                <aside class="w-full lg:w-64 flex-shrink-0">
-                    <form action="{{ route('products.index') }}" method="GET" id="filter-form">
+                <aside class="w-full lg:w-64 flex-shrink-0" x-data="{ acik: false }">
+                    <button type="button" @click="acik = !acik" :aria-expanded="acik" aria-controls="filter-form"
+                            class="lg:hidden w-full flex items-center justify-between gap-2 px-4 py-3 bg-white rounded-xl border border-gray-200 shadow-sm text-sm font-bold text-gray-800">
+                        <span class="inline-flex items-center gap-2"><i class="fas fa-th-large text-rose-600"></i> Kategoriler ve Sıralama</span>
+                        <i class="fas fa-chevron-down text-xs text-gray-400 transition-transform" :class="acik && 'rotate-180'"></i>
+                    </button>
+                    <form action="{{ route('products.index') }}" method="GET" id="filter-form" class="hidden lg:block mt-4 lg:mt-0" :class="acik && '!block'">
                         @if(request('search'))<input type="hidden" name="search" value="{{ request('search') }}">@endif
                         
                         <!-- Kategoriler -->
@@ -60,7 +65,7 @@
                                     <a href="{{ route('products.index', array_merge(request()->except('category'), ['category' => $cat->slug])) }}"
                                        class="flex items-center justify-between text-sm {{ request('category') === $cat->slug ? 'text-rose-600 font-bold' : 'text-gray-600 hover:text-rose-600' }}">
                                         <span>{{ $cat->name }}</span>
-                                        <span class="text-xs bg-gray-100 px-2 py-0.5 rounded-full">{{ $cat->products()->where('is_active', true)->count() }}</span>
+                                        <span class="text-xs bg-gray-100 px-2 py-0.5 rounded-full">{{ $cat->products_count }}</span>
                                     </a>
                                 </li>
                                 @endforeach
@@ -68,6 +73,7 @@
                         </div>
 
                         <!-- Fiyat Aralığı -->
+                        @satisacik
                         <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-5 mb-4">
                             <h3 class="font-bold text-gray-900 mb-3 text-sm uppercase tracking-wider">Fiyat Aralığı</h3>
                             <div class="flex gap-2 items-center">
@@ -81,10 +87,12 @@
                                 Uygula
                             </button>
                         </div>
+                        @endsatisacik
 
                         <!-- Sıralama -->
                         <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-5">
                             <h3 class="font-bold text-gray-900 mb-3 text-sm uppercase tracking-wider">Sıralama</h3>
+                            @satisacik
                             <div class="space-y-2">
                                 @foreach(['newest' => 'En Yeni', 'price_asc' => 'Fiyat: Düşükten Yükseğe', 'price_desc' => 'Fiyat: Yüksekten Düşüğe', 'name' => 'İsme Göre (A-Z)'] as $val => $label)
                                 <a href="{{ route('products.index', array_merge(request()->except('sort'), ['sort' => $val])) }}"
@@ -94,6 +102,17 @@
                                 </a>
                                 @endforeach
                             </div>
+                            @else
+                            <div class="space-y-2">
+                                @foreach(['newest' => 'En Yeni', 'name' => 'İsme Göre (A-Z)'] as $val => $label)
+                                <a href="{{ route('products.index', array_merge(request()->except('sort'), ['sort' => $val])) }}"
+                                   class="flex items-center gap-2 text-sm {{ request('sort', 'newest') === $val ? 'text-rose-600 font-semibold' : 'text-gray-600 hover:text-rose-600' }}">
+                                    <i class="fas fa-circle text-{{ request('sort', 'newest') === $val ? 'rose-500' : 'gray-200' }} text-xs"></i>
+                                    {{ $label }}
+                                </a>
+                                @endforeach
+                            </div>
+                            @endsatisacik
                         </div>
                     </form>
                 </aside>
@@ -109,7 +128,7 @@
                                             $prodImg = $product->image_path ?: $product->image;
                                         @endphp
                                         @if($prodImg)
-                                            <img src="{{ $product->image_url }}" 
+                                            <img src="{{ $product->card_image_url }}" 
                                                  alt="{{ $product->name }}"
                                                  loading="lazy"
                                                  decoding="async"
@@ -124,16 +143,19 @@
                                                 <span class="bg-rose-500 text-white text-[9px] sm:text-[10px] font-black px-2 py-0.5 rounded-full shadow">YENİ</span>
                                             @endif
                                         </div>
+                                        @satisacik
                                         @if($product->discount_percent)
                                             <span class="absolute top-2 right-2 bg-gradient-to-r from-rose-600 to-red-600 text-white text-[9px] sm:text-[10px] font-black px-2 py-0.5 rounded-full shadow">
                                                 %{{ $product->discount_percent }} İNDİRİM
                                             </span>
                                         @endif
+                                        @endsatisacik
                                     </a>
                                     <div class="p-2.5 sm:p-3 flex-grow flex flex-col justify-between">
                                         <h3 class="text-xs sm:text-sm font-semibold text-gray-800 mb-1 line-clamp-2 leading-tight">
                                             <a href="{{ route('product.show', $product->slug) }}" class="hover:text-rose-600">{{ $product->name }}</a>
                                         </h3>
+                                        @satisacik
                                         <div class="flex items-center justify-between mt-2 pt-1 border-t border-gray-100">
                                             <div>
                                                 @if($product->campaign_price)
@@ -150,6 +172,13 @@
                                                 </button>
                                             </form>
                                         </div>
+                                        @else
+                                        <div class="mt-2 pt-2 border-t border-gray-100">
+                                            <a href="{{ route('product.show', $product->slug) }}" class="w-full py-2 px-3 bg-rose-600 hover:bg-rose-700 text-white rounded-xl flex items-center justify-center text-xs font-bold transition-colors shadow-sm">
+                                                İncele
+                                            </a>
+                                        </div>
+                                        @endsatisacik
                                     </div>
                                 </div>
                             @endforeach

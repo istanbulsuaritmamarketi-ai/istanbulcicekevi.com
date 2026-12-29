@@ -20,6 +20,7 @@
                 <div class="group relative border border-gray-200/80 rounded-2xl sm:rounded-3xl overflow-hidden bg-white shadow-2xs hover:shadow-xl transition-all duration-300 transform hover:-translate-y-1 flex flex-col justify-between">
                     
                     <!-- Rozetler -->
+                    @satisacik
                     <div class="absolute top-2 left-2 sm:top-3 sm:left-3 flex flex-col gap-1 z-10">
                         @if($product->discount_percent)
                             <div class="bg-gradient-to-r from-rose-600 to-red-600 text-white text-[9px] sm:text-[10px] font-black px-2 py-0.5 rounded-full shadow">
@@ -31,10 +32,11 @@
                             </div>
                         @endif
                     </div>
+                    @endsatisacik
 
                     <a href="{{ route('product.show', $product->slug) }}" class="block aspect-square w-full bg-white p-2.5 sm:p-4 overflow-hidden relative flex items-center justify-center">
                         @if($product->image_path)
-                            <img src="{{ $product->image_url }}" 
+                            <img src="{{ $product->card_image_url }}" 
                                  alt="{{ $product->name }}" 
                                  loading="lazy" 
                                  decoding="async"
@@ -48,13 +50,7 @@
                         <div>
                             <div class="flex items-center justify-between mb-1">
                                 <span class="text-[9px] sm:text-[10px] text-rose-700 font-black uppercase tracking-wider truncate">{{ $product->category->name ?? '' }}</span>
-                                <div class="flex text-amber-400 text-[8px] sm:text-[10px]">
-                                    <i class="fas fa-star"></i>
-                                    <i class="fas fa-star"></i>
-                                    <i class="fas fa-star"></i>
-                                    <i class="fas fa-star"></i>
-                                    <i class="fas fa-star"></i>
-                                </div>
+                                <x-urun-puan :product="$product" />
                             </div>
 
                             <a href="{{ route('product.show', $product->slug) }}">
@@ -62,6 +58,7 @@
                             </a>
                         </div>
 
+                        @satisacik
                         <div class="flex items-center justify-between mt-2 pt-2 sm:pt-3 border-t border-gray-200/60">
                             <div>
                                 @if($product->campaign_price && $product->campaign_price < $product->price)
@@ -80,6 +77,13 @@
                                 </button>
                             </form>
                         </div>
+                        @else
+                        <div class="mt-2 pt-2 sm:pt-3 border-t border-gray-200/60">
+                            <a href="{{ route('product.show', $product->slug) }}" class="w-full bg-rose-600 hover:bg-rose-700 text-white py-2 px-3 rounded-xl font-bold transition-all shadow-md hover:shadow-lg flex items-center justify-center text-xs active:scale-95">
+                                İncele
+                            </a>
+                        </div>
+                        @endsatisacik
                     </div>
                 </div>
                 @empty
